@@ -50,6 +50,8 @@ export interface Content {
   couple: { groom: string; bride: string; initials: string };
   /** ISO date-time with offset. */
   start: string;
+  /** When the celebration ends (ISO with offset): the calendar file's end time. */
+  end: string;
   dateLabel: string;
   region: string;
   invite: string;

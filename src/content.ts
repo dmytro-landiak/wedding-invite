@@ -1,10 +1,11 @@
 import type { Content } from './types';
 
-/** Public invitation texts: no guest data here. [Bracketed] values are placeholders, see `npm run check:content`. */
+/** Public invitation texts: no guest data here. Values in square brackets are placeholders, see `npm run check:content`. */
 export const CONTENT: Content = {
   couple: { groom: 'Дмитро', bride: 'Олена', initials: 'Д&О' },
-  start: '2027-08-21T15:00:00+03:00',
-  dateLabel: '[дата]',
+  start: '2027-06-13T12:00:00+03:00',
+  end: '2027-06-14T00:00:00+03:00',
+  dateLabel: '13 червня 2027',
   region: 'Тернопільщина',
   invite: "з радістю запрошуємо вас розділити з нами день, коли ми станемо сім'єю",
   venue: {
@@ -18,10 +19,10 @@ export const CONTENT: Content = {
     ],
   },
   program: [
-    { icon: 'heart', title: 'Збір гостей', time: '[00:00]' },
-    { icon: 'rings', title: 'Церемонія', time: '[00:00]' },
-    { icon: 'dinner', title: 'Вечеря й танці', time: '[00:00]' },
-    { icon: 'music', title: 'Афтепаті', time: '[00:00]' },
+    { icon: 'heart', title: 'Збір гостей і фуршет', time: '12:00' },
+    { icon: 'rings', title: 'Церемонія', time: '13:00' },
+    { icon: 'dinner', title: 'Банкет і танці', time: '14:30' },
+    { icon: 'music', title: 'Афтепаті', time: '22:00' },
   ],
   dressCode: {
     style: '[стиль дрес-коду]',

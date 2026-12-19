@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import { CONTENT } from './src/content';
+import { CONTENT } from './src/content.ts';
 
 /** Sample guest for `npm run dev` with VITE_API_URL=/__mock (made-up data, not a real guest). */
 const MOCK_GUEST = {

@@ -1,7 +1,6 @@
 import type { Content } from '../types';
 
 const SUMMARY = 'Весілля Дмитра й Олени';
-const DURATION_HOURS = 8;
 
 const utc = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const text = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
@@ -29,7 +28,7 @@ function fold(line: string): string {
 
 export function buildIcs(c: Content, now = new Date()): string {
   const start = new Date(c.start);
-  const end = new Date(start.getTime() + DURATION_HOURS * 3600 * 1000);
+  const end = new Date(c.end);
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
