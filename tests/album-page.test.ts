@@ -50,3 +50,17 @@ test('empty album invites the first photo', async () => {
   expect(root.querySelector('[data-count]')!.textContent).toBe('Тут поки порожньо. Додайте перше фото!');
   expect(visible('[data-back]')).toBe(false);
 });
+
+test('open album with photos offers the collage tools', async () => {
+  vi.stubGlobal('fetch', reply({ photos: [{ id: 'a', w: 4, h: 3, time: '' }] }));
+  await startAlbum({ root, search: '?a=Tables2027', hash: '' });
+  expect(root.querySelector('[data-select]')!.textContent).toBe('Обрати для колажу');
+  expect(root.querySelector('[data-collage]')!.textContent).toBe('Зробити колаж');
+});
+
+test('&show=1 turns the page into the slideshow', async () => {
+  vi.stubGlobal('fetch', reply({ photos: [] }));
+  await startAlbum({ root, search: '?a=Tables2027&show=1', hash: '' });
+  expect(root.querySelector('[data-show]')).not.toBeNull();
+  expect(root.querySelector('[data-add]')).toBeNull();
+});

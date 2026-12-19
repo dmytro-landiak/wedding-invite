@@ -35,3 +35,29 @@ test('mountGallery renders lazy thumbnails linked to the large size', () => {
   expect(img.getAttribute('src')).toMatch(/^https:\/\/drive\.google\.com\/thumbnail\?id=a&sz=w\d+$/);
   expect(img.getAttribute('alt')).toBe('Фото гостей');
 });
+
+test('in select mode a tap marks the photo instead of opening it, up to 20', () => {
+  const many: Photo[] = Array.from({ length: 22 }, (_, i) => ({ id: `p${i}`, w: 4, h: 3, time: '' }));
+  const root = document.createElement('div');
+  document.body.append(root);
+  Object.defineProperty(root, 'clientWidth', { value: 390 });
+  const g = mountGallery(root, many);
+  const links = () => root.querySelectorAll<HTMLAnchorElement>('a');
+  const click = (a: HTMLAnchorElement) => {
+    const ev = new MouseEvent('click', { bubbles: true, cancelable: true });
+    a.querySelector('img')!.dispatchEvent(ev);
+    return ev.defaultPrevented;
+  };
+  g.setSelecting(true);
+  expect(click(links()[3])).toBe(true);
+  expect(links()[3].classList.contains('is-selected')).toBe(true);
+  expect(links()[3].getAttribute('aria-pressed')).toBe('true');
+  click(links()[3]);
+  expect(g.selected()).toEqual([]);
+  for (let i = 0; i < 22; i++) click(links()[i]);
+  expect(g.selected().map((p) => p.id)).toEqual(many.slice(0, 20).map((p) => p.id));
+  g.setSelecting(false);
+  expect(root.querySelectorAll('.is-selected')).toHaveLength(0);
+  expect(g.selected()).toEqual([]);
+  root.remove();
+});
