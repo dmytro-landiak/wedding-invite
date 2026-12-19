@@ -11,6 +11,7 @@
     "check:content": "node scripts/check-content.mjs src/content.ts"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "jsdom": "^29.1.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
