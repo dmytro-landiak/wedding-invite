@@ -1,0 +1,97 @@
+/* Invitation page, ported from docs/mockup/Invite.dc.html. */
+#app { animation: pageIn .6s ease-out; }
+@keyframes pageIn { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+
+p { margin: 0; }
+.center { text-align: center; }
+.strong { font-weight: 400; }
+.body { font-size: 15px; line-height: 1.7; margin-top: 10px; }
+.body.small { font-size: 14px; }
+.label { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+.kicker { font-size: 12px; letter-spacing: .28em; color: var(--muted); font-weight: 400; }
+.section { padding-top: 48px; }
+.section-title { margin: 6px 0 20px; font-family: var(--serif); font-weight: 300; font-size: 36px; line-height: 1.1; }
+.card { background: var(--card); border: 1px solid var(--card-line); border-radius: 12px; padding: 24px; }
+.card-soft { background: var(--soft); border: none; }
+.card-soft .label { color: #4F5A44; }
+.card-line { background: transparent; border-color: #C9CFBB; text-align: center; }
+.card-title { margin-top: 6px; font-family: var(--serif); font-size: 28px; line-height: 1.2; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 26px; margin-top: 18px;
+  border-radius: 999px; font-size: 14px; letter-spacing: .06em; font-weight: 400;
+  text-decoration: none; cursor: pointer;
+}
+.btn-outline { border: 1px solid var(--olive); color: var(--olive); background: transparent; }
+.btn-solid { border: none; background: var(--olive); color: var(--card); }
+.btn-block { display: flex; width: 100%; }
+
+/* Hero */
+.hero { padding: 56px 0 40px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hero-salutation { font-family: var(--script); font-size: 30px; line-height: 1.2; color: var(--sage); }
+.hero-name { margin-top: 4px; font-family: var(--serif); font-size: 32px; font-weight: 400; line-height: 1.15; }
+.hero-invite { margin: 12px 0 28px; font-size: 15px; line-height: 1.7; }
+.hero-photo { width: 260px; height: 340px; object-fit: cover; border-radius: 130px 130px 8px 8px; background: #DCE2CF; }
+.hero-couple { margin: 32px 0 0; font-family: var(--serif); font-weight: 300; font-size: 56px; line-height: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hero-couple .amp { font-style: italic; font-size: 30px; color: var(--sage); }
+.hero-date { margin-top: 24px; font-size: 13px; letter-spacing: .24em; text-transform: uppercase; font-weight: 400; }
+
+/* Calendar and countdown */
+.date { padding-top: 40px; text-align: center; }
+.cal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.cal-day { padding: 16px 0; }
+.cal-main { position: relative; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.cal-wd { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+.cal-d { margin-top: 6px; font-family: var(--serif); font-size: 30px; line-height: 1.1; color: var(--muted); }
+.cal-main .cal-d { margin-top: 2px; font-size: 42px; line-height: 1.05; color: var(--olive); }
+.cal-month { font-size: 12px; color: var(--muted); }
+.cal-loop { position: absolute; left: 10px; top: 4px; width: calc(100% - 20px); height: calc(100% - 8px); overflow: visible; }
+.cal-loop path { fill: none; stroke: var(--sage); stroke-width: 1.6; stroke-linecap: round; }
+.cd-title { margin-top: 28px; font-family: var(--script); font-size: 30px; line-height: 1.2; color: var(--sage); }
+.cd-circles { display: flex; justify-content: center; gap: 12px; margin-top: 14px; min-height: 68px; align-items: center; font-size: 15px; }
+.cd-circle { width: 68px; height: 68px; border-radius: 50%; border: 1px solid var(--leaf); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.cd-num { font-family: var(--serif); font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
+.cd-label { font-size: 11px; color: var(--muted); }
+
+/* Venue */
+.tent { display: block; width: 100%; height: auto; margin-bottom: 16px; color: var(--olive); }
+.venue-name { font-family: var(--serif); font-size: 28px; font-weight: 400; line-height: 1.2; }
+.venue-address { margin-top: 4px; font-size: 14px; line-height: 1.6; }
+.how { border-top: 1px solid var(--card-line); margin-top: 20px; padding-top: 16px; }
+.how .body { line-height: 1.6; }
+
+/* Program */
+.prog { position: relative; width: 300px; margin: 0 auto; }
+.prog-svg { position: absolute; left: 0; top: 0; }
+.prog-line { fill: none; stroke: var(--leaf); stroke-width: 1.4; }
+.prog-leaf { position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50% 0; background: var(--sage); offset-distance: 100%; offset-rotate: auto; }
+.prog-item { position: absolute; width: 140px; text-align: center; }
+.prog-item.left { left: 0; }
+.prog-item.right { right: 0; }
+.prog-item svg { fill: none; stroke: var(--olive); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.prog-title { margin-top: 6px; font-family: var(--serif); font-size: 23px; line-height: 1.15; font-style: italic; }
+.prog-time { margin-top: 4px; font-size: 14px; letter-spacing: .08em; }
+
+/* Dress code */
+.dress-style { font-family: var(--serif); font-size: 22px; font-style: italic; }
+.swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 18px; text-align: center; font-size: 12px; }
+.swatch { display: block; width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 8px; }
+
+/* Personal blocks */
+.price { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--card-line); margin-top: 18px; padding-top: 14px; font-size: 14px; }
+.task-text { margin-top: 10px; font-family: var(--serif); font-size: 22px; font-style: italic; line-height: 1.4; }
+
+/* Album */
+.album-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.album-actions .btn { margin-top: 10px; }
+.album-soon { margin-top: 16px; font-size: 14px; color: #4F5A44; }
+
+/* Footer */
+.footer { padding-top: 56px; }
+.footer-rule { width: 48px; height: 1px; background: var(--leaf); margin: 0 auto 24px; }
+.footer .body { font-size: 14px; }
+.footer-love { margin-top: 28px; font-family: var(--script); font-size: 30px; line-height: 1.2; color: var(--sage); }
+.footer-names { margin-top: 4px; font-family: var(--serif); font-size: 30px; line-height: 1.2; }
+
+@media (prefers-reduced-motion: reduce) { #app { animation: none; } }
