@@ -1,0 +1,52 @@
+import { fetchGuest, parseToken, submitAnswer } from './api';
+import { CONTENT } from './content';
+import { mountEnvelope } from './envelope';
+import { mountForm } from './invite/form';
+import { renderInvite } from './invite/render';
+import { startCountdown } from './invite/time';
+import { initReveal } from './reveal';
+
+export interface StartEnv {
+  search: string;
+  reducedMotion: boolean;
+  doc: Document;
+}
+
+/** Starts loading the couple photo while the envelope animation plays. */
+function preloadHero() {
+  const base = import.meta.env.BASE_URL + 'img/';
+  const img = new Image();
+  img.srcset = `${base}couple-1x.webp 1x, ${base}couple-2x.webp 2x`;
+  img.src = `${base}couple-1x.webp`;
+}
+
+export async function start({ search, reducedMotion, doc }: StartEnv): Promise<void> {
+  doc.documentElement.classList.add('js');
+  const app = doc.getElementById('app')!;
+  const envelope = mountEnvelope(doc.getElementById('envelope')!, { reducedMotion, onTap: preloadHero });
+
+  const token = parseToken(search);
+  if (!token) {
+    envelope.showNotFound(CONTENT.notFound);
+    return;
+  }
+  const res = await fetchGuest(token);
+  if (res.status === 'not_found') {
+    envelope.showNotFound(CONTENT.notFound);
+    return;
+  }
+  if (res.status === 'error') {
+    envelope.showError(CONTENT.fallbackError);
+    return;
+  }
+
+  const d = res.data;
+  app.innerHTML = `<div class="page">${renderInvite(CONTENT, d, token, new Date())}</div>`;
+  mountForm(app.querySelector<HTMLElement>('#rsvp')!, d.guest, CONTENT, d.answer, (a) => submitAnswer(token, a));
+  envelope.showGuest(d.guest.envelopeName);
+
+  await envelope.opened;
+  app.hidden = false;
+  initReveal(app, { reducedMotion });
+  startCountdown(app, new Date(CONTENT.start), reducedMotion);
+}
