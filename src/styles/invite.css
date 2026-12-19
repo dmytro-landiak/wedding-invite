@@ -95,3 +95,42 @@ p { margin: 0; }
 .footer-names { margin-top: 4px; font-family: var(--serif); font-size: 30px; line-height: 1.2; }
 
 @media (prefers-reduced-motion: reduce) { #app { animation: none; } }
+
+/* RSVP form */
+.rsvp { display: flex; flex-direction: column; gap: 24px; }
+.rsvp[hidden], .rsvp-thanks[hidden], .if-yes[hidden], .plus-one[hidden], .form-error[hidden] { display: none; }
+.if-yes { display: flex; flex-direction: column; gap: 24px; }
+.group { border: none; margin: 0; padding: 0; min-width: 0; }
+.group legend { padding: 0; margin: 0 0 12px; font-size: 16px; font-weight: 400; }
+.pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pills-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pill { position: relative; display: block; cursor: pointer; }
+.pill input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.pill span {
+  display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 4px 8px;
+  border: 1px solid var(--olive); border-radius: 999px; font-size: 14px; line-height: 1.2; text-align: center;
+}
+.pills-3 .pill span { font-size: 13px; }
+.pill input:checked + span { background: var(--olive); color: var(--card); }
+.pill input:focus-visible + span { outline: 2px solid var(--sage); outline-offset: 3px; }
+.check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--sage); }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.field input, .songs input {
+  min-height: 44px; border: none; border-bottom: 1px solid var(--leaf); background: transparent;
+  font-size: 15px; color: var(--olive); padding: 8px 0; border-radius: 0;
+}
+.songs { display: flex; flex-direction: column; gap: 4px; }
+.songs legend { font-size: 14px; font-weight: 300; margin-bottom: 4px; }
+.field textarea {
+  border: 1px solid #D6D0BE; border-radius: 8px; background: transparent;
+  font-size: 15px; color: var(--olive); padding: 10px 12px; resize: vertical;
+}
+.plus-one { margin-top: 4px; }
+.deadline { margin: 0 0 12px; font-size: 13px; color: var(--muted); text-align: center; }
+.form-error { margin: 0 0 12px; font-size: 14px; color: var(--seal); text-align: center; }
+.submit { margin-top: 0; min-height: 52px; letter-spacing: .12em; text-transform: uppercase; }
+.submit:disabled { opacity: .7; cursor: progress; }
+.rsvp-thanks { padding: 32px 24px; }
+.thanks-title { font-family: var(--script); font-size: 40px; line-height: 1.2; color: var(--sage); }
