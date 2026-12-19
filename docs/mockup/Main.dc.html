@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Конверт із запрошенням</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Jost:wght@300;400;500&amp;family=Marck+Script&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.scene{position:relative;width:300px;height:200px;perspective:900px;transition:transform .5s ease-in 1.3s,opacity .5s ease-in 1.3s}
+.back{position:absolute;inset:0;background:#E2DAC6;border-radius:6px}
+.letter{position:absolute;left:15px;top:12px;width:270px;height:176px;background:#FFFDF8;border-radius:4px;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#3E4A33;transition:transform .7s cubic-bezier(.2,.7,.2,1) .7s}
+.front{position:absolute;inset:0;background:#FFFDF8;border-radius:6px;z-index:3;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.flap{position:absolute;left:0;top:0;width:300px;height:118px;background:#EAE3D2;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center;z-index:4;transition:transform .6s ease-in-out .15s,z-index 0s linear .45s}
+.seal{position:absolute;left:118px;top:86px;width:64px;height:64px;border-radius:50%;background:#8A4B3A;color:#F7EDE4;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500;z-index:5;transition:transform .3s ease-in,opacity .3s ease-in}
+.fade{transition:opacity .4s ease}
+.name{animation:nameIn 1.2s ease-out}
+.opening .seal{transform:scale(.4) rotate(-20deg);opacity:0}
+.opening .flap{transform:rotateX(180deg);z-index:1}
+.opening .letter{transform:translateY(-120px)}
+.opening .scene{transform:translateY(40px) scale(1.25);opacity:0}
+.opening .fade{opacity:0}
+.reveal{animation:revealIn .6s ease-out}
+@keyframes revealIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+@keyframes nameIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.scene,.letter,.flap,.seal,.fade{transition:none !important}.reveal,.name{animation:none !important}}
+@keyframes rvIn{from{opacity:0;transform:translateY(28px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes drawIn{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes leafMove{from{offset-distance:0%}to{offset-distance:100%}}
+.draw path,.draw circle,.draw rect,.prog-line{stroke-dasharray:1;stroke-dashoffset:0}
+@media (prefers-reduced-motion: no-preference){@supports (animation-timeline: view()){
+.rvs > *:not(ol),.rvs li,.rvi{animation:rvIn linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
+.draw path,.draw circle,.draw rect{animation:drawIn linear both;animation-timeline:view();animation-range:entry 10% cover 50%}
+.prog-line{animation:drawIn linear both;animation-timeline:--prog;animation-range:cover 10% cover 70%}
+.prog-leaf{animation:leafMove linear both;animation-timeline:--prog;animation-range:cover 10% cover 70%}}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: {{sage}}; color: #FFFDF8; font-family: 'Jost', sans-serif; font-weight: 300">
+  <sc-if value="{{notOpen}}" hint-placeholder-val="{{ true }}">
+  <div class="{{stage}}" style="position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 56px 32px 44px">
+    <p class="fade" style="margin: 0; font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase; font-weight: 400">Запрошення на весілля</p>
+    <button type="button" onClick="{{open}}" aria-label="Відкрити запрошення" style="background: none; border: none; padding: 0; margin: 0; cursor: pointer; color: inherit; font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 28px">
+      <div class="scene">
+        <div class="back"></div>
+        <div class="letter">
+          <span style="font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; font-weight: 400">Запрошення</span>
+          <span style="font-family: 'Cormorant Garamond', serif; font-size: 26px; line-height: 1.2">Дмитро &amp; Олена</span>
+        </div>
+        <div class="front"></div>
+        <div class="flap"></div>
+        <div class="seal">Д&amp;О</div>
+      </div>
+      <div class="fade" style="text-align: center">
+        <p style="margin: 0; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 400">Для</p>
+        <p class="name" style="margin: 6px 0 0; font-family: 'Marck Script', cursive; font-size: 38px; line-height: 1.2">Олега та Марії</p>
+      </div>
+      <span class="fade" style="display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; font-size: 13px; letter-spacing: 0.08em; border: 1px solid #E9EDE2; border-radius: 999px; padding: 0 24px">Торкніться, щоб відкрити</span>
+    </button>
+    <p class="fade" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 20px; letter-spacing: 0.06em">Дмитро &amp; Олена · [дата]</p>
+  </div>
+  </sc-if>
+  <sc-if value="{{isOpen}}" hint-placeholder-val="{{ false }}">
+  <div class="reveal" style="position: absolute; inset: 0; overflow-y: auto; background: #F7F4EC">
+    <dc-import name="Invite" sage="{{sage}}" hint-size="390px,6800px"></dc-import>
+  </div>
+  <button type="button" onClick="{{replay}}" style="position: absolute; top: 12px; right: 12px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #C9CFBB; background: #FFFDF8; color: #3E4A33; font-family: inherit; font-size: 13px; cursor: pointer">Конверт ще раз</button>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sage":{"editor":"color","default":"#66765A","options":["#66765A","#5C6B63","#7A6A55"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+  }
+  renderVals() {
+    const s = this.state || {};
+    const stage = s.stage || 'closed';
+    return {
+      sage: this.props.sage ?? '#66765A',
+      stage,
+      notOpen: stage !== 'open',
+      isOpen: stage === 'open',
+      open: () => {
+        if (stage !== 'closed') return;
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) {
+          this.setState({ stage: 'open' });
+          return;
+        }
+        this.setState({ stage: 'opening' });
+        this.timer = setTimeout(() => this.setState({ stage: 'open' }), 1850);
+      },
+      replay: () => {
+        clearTimeout(this.timer);
+        this.setState({ stage: 'closed' });
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

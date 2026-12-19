@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Запрошення на весілля</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Jost:wght@300;400;500&amp;family=Marck+Script&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes rvIn{from{opacity:0;transform:translateY(28px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes drawIn{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes leafMove{from{offset-distance:0%}to{offset-distance:100%}}
+.draw path,.draw circle,.draw rect,.prog-line{stroke-dasharray:1;stroke-dashoffset:0}
+@media (prefers-reduced-motion: no-preference){@supports (animation-timeline: view()){
+.rvs > *:not(ol),.rvs li,.rvi{animation:rvIn linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
+.draw path,.draw circle,.draw rect{animation:drawIn linear both;animation-timeline:view();animation-range:entry 10% cover 50%}
+.prog-line{animation:drawIn linear both;animation-timeline:--prog;animation-range:cover 10% cover 70%}
+.prog-leaf{animation:leafMove linear both;animation-timeline:--prog;animation-range:cover 10% cover 70%}}}
+</style>
+</helmet>
+<div style="background: #F7F4EC; color: #3E4A33; font-family: 'Jost', sans-serif; font-weight: 300">
+<div style="max-width: 440px; margin: 0 auto; padding: 0 28px 56px; box-sizing: border-box">
+
+<section class="rvs" style="padding: 56px 0 40px; display: flex; flex-direction: column; align-items: center; text-align: center">
+  <p style="margin: 0; font-family: 'Marck Script', cursive; font-size: 30px; line-height: 1.2; color: {{sage}}">Любі</p>
+  <p style="margin: 4px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 400; line-height: 1.15">Олег та Марія,</p>
+  <p style="margin: 12px 0 28px; font-size: 15px; line-height: 1.7">з радістю запрошуємо вас розділити з нами день, коли ми станемо сім'єю</p>
+  <div data-picture-slot style="width: 260px; height: 340px; border-radius: 130px 130px 8px 8px; background: #DCE2CF; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 20px; box-sizing: border-box; font-size: 13px; letter-spacing: 0.12em; color: #4F5A44">Ваше фото</div>
+  <h1 style="margin: 32px 0 0; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 56px; line-height: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+    <span>Дмитро</span>
+    <span style="font-style: italic; font-size: 30px; color: {{sage}}">&amp;</span>
+    <span>Олена</span>
+  </h1>
+  <p style="margin: 24px 0 0; font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase; font-weight: 400">[дата] · Тернопільщина</p>
+</section>
+
+<section class="rvs" style="padding: 40px 0 0; text-align: center">
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #DAD6C8; border-bottom: 1px solid #DAD6C8">
+    <div style="padding: 16px 0"><p style="margin: 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #5F6955; font-weight: 400">{{calPrevWd}}</p><p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 30px; line-height: 1.1; color: #5F6955">{{calPrevD}}</p></div>
+    <div style="padding: 16px 0; position: relative; border-left: 1px solid #DAD6C8; border-right: 1px solid #DAD6C8">
+      <p style="margin: 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #5F6955; font-weight: 400">{{calWd}}</p>
+      <p style="margin: 2px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 42px; line-height: 1.05">{{calD}}</p>
+      <p style="margin: 0; font-size: 12px; color: #5F6955">{{calMonth}}</p>
+      <svg class="draw" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 10px; top: 4px; width: calc(100% - 20px); height: calc(100% - 8px); overflow: visible"><path pathLength="1" d="M54 4 C 22 2, 4 28, 6 54 C 8 82, 38 98, 62 94 C 90 89, 98 60, 94 36 C 90 14, 68 2, 42 8" fill="none" stroke="#66765A" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg>
+    </div>
+    <div style="padding: 16px 0"><p style="margin: 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #5F6955; font-weight: 400">{{calNextWd}}</p><p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 30px; line-height: 1.1; color: #5F6955">{{calNextD}}</p></div>
+  </div>
+  <p style="margin: 8px 0 0; font-size: 12px; color: #5F6955">Приклад дати, підставимо вашу</p>
+  <p style="margin: 28px 0 0; font-family: 'Marck Script', cursive; font-size: 30px; line-height: 1.2; color: {{sage}}">Побачимось через…</p>
+  <div style="display: flex; justify-content: center; gap: 12px; margin-top: 14px">
+    <div style="width: 68px; height: 68px; border-radius: 50%; border: 1px solid #A9B596; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-family: 'Cormorant Garamond', serif; font-size: 26px; line-height: 1">{{cdD}}</span><span style="font-size: 11px; color: #5F6955">днів</span></div>
+    <div style="width: 68px; height: 68px; border-radius: 50%; border: 1px solid #A9B596; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-family: 'Cormorant Garamond', serif; font-size: 26px; line-height: 1">{{cdH}}</span><span style="font-size: 11px; color: #5F6955">год</span></div>
+    <div style="width: 68px; height: 68px; border-radius: 50%; border: 1px solid #A9B596; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-family: 'Cormorant Garamond', serif; font-size: 26px; line-height: 1">{{cdM}}</span><span style="font-size: 11px; color: #5F6955">хв</span></div>
+    <div style="width: 68px; height: 68px; border-radius: 50%; border: 1px solid #A9B596; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-family: 'Cormorant Garamond', serif; font-size: 26px; line-height: 1">{{cdS}}</span><span style="font-size: 11px; color: #5F6955">сек</span></div>
+  </div>
+</section>
+
+<section class="rvs" style="padding: 48px 0 0">
+  <p style="margin: 0; font-size: 12px; letter-spacing: 0.28em; color: #5F6955; font-weight: 400">01</p>
+  <h2 style="margin: 6px 0 20px; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 36px; line-height: 1.1">Місце</h2>
+  <div style="background: #FFFDF8; border: 1px solid #E4E0D2; border-radius: 12px; padding: 24px">
+    <svg class="draw" viewBox="0 0 320 150" role="img" aria-label="Контурний малюнок білого шатра серед олив" style="display: block; width: 100%; height: auto; margin: 0 0 16px">
+      <g fill="none" stroke="#3E4A33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <path pathLength="1" d="M8 132 H312"></path>
+        <path pathLength="1" d="M70 132 V100 C70 56 110 34 160 34 C210 34 250 56 250 100 V132"></path>
+        <path pathLength="1" d="M70 104 C90 96 110 96 125 104 M195 104 C210 96 230 96 250 104"></path>
+        <path pathLength="1" d="M128 132 V100 C128 80 142 70 160 70 C178 70 192 80 192 100 V132 M160 70 V132 M134 94 H186"></path>
+        <path pathLength="1" d="M36 132 C38 118 34 108 38 96 M38 104 C30 100 26 96 24 90"></path>
+        <path pathLength="1" d="M38 96 C22 96 16 84 24 76 C22 64 36 58 44 64 C52 56 66 62 62 74 C70 82 62 94 50 92 C46 98 42 98 38 96 Z"></path>
+        <path pathLength="1" d="M284 132 C282 118 286 108 282 96 M282 104 C290 100 294 96 296 90"></path>
+        <path pathLength="1" d="M282 96 C298 96 304 84 296 76 C298 64 284 58 276 64 C268 56 254 62 258 74 C250 82 258 94 270 92 C274 98 278 98 282 96 Z"></path>
+        <circle pathLength="1" cx="112" cy="124" r="8"></circle>
+        <circle pathLength="1" cx="208" cy="124" r="8"></circle>
+        <path pathLength="1" d="M98 132 V114 M222 132 V114"></path>
+        <rect pathLength="1" x="94" y="104" width="8" height="10" rx="1"></rect>
+        <rect pathLength="1" x="218" y="104" width="8" height="10" rx="1"></rect>
+      </g>
+    </svg>
+    <p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 400; line-height: 1.2">NASHE</p>
+    <p style="margin: 4px 0 0; font-size: 14px; line-height: 1.6">Територія відпочинку · с. Охримівці, Тернопільська область</p>
+    <p style="margin: 14px 0 0; font-size: 15px; line-height: 1.7">Свято пройде в білому шатрі серед зелені, поруч з озером.</p>
+    <a href="https://www.google.com/maps/search/?api=1&amp;query=NASHE+Okhrymivtsi" style="display: inline-flex; align-items: center; margin-top: 18px; min-height: 44px; padding: 0 22px; box-sizing: border-box; border: 1px solid #3E4A33; border-radius: 999px; color: #3E4A33; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; font-weight: 400">Відкрити на мапі</a>
+    <div style="border-top: 1px solid #E4E0D2; margin-top: 20px; padding-top: 16px; display: flex; flex-direction: column; gap: 10px">
+      <p style="margin: 0; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #5F6955; font-weight: 400">Як дістатися</p>
+      <p style="margin: 0; font-size: 15px; line-height: 1.6"><span style="font-weight: 400">Машиною:</span> [N км від Тернополя], паркування на території.</p>
+      <p style="margin: 0; font-size: 15px; line-height: 1.6"><span style="font-weight: 400">Потягом:</span> до Тернополя, далі таксі або наш трансфер [звідки й о котрій].</p>
+    </div>
+  </div>
+</section>
+
+<section class="rvs" style="padding: 48px 0 0">
+  <p style="margin: 0; font-size: 12px; letter-spacing: 0.28em; color: #5F6955; font-weight: 400">02</p>
+  <h2 style="margin: 6px 0 24px; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 36px; line-height: 1.1">Програма дня</h2>
+  <div style="position: relative; width: 300px; height: 680px; margin: 0 auto; view-timeline-name: --prog">
+    <svg width="300" height="680" viewBox="0 0 300 680" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path class="prog-line" pathLength="1" d="M150 0 C 290 60, 290 140, 150 170 S 10 280, 150 340 S 290 450, 150 510 S 10 620, 150 680" fill="none" stroke="#A9B596" stroke-width="1.4"></path></svg>
+    <div class="prog-leaf" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50% 0; background: {{sage}}; offset-path: path('M150 0 C 290 60, 290 140, 150 170 S 10 280, 150 340 S 290 450, 150 510 S 10 620, 150 680'); offset-distance: 100%; offset-rotate: auto"></div>
+    <div class="rvi" style="position: absolute; left: 0; top: 40px; width: 140px; text-align: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3E4A33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-8.6C1.6 8.3 3.6 5 7 5c2 0 3.6 1.2 5 3 1.4-1.8 3-3 5-3 3.4 0 5.4 3.3 4 6.4-2 4.2-9 8.6-9 8.6z"></path></svg><p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 23px; line-height: 1.15; font-style: italic">Збір гостей</p><p style="margin: 4px 0 0; font-size: 14px; letter-spacing: 0.08em">[00:00]</p></div>
+    <div class="rvi" style="position: absolute; right: 0; top: 210px; width: 140px; text-align: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3E4A33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="5"></circle><circle cx="15" cy="15" r="5"></circle><path d="M10 7l2-3 2 3-2 2z"></path></svg><p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 23px; line-height: 1.15; font-style: italic">Церемонія</p><p style="margin: 4px 0 0; font-size: 14px; letter-spacing: 0.08em">[00:00]</p></div>
+    <div class="rvi" style="position: absolute; left: 0; top: 380px; width: 140px; text-align: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3E4A33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="5.5"></circle><circle cx="12" cy="13" r="3"></circle><path d="M3 5v5a1.5 1.5 0 0 0 3 0V5M4.5 10v10M21 5c-1.5 0-2.5 2-2.5 5H21v10"></path></svg><p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 23px; line-height: 1.15; font-style: italic">Вечеря й танці</p><p style="margin: 4px 0 0; font-size: 14px; letter-spacing: 0.08em">[00:00]</p></div>
+    <div class="rvi" style="position: absolute; right: 0; top: 550px; width: 140px; text-align: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3E4A33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"></path><circle cx="6.5" cy="18" r="2.5"></circle><circle cx="16.5" cy="16" r="2.5"></circle></svg><p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 23px; line-height: 1.15; font-style: italic">Афтепаті</p><p style="margin: 4px 0 0; font-size: 14px; letter-spacing: 0.08em">[00:00]</p></div>
+  </div>
+</section>
+
+<section class="rvs" style="padding: 48px 0 0">
+  <p style="margin: 0; font-size: 12px; letter-spacing: 0.28em; color: #5F6955; font-weight: 400">03</p>
+  <h2 style="margin: 6px 0 16px; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 36px; line-height: 1.1">Дрес-код</h2>
+  <p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 22px; font-style: italic">[стиль дрес-коду]</p>
+  <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.7">Будемо раді, якщо ви оберете відтінки природи, що оточує шатро:</p>
+  <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 18px; text-align: center">
+    <div><div style="width: 48px; height: 48px; border-radius: 50%; background: #D9CBB0; margin: 0 auto"></div><p style="margin: 8px 0 0; font-size: 12px">Пісочний</p></div>
+    <div><div style="width: 48px; height: 48px; border-radius: 50%; background: #A9B596; margin: 0 auto"></div><p style="margin: 8px 0 0; font-size: 12px">Шавлія</p></div>
+    <div><div style="width: 48px; height: 48px; border-radius: 50%; background: #6B7A4F; margin: 0 auto"></div><p style="margin: 8px 0 0; font-size: 12px">Олива</p></div>
+    <div><div style="width: 48px; height: 48px; border-radius: 50%; background: #A87F57; margin: 0 auto"></div><p style="margin: 8px 0 0; font-size: 12px">Дерево</p></div>
+    <div><div style="width: 48px; height: 48px; border-radius: 50%; background: #8FA3A6; margin: 0 auto"></div><p style="margin: 8px 0 0; font-size: 12px">Озеро</p></div>
+  </div>
+  <p style="margin: 20px 0 0; font-size: 14px; line-height: 1.7">Шатро стоїть на траві, тож краще взуття без тонких підборів. Увечері біля озера прохолодно, візьміть накидку.</p>
+</section>
+
+<sc-if value="{{showStay}}" hint-placeholder-val="{{ true }}">
+<section class="rvs" style="padding: 48px 0 0">
+  <p style="margin: 0 0 10px; display: inline-block; font-size: 12px; letter-spacing: 0.06em; color: #7A4A3A; background: #F3E6DE; border-radius: 999px; padding: 4px 12px; font-weight: 400">Лише гостям з Києва</p>
+  <div style="background: #FFFDF8; border: 1px solid #E4E0D2; border-radius: 12px; padding: 24px">
+    <p style="margin: 0; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #5F6955; font-weight: 400">Якщо залишаєтесь на ніч</p>
+    <p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 28px; line-height: 1.2">Будиночки біля озера</p>
+    <p style="margin: 10px 0 0; font-size: 15px; line-height: 1.7">На території є затишні будиночки на двох, просто біля озера. Можна відпочити після свята й зустріти ранок на природі.</p>
+    <div style="display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #E4E0D2; margin-top: 18px; padding-top: 14px; font-size: 14px">
+      <span>Ціна</span><span style="font-weight: 400">[ціна] грн за ніч</span>
+    </div>
+    <p style="margin: 12px 0 0; font-size: 14px; line-height: 1.6">Будиночків небагато, тож бронюйте заздалегідь, напряму в бази.</p>
+    <a href="tel:+380000000000" style="display: flex; align-items: center; justify-content: center; margin-top: 18px; min-height: 48px; border-radius: 999px; background: #3E4A33; color: #FFFDF8; font-size: 14px; letter-spacing: 0.06em; text-decoration: none; font-weight: 400">Забронювати · [телефон бази]</a>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{showKids}}" hint-placeholder-val="{{ true }}">
+<section class="rvs" style="padding: 48px 0 0">
+  <p style="margin: 0 0 10px; display: inline-block; font-size: 12px; letter-spacing: 0.06em; color: #7A4A3A; background: #F3E6DE; border-radius: 999px; padding: 4px 12px; font-weight: 400">Лише гостям з дітьми</p>
+  <div style="background: #EEF1E6; border-radius: 12px; padding: 24px">
+    <p style="margin: 0; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #4F5A44; font-weight: 400">Для ваших діток</p>
+    <p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 28px; line-height: 1.2">Дітям теж буде весело</p>
+    <p style="margin: 10px 0 0; font-size: 15px; line-height: 1.7">На базі буде окрема дитяча зона, де малеча зможе гратися, поки дорослі святкують. [Хто наглядає, з якого віку]</p>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{showTask}}" hint-placeholder-val="{{ true }}">
+<section class="rvs" style="padding: 48px 0 0">
+  <p style="margin: 0 0 10px; display: inline-block; font-size: 12px; letter-spacing: 0.06em; color: #7A4A3A; background: #F3E6DE; border-radius: 999px; padding: 4px 12px; font-weight: 400">Лише окремим гостям</p>
+  <div style="border: 1px solid #C9CFBB; border-radius: 12px; padding: 24px; text-align: center">
+    <p style="margin: 0; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #5F6955; font-weight: 400">Особисте прохання</p>
+    <p style="margin: 10px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 22px; font-style: italic; line-height: 1.4">[Текст прохання, наприклад: будемо раді, якщо ви скажете тост на початку вечері]</p>
+  </div>
+</section>
+</sc-if>
+
+<section class="rvs" style="padding: 48px 0 0; text-align: center">
+  <p style="margin: 0; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #5F6955; font-weight: 400">Подарунки</p>
+  <p style="margin: 8px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 28px; line-height: 1.2">Найкращий подарунок — ваша присутність</p>
+  <p style="margin: 12px 0 0; font-size: 15px; line-height: 1.7">Квіти, на жаль, швидко в'януть, тож просимо їх не дарувати. Якщо захочете нас привітати, будемо вдячні за внесок у нашу банку.</p>
+  <a href="https://send.monobank.ua/jar/" style="display: inline-flex; align-items: center; justify-content: center; margin-top: 18px; min-height: 48px; padding: 0 28px; box-sizing: border-box; border-radius: 999px; border: 1px solid #3E4A33; color: #3E4A33; font-size: 14px; letter-spacing: 0.06em; text-decoration: none; font-weight: 400">Поповнити банку</a>
+</section>
+
+<section class="rvs" style="padding: 48px 0 0">
+  <p style="margin: 0; font-size: 12px; letter-spacing: 0.28em; color: #5F6955; font-weight: 400">04</p>
+  <h2 style="margin: 6px 0 20px; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 36px; line-height: 1.1">Підтвердження</h2>
+
+  <sc-if value="{{notSubmitted}}" hint-placeholder-val="{{ true }}">
+  <div style="background: #FFFDF8; border: 1px solid #E4E0D2; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 24px">
+    <div>
+      <p style="margin: 0 0 12px; font-size: 16px; font-weight: 400">Будете на святі?</p>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <button type="button" onClick="{{pickYes}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; font-family: inherit; font-size: 14px; cursor: pointer; background: {{yesBg}}; color: {{yesFg}}">Так, будемо</button>
+        <button type="button" onClick="{{pickNo}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; font-family: inherit; font-size: 14px; cursor: pointer; background: {{noBg}}; color: {{noFg}}">На жаль, ні</button>
+      </div>
+    </div>
+    <fieldset style="border: none; margin: 0; padding: 0">
+      <legend style="padding: 0; margin: 0 0 4px; font-size: 16px; font-weight: 400">Хто прийде</legend>
+      <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #66765A; margin: 0"> Олег</label>
+      <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #66765A; margin: 0"> Марія</label>
+    </fieldset>
+    <sc-if value="{{showKids}}" hint-placeholder-val="{{ true }}">
+    <div>
+      <p style="margin: 0 0 10px; display: inline-block; font-size: 12px; letter-spacing: 0.06em; color: #7A4A3A; background: #F3E6DE; border-radius: 999px; padding: 4px 12px; font-weight: 400">Лише гостям з дітьми</p>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">Скільки дітей<input type="text" inputmode="numeric" placeholder="1" style="min-height: 44px; border: none; border-bottom: 1px solid #A9B596; background: transparent; font-family: inherit; font-size: 15px; color: #3E4A33; padding: 8px 0; outline-offset: 2px"></label>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">Вік<input type="text" placeholder="5 років" style="min-height: 44px; border: none; border-bottom: 1px solid #A9B596; background: transparent; font-family: inherit; font-size: 15px; color: #3E4A33; padding: 8px 0; outline-offset: 2px"></label>
+      </div>
+    </div>
+    </sc-if>
+    <div>
+      <p style="margin: 0 0 12px; font-size: 16px; font-weight: 400">Потрібен трансфер?</p>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <button type="button" onClick="{{pickTrYes}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; font-family: inherit; font-size: 14px; cursor: pointer; background: {{trYesBg}}; color: {{trYesFg}}">Так</button>
+        <button type="button" onClick="{{pickTrNo}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; font-family: inherit; font-size: 14px; cursor: pointer; background: {{trNoBg}}; color: {{trNoFg}}">Ні, доберемось самі</button>
+      </div>
+    </div>
+    <fieldset style="border: none; margin: 0; padding: 0">
+      <legend style="padding: 0; margin: 0 0 4px; font-size: 16px; font-weight: 400">Що ви п'єте?</legend>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px">
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #66765A; margin: 0"> Біле вино</label>
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #66765A; margin: 0"> Червоне вино</label>
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #66765A; margin: 0"> Ігристе</label>
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #66765A; margin: 0"> Міцне</label>
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #66765A; margin: 0"> Безалкогольне</label>
+      </div>
+    </fieldset>
+    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">Особливості в харчуванні<input type="text" placeholder="Вегетаріанство, алергії" style="min-height: 44px; border: none; border-bottom: 1px solid #A9B596; background: transparent; font-family: inherit; font-size: 15px; color: #3E4A33; padding: 8px 0; outline-offset: 2px"></label>
+    <fieldset style="border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+      <legend style="padding: 0; margin: 0 0 4px; font-size: 14px">До трьох пісень, під які ви точно підете танцювати</legend>
+      <input type="text" aria-label="Пісня 1" placeholder="Виконавець, назва" style="min-height: 44px; border: none; border-bottom: 1px solid #A9B596; background: transparent; font-family: inherit; font-size: 15px; color: #3E4A33; padding: 8px 0; outline-offset: 2px">
+      <input type="text" aria-label="Пісня 2" placeholder="Виконавець, назва" style="min-height: 44px; border: none; border-bottom: 1px solid #A9B596; background: transparent; font-family: inherit; font-size: 15px; color: #3E4A33; padding: 8px 0; outline-offset: 2px">
+      <input type="text" aria-label="Пісня 3" placeholder="Виконавець, назва" style="min-height: 44px; border: none; border-bottom: 1px solid #A9B596; background: transparent; font-family: inherit; font-size: 15px; color: #3E4A33; padding: 8px 0; outline-offset: 2px">
+    </fieldset>
+    <sc-if value="{{showStay}}" hint-placeholder-val="{{ true }}">
+    <div>
+      <p style="margin: 0 0 10px; display: inline-block; font-size: 12px; letter-spacing: 0.06em; color: #7A4A3A; background: #F3E6DE; border-radius: 999px; padding: 4px 12px; font-weight: 400">Лише гостям з Києва</p>
+      <p style="margin: 0 0 12px; font-size: 16px; font-weight: 400">Плануєте бронювати будиночок?</p>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <button type="button" onClick="{{pickStayYes}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; font-family: inherit; font-size: 13px; cursor: pointer; background: {{stayYesBg}}; color: {{stayYesFg}}">Так</button>
+        <button type="button" onClick="{{pickStayBooked}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; font-family: inherit; font-size: 13px; line-height: 1.2; cursor: pointer; background: {{stayBookedBg}}; color: {{stayBookedFg}}">Вже маємо</button>
+        <button type="button" onClick="{{pickStayNo}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; font-family: inherit; font-size: 13px; cursor: pointer; background: {{stayNoBg}}; color: {{stayNoFg}}">Ні</button>
+      </div>
+    </div>
+    </sc-if>
+    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">Побажання або питання до нас<textarea rows="3" placeholder="Напишіть, якщо хочете" style="border: 1px solid #D6D0BE; border-radius: 8px; background: transparent; font-family: inherit; font-size: 15px; color: #3E4A33; padding: 10px 12px; resize: vertical; outline-offset: 2px"></textarea></label>
+    <div>
+      <p style="margin: 0 0 12px; font-size: 13px; color: #5F6955; text-align: center">Відповідь чекаємо до [дата]</p>
+      <button type="button" onClick="{{submit}}" style="width: 100%; min-height: 52px; border-radius: 999px; border: none; background: #3E4A33; color: #FFFDF8; font-family: inherit; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer">Підтвердити</button>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{submitted}}" hint-placeholder-val="{{ false }}">
+  <div style="background: #FFFDF8; border: 1px solid #E4E0D2; border-radius: 12px; padding: 32px 24px; text-align: center">
+    <p style="margin: 0; font-family: 'Marck Script', cursive; font-size: 40px; line-height: 1.2; color: {{sage}}">Дякуємо!</p>
+    <p style="margin: 10px 0 0; font-size: 15px; line-height: 1.7">Вашу відповідь збережено. Змінити її можна будь-коли за цим самим посиланням.</p>
+    <button type="button" onClick="{{edit}}" style="margin-top: 18px; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid #3E4A33; background: transparent; color: #3E4A33; font-family: inherit; font-size: 13px; cursor: pointer">Змінити відповідь</button>
+  </div>
+  </sc-if>
+</section>
+
+<section class="rvs" style="padding: 48px 0 0">
+  <div style="background: #EEF1E6; border-radius: 12px; padding: 28px 24px; text-align: center">
+    <p style="margin: 0; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #4F5A44; font-weight: 400">Спільний альбом</p>
+    <p style="margin: 8px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 28px; line-height: 1.2">Діліться кадрами зі свята</p>
+    <p style="margin: 10px 0 0; font-size: 15px; line-height: 1.7">Смішні, щирі, несподівані: додайте свої фото, і ми зберемо їх в один альбом. Без реєстрації та застосунків.</p>
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px">
+      <button type="button" style="min-height: 48px; border-radius: 999px; border: none; background: #3E4A33; color: #FFFDF8; font-family: inherit; font-size: 14px; letter-spacing: 0.06em; cursor: pointer">Додати фото</button>
+      <button type="button" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; background: transparent; color: #3E4A33; font-family: inherit; font-size: 14px; letter-spacing: 0.06em; cursor: pointer">Дивитися альбом</button>
+    </div>
+    <p style="margin: 14px 0 0; font-size: 13px; color: #4F5A44">До дня свята тут буде напис «Альбом відкриється в день весілля»</p>
+  </div>
+</section>
+
+<footer class="rvs" style="padding: 56px 0 0; text-align: center">
+  <div style="width: 48px; height: 1px; background: #A9B596; margin: 0 auto 24px"></div>
+  <p style="margin: 0; font-size: 14px; line-height: 1.7">Маєте питання? Пишіть або телефонуйте:<br>[ім'я] · [телефон]</p>
+  <p style="margin: 28px 0 0; font-family: 'Marck Script', cursive; font-size: 30px; line-height: 1.2; color: {{sage}}">З любов'ю,</p>
+  <p style="margin: 4px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 30px; line-height: 1.2">Дмитро &amp; Олена</p>
+</footer>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sage":{"editor":"color","default":"#66765A","options":["#66765A","#5C6B63","#7A6A55"]},"weddingDate":{"editor":"text","default":"2027-08-21T15:00","section":"Подія"},"showStay":{"editor":"boolean","default":true,"section":"Гість"},"showKids":{"editor":"boolean","default":true,"section":"Гість"},"showTask":{"editor":"boolean","default":true,"section":"Гість"},"$preview":{"width":390,"height":6800}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    this.mq = mq;
+    this.onMq = () => {
+      if (mq && mq.matches) {
+        clearInterval(this.tick);
+        this.tick = null;
+      } else if (!this.tick) {
+        this.tick = setInterval(() => this.forceUpdate(), 1000);
+      }
+    };
+    if (mq && mq.addEventListener) mq.addEventListener('change', this.onMq);
+    this.onMq();
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+    if (this.mq && this.mq.removeEventListener) this.mq.removeEventListener('change', this.onMq);
+  }
+  renderVals() {
+    const s = this.state || {};
+    const on = (v, want) => v === want;
+    const bg = (v, want) => (on(v, want) ? '#3E4A33' : 'transparent');
+    const fg = (v, want) => (on(v, want) ? '#FFFDF8' : '#3E4A33');
+    const wd = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+    const mo = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+    const t = new Date(this.props.weddingDate ?? '2027-08-21T15:00');
+    const ok = !isNaN(t.getTime());
+    const shift = (k) => { const d = new Date(t.getTime()); d.setDate(d.getDate() + k); return d; };
+    const prev = ok ? shift(-1) : null;
+    const next = ok ? shift(1) : null;
+    let left = ok ? Math.max(0, t.getTime() - Date.now()) : 0;
+    const days = Math.floor(left / 86400000); left -= days * 86400000;
+    const hrs = Math.floor(left / 3600000); left -= hrs * 3600000;
+    const mins = Math.floor(left / 60000); left -= mins * 60000;
+    const secs = Math.floor(left / 1000);
+    const two = (n) => String(n).padStart(2, '0');
+    return {
+      sage: this.props.sage ?? '#66765A',
+      showStay: this.props.showStay ?? true,
+      showKids: this.props.showKids ?? true,
+      showTask: this.props.showTask ?? true,
+      calPrevWd: ok ? wd[prev.getDay()] : '—', calPrevD: ok ? prev.getDate() : '—',
+      calWd: ok ? wd[t.getDay()] : '—', calD: ok ? t.getDate() : '—', calMonth: ok ? mo[t.getMonth()] : '',
+      calNextWd: ok ? wd[next.getDay()] : '—', calNextD: ok ? next.getDate() : '—',
+      cdD: days, cdH: two(hrs), cdM: two(mins), cdS: two(secs),
+      yesBg: bg(s.present, 'yes'), yesFg: fg(s.present, 'yes'),
+      noBg: bg(s.present, 'no'), noFg: fg(s.present, 'no'),
+      stayYesBg: bg(s.stay, 'yes'), stayYesFg: fg(s.stay, 'yes'),
+      stayBookedBg: bg(s.stay, 'booked'), stayBookedFg: fg(s.stay, 'booked'),
+      stayNoBg: bg(s.stay, 'no'), stayNoFg: fg(s.stay, 'no'),
+      trYesBg: bg(s.transfer, 'yes'), trYesFg: fg(s.transfer, 'yes'),
+      trNoBg: bg(s.transfer, 'no'), trNoFg: fg(s.transfer, 'no'),
+      pickYes: () => this.setState({ present: 'yes' }),
+      pickNo: () => this.setState({ present: 'no' }),
+      pickStayYes: () => this.setState({ stay: 'yes' }),
+      pickStayBooked: () => this.setState({ stay: 'booked' }),
+      pickStayNo: () => this.setState({ stay: 'no' }),
+      pickTrYes: () => this.setState({ transfer: 'yes' }),
+      pickTrNo: () => this.setState({ transfer: 'no' }),
+      submitted: !!s.submitted,
+      notSubmitted: !s.submitted,
+      submit: () => this.setState({ submitted: true }),
+      edit: () => this.setState({ submitted: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>
