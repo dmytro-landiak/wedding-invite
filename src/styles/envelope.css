@@ -59,7 +59,7 @@
 .env-for { display: block; }
 .env-for[hidden], .env-hint[hidden] { display: none; }
 .env-for-label { display: block; font-size: 13px; letter-spacing: .22em; text-transform: uppercase; font-weight: 400; }
-.env-name { display: block; min-height: 46px; margin-top: 6px; font-family: var(--script); font-size: 38px; line-height: 1.2; }
+.env-name { display: block; min-height: 46px; margin-top: 6px; font-family: var(--script); font-size: 48px; line-height: 1.1; }
 .env-name.is-in { animation: nameIn 1.2s ease-out; }
 .env-shimmer {
   display: inline-block; width: 180px; height: 28px; margin-top: 9px; border-radius: 14px;

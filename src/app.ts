@@ -2,7 +2,7 @@ import { fetchGuest, parseToken, submitAnswer } from './api';
 import { CONTENT } from './content';
 import { mountEnvelope } from './envelope';
 import { mountForm } from './invite/form';
-import { renderInvite } from './invite/render';
+import { HERO_SIZES, heroSrcset, renderInvite } from './invite/render';
 import { startCountdown } from './invite/time';
 import { initReveal } from './reveal';
 
@@ -16,8 +16,9 @@ export interface StartEnv {
 function preloadHero() {
   const base = import.meta.env.BASE_URL + 'img/';
   const img = new Image();
-  img.srcset = `${base}couple-1x.webp 1x, ${base}couple-2x.webp 2x`;
-  img.src = `${base}couple-1x.webp`;
+  img.sizes = HERO_SIZES;
+  img.srcset = heroSrcset(base);
+  img.src = `${base}couple-800.webp`;
 }
 
 export async function start({ search, reducedMotion, doc }: StartEnv): Promise<void> {

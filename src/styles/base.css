@@ -2,16 +2,20 @@
   --bg: #F7F4EC;
   --card: #FFFDF8;
   --sage: #66765A;
-  --olive: #3E4A33;
+  --olive: #34402B;
+  --deep: #2F3B29;
+  --on-deep: #F4F0E4;
+  --on-deep-muted: #C7D1B5;
   --muted: #5F6955;
   --seal: #8A4B3A;
   --line: #DAD6C8;
   --card-line: #E4E0D2;
-  --soft: #EEF1E6;
+  --soft: #ECEFE2;
   --leaf: #A9B596;
   --serif: 'Cormorant Garamond', Georgia, serif;
   --sans: 'Jost', system-ui, sans-serif;
-  --script: 'Marck Script', cursive;
+  --script: 'Great Vibes', cursive;
+  --col: 680px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -23,7 +27,7 @@ body {
   background: var(--bg);
   color: var(--olive);
   font-family: var(--sans);
-  font-weight: 300;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -34,7 +38,7 @@ a { color: inherit; }
 :focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
 
 .page {
-  max-width: 440px;
+  max-width: 640px;
   margin: 0 auto;
   padding: 0 28px 56px;
 }

@@ -92,5 +92,21 @@ describe('album block', () => {
 test('reveal markers and drawn lines', () => {
   const root = render();
   expect(root.querySelectorAll('.rv').length).toBeGreaterThan(20);
-  expect(root.querySelectorAll('[data-draw]')).toHaveLength(3);
+  expect(root.querySelectorAll('[data-draw]')).toHaveLength(2);
+});
+
+test('hero photo comes in two widths', () => {
+  const img = render().querySelector<HTMLImageElement>('[data-block="hero"] img.hero-photo')!;
+  expect(img.getAttribute('srcset')).toContain('couple-800.webp 800w');
+  expect(img.getAttribute('srcset')).toContain('couple-1333.webp 1333w');
+  expect(img.getAttribute('sizes')).toBeTruthy();
+});
+
+test('venue block shows the venue photo with its credit', () => {
+  const venue = render().querySelector('[data-block="venue"]')!;
+  const img = venue.querySelector<HTMLImageElement>('img.venue-photo')!;
+  expect(img.getAttribute('src')).toContain('venue-800.webp');
+  expect(img.getAttribute('alt')).toBeTruthy();
+  expect(img.getAttribute('loading')).toBe('lazy');
+  expect(venue.querySelector('figcaption')!.textContent).toContain('NASHE');
 });

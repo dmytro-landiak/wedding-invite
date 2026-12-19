@@ -62,7 +62,8 @@ npm run check:content              # чи лишились [заглушки] в
 ```
 
 - **Тексти:** усе, що не стосується конкретного гостя, лежить у `src/content.ts`.
-- **Фото пари:** `node scripts/photos.mjs <фото>`.
+- **Фото пари:** `node scripts/photos.mjs <фото> [центр прев’ю 0..1]`.
+- **Фото місця:** `node scripts/venue-photo.mjs <фото>`.
 - **Скрипт таблиці:** код лежить в `apps-script/`, розгортається через `clasp` (`.clasp.json` до git не потрапляє). Після змін:
 
 ```bash

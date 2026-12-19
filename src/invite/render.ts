@@ -27,35 +27,28 @@ function programPath(n: number): string {
   return d;
 }
 
-const TENT = `<svg class="tent" data-draw viewBox="0 0 320 150" role="img" aria-label="Контурний малюнок білого шатра серед олив">
-  <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-    <path pathLength="1" d="M8 132 H312"/>
-    <path pathLength="1" d="M70 132 V100 C70 56 110 34 160 34 C210 34 250 56 250 100 V132"/>
-    <path pathLength="1" d="M70 104 C90 96 110 96 125 104 M195 104 C210 96 230 96 250 104"/>
-    <path pathLength="1" d="M128 132 V100 C128 80 142 70 160 70 C178 70 192 80 192 100 V132 M160 70 V132 M134 94 H186"/>
-    <path pathLength="1" d="M36 132 C38 118 34 108 38 96 M38 104 C30 100 26 96 24 90"/>
-    <path pathLength="1" d="M38 96 C22 96 16 84 24 76 C22 64 36 58 44 64 C52 56 66 62 62 74 C70 82 62 94 50 92 C46 98 42 98 38 96 Z"/>
-    <path pathLength="1" d="M284 132 C282 118 286 108 282 96 M282 104 C290 100 294 96 296 90"/>
-    <path pathLength="1" d="M282 96 C298 96 304 84 296 76 C298 64 284 58 276 64 C268 56 254 62 258 74 C250 82 258 94 270 92 C274 98 278 98 282 96 Z"/>
-    <circle pathLength="1" cx="112" cy="124" r="8"/>
-    <circle pathLength="1" cx="208" cy="124" r="8"/>
-    <path pathLength="1" d="M98 132 V114 M222 132 V114"/>
-    <rect pathLength="1" x="94" y="104" width="8" height="10" rx="1"/>
-    <rect pathLength="1" x="218" y="104" width="8" height="10" rx="1"/>
-  </g>
-</svg>`;
+/** Responsive sizes for the couple photo: half the screen beside the text on wide screens, full width on phones. */
+export const HERO_SIZES = '(min-width: 900px) 50vw, 100vw';
+export const heroSrcset = (img: string) => `${img}couple-800.webp 800w, ${img}couple-1333.webp 1333w`;
 
 function hero(c: Content, d: GuestResponse): string {
   const img = import.meta.env.BASE_URL + 'img/';
   const { groom, bride } = c.couple;
   return `<section class="hero" data-block="hero">
-  <p class="hero-salutation rv">${esc(d.guest.salutation)}</p>
-  <p class="hero-name rv">${esc(d.guest.name)},</p>
-  <p class="hero-invite rv">${esc(c.invite)}</p>
-  <img class="hero-photo rv" src="${img}couple-1x.webp" srcset="${img}couple-1x.webp 1x, ${img}couple-2x.webp 2x"
-    width="260" height="340" alt="${esc(groom)} і ${esc(bride)}" fetchpriority="high" decoding="async">
-  <h1 class="hero-couple rv"><span>${esc(groom)}</span><span class="amp">&amp;</span><span>${esc(bride)}</span></h1>
-  <p class="hero-date rv">${esc(c.dateLabel)} · ${esc(c.region)}</p>
+  <div class="hero-media">
+    <img class="hero-photo" src="${img}couple-800.webp" srcset="${heroSrcset(img)}" sizes="${HERO_SIZES}"
+      width="1333" height="2000" alt="${esc(groom)} і ${esc(bride)}" fetchpriority="high" decoding="async">
+    <div class="hero-over">
+      <h1 class="hero-couple rv"><span>${esc(groom)}</span> <span class="amp">&amp;</span> <span>${esc(bride)}</span></h1>
+      <p class="hero-date rv">${esc(c.dateLabel)}</p>
+    </div>
+  </div>
+  <div class="hero-text">
+    <p class="hero-salutation rv">${esc(d.guest.salutation)}</p>
+    <p class="hero-name rv">${esc(d.guest.name)},</p>
+    <p class="hero-invite rv">${esc(c.invite)}</p>
+    <p class="hero-region rv">${esc(c.region)}</p>
+  </div>
 </section>`;
 }
 
@@ -63,7 +56,7 @@ function date(c: Content): string {
   const cal = calendarStrip(c.start);
   const circle = (key: string, label: string) =>
     `<div class="cd-circle"><span class="cd-num" data-cd="${key}">–</span><span class="cd-label">${label}</span></div>`;
-  return `<section class="date" data-block="date">
+  return `<section class="band dark wave date" data-block="date">
   <div class="cal rv">
     <div class="cal-day"><p class="cal-wd">${cal.prev.wd}</p><p class="cal-d">${cal.prev.d}</p></div>
     <div class="cal-day cal-main">
@@ -78,22 +71,26 @@ function date(c: Content): string {
 </section>`;
 }
 
-const kicker = (n: string, title: string) => `<p class="kicker rv">${n}</p><h2 class="section-title rv">${title}</h2>`;
+const heading = (title: string) => `<h2 class="section-title rv">${title}</h2>`;
 
 function venue(c: Content): string {
   const v = c.venue;
-  return `<section class="section" data-block="venue">
-  ${kicker('01', 'Місце')}
-  <div class="card rv">
-    ${TENT}
-    <p class="venue-name">${esc(v.name)}</p>
-    <p class="venue-address">${esc(v.address)}</p>
-    <p class="body">${esc(v.about)}</p>
-    <a class="btn btn-outline" href="${esc(v.mapUrl)}" target="_blank" rel="noopener">Відкрити на мапі</a>
-    <div class="how">
-      <p class="label">Як дістатися</p>
-      ${v.howToGet.map((h) => `<p class="body"><span class="strong">${esc(h.label)}</span> ${esc(h.text)}</p>`).join('')}
-    </div>
+  const img = import.meta.env.BASE_URL + 'img/';
+  return `<section class="band center" data-block="venue">
+  ${heading('Місце святкування')}
+  <figure class="venue-figure rv">
+    <img class="venue-photo" src="${img}venue-800.webp" srcset="${img}venue-800.webp 800w, ${img}venue-1400.webp 1400w"
+      sizes="(min-width: 1040px) 1000px, 100vw" width="1400" height="1050" loading="lazy" decoding="async"
+      alt="Біле шатро ${esc(v.name)} серед зелені біля озера, вигляд згори">
+    <figcaption>Фото: ${esc(v.name)}</figcaption>
+  </figure>
+  <p class="venue-name rv">${esc(v.name)}</p>
+  <p class="venue-address rv">${esc(v.address)}</p>
+  <p class="lead rv">${esc(v.about)}</p>
+  <a class="btn btn-outline rv" href="${esc(v.mapUrl)}" target="_blank" rel="noopener">Переглянути на мапі</a>
+  <div class="how rv">
+    <p class="label">Як дістатися</p>
+    ${v.howToGet.map((h) => `<p class="body"><span class="strong">${esc(h.label)}</span> ${esc(h.text)}</p>`).join('')}
   </div>
 </section>`;
 }
@@ -105,8 +102,8 @@ function program(c: Content): string {
       <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">${ICONS[p.icon]}</svg>
       <p class="prog-title">${esc(p.title)}</p><p class="prog-time">${esc(p.time)}</p>
     </div>`).join('');
-  return `<section class="section" data-block="program">
-  ${kicker('02', 'Програма дня')}
+  return `<section class="band soft wave" data-block="program">
+  ${heading('Програма дня')}
   <div class="prog" data-draw style="height:${STEP * n}px">
     <svg class="prog-svg" width="300" height="${STEP * n}" viewBox="0 0 300 ${STEP * n}" aria-hidden="true"><path class="prog-line" pathLength="1" d="${path}"/></svg>
     <div class="prog-leaf" aria-hidden="true" style="offset-path: path('${path}')"></div>
@@ -117,17 +114,17 @@ function program(c: Content): string {
 
 function dress(c: Content): string {
   const dc = c.dressCode;
-  return `<section class="section" data-block="dress">
-  ${kicker('03', 'Дрес-код')}
+  return `<section class="band center" data-block="dress">
+  ${heading('Дрес-код')}
   <p class="dress-style rv">${esc(dc.style)}</p>
-  <p class="body rv">${esc(dc.intro)}</p>
+  <p class="lead rv">${esc(dc.intro)}</p>
   <div class="swatches rv">${dc.swatches.map((s) => `<div><span class="swatch" style="background:${esc(s.hex)}"></span><p>${esc(s.name)}</p></div>`).join('')}</div>
   <p class="body small rv">${dc.tips.map(esc).join(' ')}</p>
 </section>`;
 }
 
 function stay(c: Content): string {
-  return `<section class="section" data-block="stay">
+  return `<section class="band band-card" data-block="stay">
   <div class="card rv">
     <p class="label">Якщо залишаєтесь на ніч</p>
     <p class="card-title">Будиночки біля озера</p>
@@ -140,7 +137,7 @@ function stay(c: Content): string {
 }
 
 function kids(c: Content): string {
-  return `<section class="section" data-block="kids">
+  return `<section class="band band-card" data-block="kids">
   <div class="card card-soft rv">
     <p class="label">Для ваших діток</p>
     <p class="card-title">Дітям теж буде весело</p>
@@ -150,7 +147,7 @@ function kids(c: Content): string {
 }
 
 function task(text: string): string {
-  return `<section class="section" data-block="task">
+  return `<section class="band band-card" data-block="task">
   <div class="card card-line rv">
     <p class="label">Особисте прохання</p>
     <p class="task-text">${esc(text)}</p>
@@ -159,18 +156,18 @@ function task(text: string): string {
 }
 
 function gifts(c: Content, jarUrl: string): string {
-  return `<section class="section center" data-block="gifts">
-  <p class="label rv">Подарунки</p>
+  return `<section class="band soft wave center" data-block="gifts">
+  ${heading('Подарунки')}
   <p class="card-title rv">Найкращий подарунок — ваша присутність</p>
-  <p class="body rv">${esc(c.gifts)}</p>
+  <p class="lead rv">${esc(c.gifts)}</p>
   ${jarUrl ? `<a class="btn btn-outline rv" href="${esc(jarUrl)}" target="_blank" rel="noopener">Поповнити банку</a>` : ''}
 </section>`;
 }
 
 function rsvp(): string {
-  return `<section class="section" data-block="rsvp">
-  ${kicker('04', 'Підтвердження')}
-  <div id="rsvp" class="rv"></div>
+  return `<section class="band dark wave" data-block="rsvp">
+  ${heading('Підтвердження присутності')}
+  <div id="rsvp" class="rsvp-card rv"></div>
 </section>`;
 }
 
@@ -179,7 +176,7 @@ function album(albumOpen: string, token: string, now: Date): string {
   const actions = albumState(albumOpen, now) === 'open'
     ? `<div class="album-actions"><a class="btn btn-solid btn-block" href="${link}#add">Додати фото</a><a class="btn btn-outline btn-block" href="${link}">Дивитися альбом</a></div>`
     : '<p class="album-soon">Альбом відкриється в день весілля</p>';
-  return `<section class="section" data-block="album">
+  return `<section class="band band-card" data-block="album">
   <div class="card card-soft center rv">
     <p class="label">Спільний альбом</p>
     <p class="card-title">Діліться кадрами зі свята</p>
@@ -192,10 +189,9 @@ function album(albumOpen: string, token: string, now: Date): string {
 function footer(c: Content, d: GuestResponse): string {
   const { name, phone } = d.contact;
   const who = [name ? esc(name) : '', phone ? `<a href="${esc(telHref(phone))}">${esc(phone)}</a>` : ''].filter(Boolean).join(' · ');
-  return `<footer class="footer center" data-block="footer">
-  <div class="footer-rule rv"></div>
-  ${who ? `<p class="body rv">Маєте питання? Пишіть або телефонуйте:<br>${who}</p>` : ''}
-  <p class="footer-love rv">З любов'ю,</p>
+  return `<footer class="band dark wave footer center" data-block="footer">
+    ${who ? `<p class="body rv">Маєте питання? Пишіть або телефонуйте:<br>${who}</p>` : ''}
+  <p class="footer-love rv">З любов<span class="apos">’</span>ю,</p>
   <p class="footer-names rv">${esc(c.couple.groom)} &amp; ${esc(c.couple.bride)}</p>
 </footer>`;
 }

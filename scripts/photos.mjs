@@ -1,4 +1,4 @@
-// Makes the couple photo files: two WebP sizes under 300 KB and a 1200×630 JPEG for link previews.
+// Makes the couple photo files for the hero: two WebP widths under 300 KB in the source's own proportions, and a 1200×630 JPEG for link previews.
 // Usage: node scripts/photos.mjs <input image> [preview centre, 0..1 of the height; default: sharp's attention crop]
 import sharp from 'sharp';
 import { mkdirSync } from 'node:fs';
@@ -14,7 +14,7 @@ mkdirSync('public/img', { recursive: true });
 
 async function webp(width, out) {
   for (let quality = 80; quality >= 30; quality -= 5) {
-    const buf = await sharp(input).rotate().resize({ width, height: Math.round((width * 340) / 260), fit: 'cover' })
+    const buf = await sharp(input).rotate().resize({ width, withoutEnlargement: true })
       .webp({ quality }).toBuffer();
     if (buf.length <= MAX_BYTES) {
       await sharp(buf).toFile(out);
@@ -25,8 +25,8 @@ async function webp(width, out) {
   throw new Error(`${out}: cannot fit under 300 KB`);
 }
 
-await webp(520, 'public/img/couple-1x.webp');
-await webp(1040, 'public/img/couple-2x.webp');
+await webp(800, 'public/img/couple-800.webp');
+await webp(1333, 'public/img/couple-1333.webp');
 async function preview() {
   const { data, info } = await sharp(input).rotate().toBuffer({ resolveWithObject: true });
   let img = sharp(data);
