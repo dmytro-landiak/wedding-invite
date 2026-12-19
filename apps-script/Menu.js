@@ -92,8 +92,8 @@ function setup() {
     guests.appendRow(['', 'Тестового гостя', 'Любий', 'Тестовий гість', 'Тест, +1', 'так', 'так', '', '']);
   }
   fillLinks_();
-  // Touch Drive and Mail so Google asks for every permission now, not on the first guest's request.
-  DriveApp.getRootFolder();
+  // Creating the album folder and touching Mail makes Google ask for every permission now, not on a guest's request.
+  ensurePhotoFolder_();
   MailApp.getRemainingDailyQuota();
   SpreadsheetApp.getUi().alert('Готово. Таблиця налаштована, посилання тестового гостя в аркуші «Гості».');
 }

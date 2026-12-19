@@ -26,6 +26,11 @@ test('setup adds a test guest with a link', () => {
   expect(rows[0][8]).toBe(SITE + '?g=' + rows[0][0]);
 });
 
+test('setup creates the album folder', () => {
+  gas.ctx.setup();
+  expect(gas.drive.getFolderById(gas.props.get('photoFolderId')!).getName()).toBe('Весілля: фото гостей');
+});
+
 test('settings get limits 500/30 and an 8-char album code', () => {
   gas.ctx.setup();
   const rows = gas.ss.sheet('Налаштування').data.slice(1);

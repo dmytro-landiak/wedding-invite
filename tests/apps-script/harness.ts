@@ -90,6 +90,58 @@ export class FakeSpreadsheet {
   }
 }
 
+export class FakeFile {
+  trashed = false;
+  sharing: [string, string] | null = null;
+  constructor(public id: string, public name: string, public bytes: number[], public contentType: string) {}
+  getId() { return this.id; }
+  getName() { return this.name; }
+  setName(n: string) { this.name = n; return this; }
+  isTrashed() { return this.trashed; }
+  setTrashed(t: boolean) { this.trashed = t; return this; }
+  setSharing(access: string, permission: string) { this.sharing = [access, permission]; return this; }
+}
+
+export class FakeFolder {
+  files: FakeFile[] = [];
+  trashed = false;
+  constructor(public id: string, public name: string, private drive: FakeDrive) {}
+  getId() { return this.id; }
+  getName() { return this.name; }
+  isTrashed() { return this.trashed; }
+  setTrashed(t: boolean) { this.trashed = t; return this; }
+  createFile(blob: { getBytes(): number[]; getName(): string; getContentType(): string }) {
+    const f = new FakeFile(`file${++this.drive.seq}`, blob.getName(), blob.getBytes(), blob.getContentType());
+    this.files.push(f);
+    this.drive.files.set(f.id, f);
+    return f;
+  }
+  /** Like Drive, trashed children are still listed; callers check isTrashed(). */
+  getFiles() {
+    const list = [...this.files];
+    let i = 0;
+    return { hasNext: () => i < list.length, next: () => list[i++] };
+  }
+  /** Test helper: the file is moved out of the folder (still exists in Drive). */
+  remove(id: string) { this.files = this.files.filter((f) => f.id !== id); }
+}
+
+export class FakeDrive {
+  seq = 0;
+  folders = new Map<string, FakeFolder>();
+  files = new Map<string, FakeFile>();
+  createFolder(name: string) {
+    const f = new FakeFolder(`folder${++this.seq}`, name, this);
+    this.folders.set(f.id, f);
+    return f;
+  }
+  getFolderById(id: string) {
+    const f = this.folders.get(id);
+    if (!f) throw new Error(`No item with the given ID could be found: ${id}`);
+    return f;
+  }
+}
+
 function formatDate(date: Date, tz: string, pattern: string) {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat('en-GB', {
@@ -110,13 +162,14 @@ export interface Gas {
   props: Map<string, string>;
   ui: { menus: { name: string; items: [string, string][] }[]; alerts: string[] };
   opts: { mailThrows: boolean };
+  drive: FakeDrive;
 }
 
 export function loadGas(opts: { now?: Date } = {}): Gas {
   const ss = new FakeSpreadsheet();
   const gas: Gas = {
     ctx: null, ss, mail: [], lock: { waits: 0, releases: 0 }, props: new Map(),
-    ui: { menus: [], alerts: [] }, opts: { mailThrows: false },
+    ui: { menus: [], alerts: [] }, opts: { mailThrows: false }, drive: new FakeDrive(),
   };
   const blob = (bytes: number[], contentType = '', name = '') => ({
     bytes, contentType, name,
@@ -167,7 +220,13 @@ export function loadGas(opts: { now?: Date } = {}): Gas {
       },
     },
     Session: { getScriptTimeZone: () => 'Europe/Kyiv' },
-    DriveApp: { getRootFolder: () => ({}) },
+    DriveApp: {
+      getRootFolder: () => ({}),
+      createFolder: (name: string) => gas.drive.createFolder(name),
+      getFolderById: (id: string) => gas.drive.getFolderById(id),
+      Access: { ANYONE_WITH_LINK: 'ANYONE_WITH_LINK' },
+      Permission: { VIEW: 'VIEW' },
+    },
     Utilities: {
       DigestAlgorithm: { SHA_256: 'sha256' },
       Charset: { UTF_8: 'utf8' },

@@ -7,6 +7,7 @@ function json_(obj) {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   try {
+    if (p.album != null) return json_(handleAlbumList_(p.album === '1' ? { g: p.g } : { album: p.album }));
     return json_(handleGuest_(p.g));
   } catch (err) {
     console.error(err);
@@ -24,6 +25,7 @@ function doPost(e) {
   if (!body || typeof body !== 'object') return json_({ error: 'bad_request' });
   try {
     if (body.action === 'answer') return json_(handleAnswer_(body));
+    if (body.action === 'photo') return json_(handlePhoto_(body));
     return json_({ error: 'bad_request' });
   } catch (err) {
     console.error(err);
