@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.clasp.json
+photos-src/
+album-qr.svg
+.superpowers/
+.DS_Store
