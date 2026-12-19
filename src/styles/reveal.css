@@ -1,0 +1,22 @@
+/* Scroll reveal. Hidden states apply only when JS runs (html.js), so the page stays readable without it. */
+.js .rv {
+  opacity: 0;
+  transform: translateY(28px);
+  filter: blur(6px);
+  transition: opacity .9s ease, transform .9s cubic-bezier(.2, .7, .2, 1), filter .9s ease;
+}
+.js .rv.rv-in { opacity: 1; transform: none; filter: none; }
+
+[data-draw] path, [data-draw] circle, [data-draw] rect { stroke-dasharray: 1; }
+.js [data-draw] path, .js [data-draw] circle, .js [data-draw] rect { stroke-dashoffset: 1; }
+
+.js img[loading="lazy"] { opacity: 0; transition: opacity .6s ease; }
+.js img[loading="lazy"].is-loaded { opacity: 1; }
+
+.prog-leaf[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .rv { opacity: 1; transform: none; filter: none; transition: none; }
+  .js [data-draw] path, .js [data-draw] circle, .js [data-draw] rect { stroke-dashoffset: 0; }
+  .js img[loading="lazy"] { opacity: 1; transition: none; }
+}
