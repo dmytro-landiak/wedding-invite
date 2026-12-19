@@ -15,7 +15,7 @@ beforeEach(() => {
     ['k7Qx9pLm', 'Олега та Марії', 'Любі', 'Олег та Марія', 'Олег, Марія', 'ні', 'ні', 'Скажіть тост'],
     ['Zz9Yy8Xx', 'Влада', 'Любий', 'Влад', 'Влад, +1', 'ні', 'так', '']]);
   gas.ss.seed('Відповіді', [ANSWER_HEADERS]);
-  gas.ss.seed('Налаштування', [['Параметр', 'Значення'], ["Контакт: ім'я", 'Олена'], ['Контакт: телефон', '+380501112233'],
+  gas.ss.seed('Налаштування', [['Параметр', 'Значення'], ["Контакт: ім'я", 'Олена'], ['Контакт: телефон', '+380000000001'],
     ['Банка monobank', 'https://send.monobank.ua/jar/abc'], ['Email для сповіщень', 'pair@example.com']]);
 });
 
@@ -36,7 +36,7 @@ describe('GET', () => {
     expect(body.guest).toEqual({ envelopeName: 'Олега та Марії', salutation: 'Любі', name: 'Олег та Марія',
       participants: ['Олег', 'Марія'], plusOne: false, kids: false, stay: false, task: 'Скажіть тост' });
     expect(body.answer).toBeNull();
-    expect(body.contact).toEqual({ name: 'Олена', phone: '+380501112233', jarUrl: 'https://send.monobank.ua/jar/abc', albumOpen: '' });
+    expect(body.contact).toEqual({ name: 'Олена', phone: '+380000000001', jarUrl: 'https://send.monobank.ua/jar/abc', albumOpen: '' });
     expect(res.content).not.toContain('Влад');
     expect(res.content).not.toContain('pair@example.com');
   });

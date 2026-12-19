@@ -7,7 +7,7 @@ const base: GuestResponse = {
   guest: { envelopeName: 'Олега та Марії', salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
     plusOne: false, kids: false, stay: false, task: '' },
   answer: null,
-  contact: { name: 'Олена', phone: '+380501112233', jarUrl: '', albumOpen: '' },
+  contact: { name: 'Олена', phone: '+380000000001', jarUrl: '', albumOpen: '' },
 };
 const now = new Date('2027-05-01T12:00:00+03:00');
 
@@ -60,7 +60,7 @@ test('jar button only with a link', () => {
 
 test('footer phone link', () => {
   const root = render();
-  expect(root.querySelector('[data-block="footer"] a[href="tel:+380501112233"]')).not.toBeNull();
+  expect(root.querySelector('[data-block="footer"] a[href="tel:+380000000001"]')).not.toBeNull();
   expect(render({ contact: { phone: '', name: '' } }).querySelector('[data-block="footer"]')!.textContent).not.toContain('Маєте питання');
 });
 

@@ -49,9 +49,9 @@ describe('guest rows', () => {
 
 describe('settings', () => {
   test('readSettings_ reads keys, formats the album date and defaults the limits', () => {
-    gas.ss.seed('Налаштування', [['Параметр', 'Значення'], ["Контакт: ім'я", 'Олена'], ['Контакт: телефон', '+380501112233'],
+    gas.ss.seed('Налаштування', [['Параметр', 'Значення'], ["Контакт: ім'я", 'Олена'], ['Контакт: телефон', '+380000000001'],
       ['Альбом відкривається', new Date('2027-08-20T21:30:00Z')], ['Ліміт фото всього', ''], ['Код альбому', 'QrCode12']]);
-    expect(gas.ctx.readSettings_()).toEqual({ contactName: 'Олена', contactPhone: '+380501112233', notifyEmail: '', jarUrl: '',
+    expect(gas.ctx.readSettings_()).toEqual({ contactName: 'Олена', contactPhone: '+380000000001', notifyEmail: '', jarUrl: '',
       albumOpen: '2027-08-21', photoLimitTotal: 500, photoLimitGuest: 30, albumCode: 'QrCode12' });
   });
 });
