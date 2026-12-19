@@ -52,3 +52,46 @@ test('guest data → the page opens after the tap', async () => {
   expect(app().querySelector('#rsvp form')).not.toBeNull();
   expect(app().querySelector('[data-cd="d"]')!.textContent).not.toBe('–');
 });
+
+test('a returning guest sees the saved envelope name before the server answers', async () => {
+  localStorage.clear();
+  vi.stubGlobal('fetch', reply(data));
+  const first = start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document, storage: localStorage });
+  await until(() => document.querySelector('[data-env-name]')!.textContent === 'Олега та Марії');
+  document.querySelector<HTMLButtonElement>('.env-btn')!.click();
+  await first;
+
+  document.body.innerHTML = '<div id="envelope"></div><main id="app" hidden></main>';
+  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
+  void start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document, storage: localStorage });
+  expect(document.querySelector('[data-env-name]')!.textContent).toBe('Олега та Марії');
+  expect(app().hidden).toBe(true);
+});
+
+test('a saved name belongs to its own link only', async () => {
+  localStorage.clear();
+  localStorage.setItem('wi:env-name:k7Qx9pLm', 'Олега та Марії');
+  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
+  void start({ search: '?g=zzzzzzzz', reducedMotion: true, doc: document, storage: localStorage });
+  expect(document.querySelector('[data-env-name]')!.textContent).toBe('');
+});
+
+test('an unknown link forgets its saved name', async () => {
+  localStorage.clear();
+  localStorage.setItem('wi:env-name:zzzzzzzz', 'Старе ім’я');
+  vi.stubGlobal('fetch', reply({ error: 'not_found' }));
+  await start({ search: '?g=zzzzzzzz', reducedMotion: true, doc: document, storage: localStorage });
+  expect(msg().textContent).toBe(CONTENT.notFound);
+  expect(localStorage.getItem('wi:env-name:zzzzzzzz')).toBeNull();
+});
+
+test('blocked storage does not break the page', async () => {
+  const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); },
+    removeItem: () => { throw new Error('blocked'); } } as unknown as Storage;
+  vi.stubGlobal('fetch', reply(data));
+  const done = start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document, storage: blocked });
+  await until(() => document.querySelector('[data-env-name]')!.textContent === 'Олега та Марії');
+  document.querySelector<HTMLButtonElement>('.env-btn')!.click();
+  await done;
+  expect(app().hidden).toBe(false);
+});

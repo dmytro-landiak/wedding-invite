@@ -105,7 +105,9 @@ test('hero photo comes in two widths', () => {
 test('venue block shows the venue photo with its credit', () => {
   const venue = render().querySelector('[data-block="venue"]')!;
   const img = venue.querySelector<HTMLImageElement>('img.venue-photo')!;
-  expect(img.getAttribute('src')).toContain('venue-800.webp');
+  expect(img.getAttribute('src')).toContain('tent-800.webp');
+  expect(img.getAttribute('srcset')).toContain('tent-1200.webp 1200w');
+  expect(img.getAttribute('alt')).toContain('всередині');
   expect(img.getAttribute('alt')).toBeTruthy();
   expect(img.getAttribute('loading')).toBe('lazy');
   expect(venue.querySelector('figcaption')!.textContent).toContain('NASHE');

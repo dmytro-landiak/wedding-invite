@@ -96,3 +96,17 @@
   .scene, .letter, .flap, .seal, .fade { transition: none !important; }
   .env-name.is-in, .env-shimmer, .is-paused .letter { animation: none !important; }
 }
+
+/* Bigger envelope on bigger screens: zoom scales the drawing and its animation together. */
+@media (min-width: 400px) and (min-height: 700px) { .scene { zoom: 1.12; } }
+@media (min-width: 700px) and (min-height: 760px) {
+  .scene { zoom: 1.5; }
+  .env-btn { gap: 40px; }
+  .env-top { font-size: 14px; }
+  .env-for-label { font-size: 15px; }
+  .env-name { min-height: 72px; font-size: 66px; }
+  .env-shimmer { width: 260px; height: 40px; margin-top: 14px; border-radius: 20px; }
+  .env-hint { min-height: 52px; padding: 0 32px; font-size: 15px; }
+  .env-bottom { font-size: 26px; }
+}
+@media (min-width: 1100px) and (min-height: 880px) { .scene { zoom: 1.75; } }

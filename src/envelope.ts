@@ -31,6 +31,8 @@ export function envReducer(s: EnvState, e: EnvEvent): EnvState {
 
 export interface EnvelopeController {
   showGuest(envelopeName: string): void;
+  /** Shows a name saved from an earlier visit; the envelope still waits for fresh data. */
+  previewName(envelopeName: string): void;
   showNotFound(text: string): void;
   showError(text: string): void;
   opened: Promise<void>;
@@ -134,6 +136,10 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
       nameEl.textContent = envelopeName;
       nameEl.classList.add('is-in');
       dispatch({ type: 'data', data: 'ready' });
+    },
+    previewName(envelopeName) {
+      nameEl.textContent = envelopeName;
+      nameEl.classList.add('is-in');
     },
     showNotFound(text) {
       showMessage(text);

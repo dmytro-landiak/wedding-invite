@@ -94,11 +94,17 @@ p { margin: 0; }
 .cd-label { margin-top: 2px; font-size: clamp(12px, .7rem + .2vw, 14px); color: var(--on-deep-muted); }
 .date .btn { margin-top: clamp(32px, 4vw, 48px); }
 
-/* Venue */
-.venue-figure { margin: 0 calc(50% - min(50vw, 500px)) clamp(32px, 4vw, 52px); }
-.venue-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: #DCE2CF; }
+/* Venue: the photo runs edge to edge on phones and sits beside the text on wide screens. */
+.venue-figure { margin: 0 -24px clamp(32px, 4vw, 52px); }
+.venue-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: #EDE6D6; }
 .venue-figure figcaption { padding: 8px 24px 0; font-size: 12px; color: var(--muted); text-align: right; }
-@media (min-width: 1040px) { .venue-photo { border-radius: 10px; } .venue-figure figcaption { padding-inline: 4px; } }
+@media (min-width: 900px) {
+  .venue { --col: 1080px; }
+  .venue-grid { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: clamp(40px, 5vw, 80px); align-items: center; }
+  .venue-figure { margin: 0; }
+  .venue-photo { border-radius: 10px; }
+  .venue-figure figcaption { padding-inline: 4px; }
+}
 .venue-name { font-family: var(--serif); font-weight: 500; font-size: clamp(36px, 4.4vw, 56px); letter-spacing: .26em; line-height: 1.1; padding-left: .26em; }
 .venue-address { margin-top: 10px; font-size: clamp(16px, .9rem + .3vw, 19px); line-height: 1.6; color: var(--muted); }
 .how { max-width: 560px; margin: clamp(40px, 5vw, 56px) auto 0; border-top: 1px solid var(--line); padding-top: 24px; }

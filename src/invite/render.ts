@@ -76,21 +76,25 @@ const heading = (title: string) => `<h2 class="section-title rv">${title}</h2>`;
 function venue(c: Content): string {
   const v = c.venue;
   const img = import.meta.env.BASE_URL + 'img/';
-  return `<section class="band center" data-block="venue">
+  return `<section class="band center venue" data-block="venue">
   ${heading('Місце святкування')}
-  <figure class="venue-figure rv">
-    <img class="venue-photo" src="${img}venue-800.webp" srcset="${img}venue-800.webp 800w, ${img}venue-1400.webp 1400w"
-      sizes="(min-width: 1040px) 1000px, 100vw" width="1400" height="1050" loading="lazy" decoding="async"
-      alt="Біле шатро ${esc(v.name)} серед зелені біля озера, вигляд згори">
-    <figcaption>Фото: ${esc(v.name)}</figcaption>
-  </figure>
-  <p class="venue-name rv">${esc(v.name)}</p>
-  <p class="venue-address rv">${esc(v.address)}</p>
-  <p class="lead rv">${esc(v.about)}</p>
-  <a class="btn btn-outline rv" href="${esc(v.mapUrl)}" target="_blank" rel="noopener">Переглянути на мапі</a>
-  <div class="how rv">
-    <p class="label">Як дістатися</p>
-    ${v.howToGet.map((h) => `<p class="body"><span class="strong">${esc(h.label)}</span> ${esc(h.text)}</p>`).join('')}
+  <div class="venue-grid">
+    <figure class="venue-figure rv">
+      <img class="venue-photo" src="${img}tent-800.webp" srcset="${img}tent-800.webp 800w, ${img}tent-1200.webp 1200w"
+        sizes="(min-width: 900px) 520px, 100vw" width="1200" height="1500" loading="lazy" decoding="async"
+        alt="Біле шатро ${esc(v.name)} всередині: драпірування під стелею і стіл молодят">
+      <figcaption>Фото: ${esc(v.name)}</figcaption>
+    </figure>
+    <div class="venue-info">
+      <p class="venue-name rv">${esc(v.name)}</p>
+      <p class="venue-address rv">${esc(v.address)}</p>
+      <p class="lead rv">${esc(v.about)}</p>
+      <a class="btn btn-outline rv" href="${esc(v.mapUrl)}" target="_blank" rel="noopener">Переглянути на мапі</a>
+      <div class="how rv">
+        <p class="label">Як дістатися</p>
+        ${v.howToGet.map((h) => `<p class="body"><span class="strong">${esc(h.label)}</span> ${esc(h.text)}</p>`).join('')}
+      </div>
+    </div>
   </div>
 </section>`;
 }
