@@ -150,3 +150,13 @@ test('closing block invites warmly and signs with love', () => {
   expect(f.querySelector('.footer-names')!.textContent).toBe('Дмитро & Олена');
   expect(f.querySelector<HTMLImageElement>('img.final-photo')!.getAttribute('loading')).toBe('lazy');
 });
+
+test('the greeting names the city, Тернопіль', () => {
+  expect(render().querySelector('.hero-region')!.textContent).toBe('Тернопіль');
+});
+
+test('the closing photo is the colour one', () => {
+  const img = render().querySelector<HTMLImageElement>('img.final-photo')!;
+  expect(img.getAttribute('src')).toContain('closing-800.webp');
+  expect(img.getAttribute('srcset')).toContain('closing-1333.webp 1333w');
+});

@@ -1,25 +1,21 @@
-/* Black, white and silver, after the couple's dress code. */
+/* White, black and silver after the couple's dress code, kept bright: white pages, satin-silver bands, black ink. */
 :root {
-  --bg: #FAFAF8;
+  --bg: #FFFFFF;
   --card: #FFFFFF;
-  --ink: #141414;
-  --accent: #5C5F64;
-  --muted: #66696E;
-  --line: #DCDDDF;
-  --card-line: #E6E7E8;
-  --soft: #F0F0EE;
-  --silver: #B7BBC0;
-  --deep: #0E0E0F;
-  --error: #9B2C2C;
-  --on-deep: #F5F5F3;
-  --on-deep-muted: #A7AAAF;
-  --silver-grad: linear-gradient(115deg, #8A8D92 0%, #ECEEF0 28%, #A3A6AB 50%, #F7F8F9 70%, #8A8D92 100%);
-  --ink-grad: linear-gradient(115deg, #141516 0%, #5E6267 45%, #1E1F22 100%);
-  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --display: 'Noto Serif Display', Georgia, serif;
-  --serif: 'Noto Serif Display', Georgia, serif;
+  --ink: #111214;
+  --accent: #4E5765;
+  --muted: #59606B;
+  --line: #D3D8DF;
+  --card-line: #E2E6EB;
+  --soft: #F1F3F6;
+  --silver: #A9B0BA;
+  --silver-base: #DDE2E8;
+  --error: #A12A2A;
+  --silver-grad: linear-gradient(115deg, #959DA8 0%, #F3F5F8 30%, #B2B9C3 52%, #FFFFFF 70%, #959DA8 100%);
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --display: 'Playfair Display', Georgia, serif;
+  --serif: 'Playfair Display', Georgia, serif;
   --sans: 'Montserrat', system-ui, sans-serif;
-  --script: 'Comforter', cursive;
   --col: 680px;
 }
 
@@ -33,6 +29,7 @@ body {
   color: var(--ink);
   font-family: var(--sans);
   font-weight: 400;
+  font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
 }
 

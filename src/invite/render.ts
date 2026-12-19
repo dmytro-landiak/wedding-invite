@@ -52,9 +52,9 @@ function hero(c: Content, d: GuestResponse): string {
 </section>`;
 }
 
-/** Section title that mixes a display serif word with a script word, like a printed invitation. */
-const heading = (main: string, script: string) =>
-  `<h2 class="section-title rv"><span class="st-main">${main}</span> <span class="st-script">${script}</span></h2>`;
+/** Section title: a serif word and an italic accent word, with a silver rule under it. */
+const heading = (main: string, accent: string) =>
+  `<h2 class="section-title rv">${main} <em class="st-accent">${accent}</em></h2>`;
 
 const HEART = '<svg class="cal-heart" data-draw viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M50 90 C 22 70, 2 50, 9 29 C 15 11, 40 8, 50 29 C 60 8, 85 11, 91 29 C 98 50, 78 70, 50 90 Z" vector-effect="non-scaling-stroke"/></svg>';
 
@@ -67,7 +67,7 @@ function date(c: Content): string {
       : `<span class="cal-cell">${n}</span>`).join('');
   const circle = (key: string, label: string) =>
     `<div class="cd-circle"><span class="cd-num" data-cd="${key}">–</span><span class="cd-label">${label}</span></div>`;
-  return `<section class="band dark wave date" data-block="date">
+  return `<section class="band silver wave date" data-block="date">
   ${heading('Збережіть', 'дату')}
   <div class="cal rv" role="group" aria-label="${esc(c.dateLabel)}">
     <p class="cal-title">${cal.title}</p>
@@ -145,7 +145,7 @@ function dress(c: Content): string {
   const looks = dc.looks.map((l) => `<article class="look rv">${FIGURES[l.figure]}
       <p class="look-title">${esc(l.title)}</p><p class="body">${esc(l.text)}</p></article>`).join('');
   return `<section class="band center" data-block="dress">
-  ${heading('Дрес-код', 'наші кольори')}
+  ${heading('Дрес-код', 'свята')}
   <p class="dress-style rv">${esc(dc.style)}</p>
   <p class="lead rv">${esc(dc.intro)}</p>
   <div class="swatches rv">${swatches}</div>
@@ -189,7 +189,7 @@ function task(text: string): string {
 function gifts(c: Content, jarUrl: string, armyUrl: string): string {
   const ua = c.ukraine;
   return `<section class="band soft wave center" data-block="gifts">
-  ${heading('Подарунки', 'від серця')}
+  ${heading('Про', 'подарунки')}
   <p class="card-title rv">Найкращий подарунок — ваша присутність</p>
   <p class="lead rv">${esc(c.gifts)}</p>
   ${jarUrl ? `<a class="btn btn-solid jar rv" href="${esc(jarUrl)}" target="_blank" rel="noopener">Поповнити банку</a>` : ''}
@@ -203,7 +203,7 @@ function gifts(c: Content, jarUrl: string, armyUrl: string): string {
 }
 
 function rsvp(): string {
-  return `<section class="band dark wave" data-block="rsvp">
+  return `<section class="band silver wave" data-block="rsvp">
   ${heading('Підтвердження', 'присутності')}
   <div id="rsvp" class="rsvp-card rv"></div>
 </section>`;
@@ -230,13 +230,13 @@ function footer(c: Content, d: GuestResponse): string {
   const who = [name ? esc(name) : '', phone ? `<a href="${esc(telHref(phone))}">${esc(phone)}</a>` : ''].filter(Boolean).join(' · ');
   return `<footer class="footer" data-block="footer">
   <div class="final">
-    <img class="final-photo" src="${img}final-800.webp" srcset="${img}final-800.webp 800w, ${img}final-1333.webp 1333w"
+    <img class="final-photo" src="${img}closing-800.webp" srcset="${img}closing-800.webp 800w, ${img}closing-1333.webp 1333w"
       sizes="100vw" width="1333" height="2000" loading="lazy" decoding="async" alt="${esc(c.couple.groom)} і ${esc(c.couple.bride)}">
     <div class="final-over">
       <p class="final-kicker rv">До зустрічі ${esc(c.dateLabel)}</p>
       <p class="final-title rv">${esc(c.closing.title)}</p>
       <p class="final-text rv">${esc(c.closing.text)}</p>
-      <p class="footer-love rv">З любов<span class="apos">’</span>ю,</p>
+      <p class="footer-love rv">З любов’ю,</p>
       <p class="footer-names rv">${esc(c.couple.groom)} &amp; ${esc(c.couple.bride)}</p>
     </div>
   </div>

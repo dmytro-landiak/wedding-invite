@@ -3,8 +3,11 @@
   position: fixed;
   inset: 0;
   z-index: 10;
-  background: var(--noise), radial-gradient(120% 90% at 50% 38%, #232325 0%, #111112 55%, #070708 100%);
-  color: var(--on-deep);
+  background:
+    radial-gradient(50% 40% at 22% 18%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(45% 35% at 82% 82%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 70%),
+    var(--noise), radial-gradient(120% 90% at 50% 40%, #F4F6F8 0%, #E1E5EA 60%, #CDD3DA 100%);
+  color: var(--ink);
   overflow: hidden;
 }
 .envelope.is-open { display: none; }
@@ -19,8 +22,8 @@
   padding: 56px 32px 44px;
   text-align: center;
 }
-.env-top { margin: 0; font-size: 12px; letter-spacing: .28em; text-transform: uppercase; font-weight: 400; }
-.env-bottom { margin: 0; font-family: var(--serif); font-weight: 300; font-size: 17px; letter-spacing: .04em; }
+.env-top { margin: 0; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: var(--accent); }
+.env-bottom { margin: 0; font-family: var(--serif); font-size: 18px; }
 
 .env-btn {
   background: none; border: none; padding: 0; margin: 0;
@@ -30,7 +33,7 @@
 .env-btn[aria-disabled="true"] { cursor: default; }
 
 .scene { position: relative; display: block; width: 300px; height: 200px; perspective: 900px; transition: transform .5s ease-in 1.3s, opacity .5s ease-in 1.3s; }
-.back { position: absolute; inset: 0; border-radius: 6px; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .07) 0 1px, transparent 1px 7px), linear-gradient(160deg, #2A2A2D, #121214); }
+.back { position: absolute; inset: 0; border-radius: 6px; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .5) 0 1px, transparent 1px 7px), linear-gradient(160deg, #C9CFD6, #AEB5BE); box-shadow: 0 30px 50px -26px rgba(40, 50, 66, .55); }
 .letter {
   position: absolute; left: 15px; top: 12px; width: 270px; height: 176px;
   background: var(--noise), var(--card); border-radius: 4px; z-index: 2;
@@ -38,8 +41,8 @@
   color: var(--ink);
   transition: transform .7s cubic-bezier(.2, .7, .2, 1) .7s;
 }
-.letter-kicker { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; font-weight: 400; }
-.letter-names { font-family: var(--script); font-size: 36px; line-height: 1.1; }
+.letter-kicker { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+.letter-names { font-family: var(--display); font-style: italic; font-size: 26px; line-height: 1.2; }
 .front { position: absolute; inset: 0; background: var(--noise), linear-gradient(165deg, #FFFFFF 0%, #F2F2EF 100%); border-radius: 6px; z-index: 3; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
 .flap {
   position: absolute; left: 0; top: 0; width: 300px; height: 118px;
@@ -48,29 +51,28 @@
   transition: transform .6s ease-in-out .15s, z-index 0s linear .45s;
 }
 .seal {
-  position: absolute; left: 106px; top: 74px; width: 88px; height: 88px; z-index: 5;
-  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35)) drop-shadow(0 1px 1px rgba(0, 0, 0, .25));
+  position: absolute; left: 100px; top: 68px; width: 100px; height: 100px; z-index: 5;
+  filter: drop-shadow(0 3px 3px rgba(30, 36, 46, .35)) drop-shadow(0 1px 1px rgba(30, 36, 46, .3));
   transition: transform .3s ease-in, opacity .3s ease-in;
 }
 .seal-svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.seal-mono { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 27px; fill: #55595E; }
 .fade { transition: opacity .4s ease; }
 
 .env-for { display: block; }
 .env-for[hidden], .env-hint[hidden] { display: none; }
-.env-for-label { display: block; font-size: 13px; letter-spacing: .22em; text-transform: uppercase; font-weight: 400; }
-.env-name { display: block; min-height: 52px; margin-top: 6px; font-family: var(--script); font-size: 54px; line-height: 1.1; }
+.env-for-label { display: block; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: var(--accent); }
+.env-name { display: block; min-height: 48px; margin-top: 6px; font-family: var(--display); font-style: italic; font-weight: 500; font-size: 38px; line-height: 1.2; }
 .env-name.is-in { animation: nameIn 1.2s ease-out; }
 .env-shimmer {
   display: inline-block; width: 180px; height: 28px; margin-top: 9px; border-radius: 14px;
-  background: linear-gradient(90deg, rgba(255,253,248,.15), rgba(255,253,248,.45), rgba(255,253,248,.15));
+  background: linear-gradient(90deg, rgba(17,18,20,.06), rgba(17,18,20,.16), rgba(17,18,20,.06));
   background-size: 200% 100%;
   animation: shimmer 1.2s linear infinite;
 }
 .env-hint {
   display: inline-flex; align-items: center; min-height: 44px;
   font-size: 13px; letter-spacing: .08em;
-  border: 1px solid rgba(245, 245, 243, .55); border-radius: 2px; padding: 0 24px; letter-spacing: .2em; text-transform: uppercase; font-size: 12px;
+  border: 1.5px solid var(--ink); border-radius: 999px; padding: 0 26px; background: rgba(255, 255, 255, .6); letter-spacing: .12em; text-transform: uppercase; font-size: 13px; font-weight: 600;
 }
 .env-msg { margin: 0; max-width: 300px; font-size: 15px; line-height: 1.6; }
 
@@ -90,7 +92,7 @@
 
 @keyframes nameIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-@keyframes letterWait { 50% { box-shadow: 0 0 0 6px rgba(255,253,248,.25); } }
+@keyframes letterWait { 50% { box-shadow: 0 0 0 6px rgba(255,255,255,.7); } }
 
 @media (prefers-reduced-motion: reduce) {
   .scene, .letter, .flap, .seal, .fade { transition: none !important; }
@@ -104,7 +106,7 @@
   .env-btn { gap: 40px; }
   .env-top { font-size: 14px; }
   .env-for-label { font-size: 15px; }
-  .env-name { min-height: 72px; font-size: 66px; }
+  .env-name { min-height: 64px; font-size: 52px; }
   .env-shimmer { width: 260px; height: 40px; margin-top: 14px; border-radius: 20px; }
   .env-hint { min-height: 52px; padding: 0 32px; font-size: 15px; }
   .env-bottom { font-size: 26px; }

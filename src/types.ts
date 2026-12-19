@@ -47,7 +47,7 @@ export interface Photo {
 export type ProgramIcon = 'heart' | 'rings' | 'dinner' | 'music';
 
 export interface Content {
-  couple: { groom: string; bride: string; initials: string };
+  couple: { groom: string; bride: string };
   /** ISO date-time with offset. */
   start: string;
   /** When the celebration ends (ISO with offset): the calendar file's end time. */

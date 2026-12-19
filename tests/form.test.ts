@@ -49,6 +49,13 @@ describe('renderForm', () => {
     expect(f.querySelector('button[type="submit"]')!.textContent).toBe('Підтвердити');
   });
 
+  test('the cottage question says it is for the couple, booking goes through the base', () => {
+    const f = form(full);
+    const group = f.querySelector('[name="cottage"]')!.closest('fieldset')!;
+    expect(group.querySelector('.hint')!.textContent).toBe(
+      'Це для нас, щоб знати, хто залишиться на ніч. Забронювати будиночок можна за телефоном бази в блоці вище.');
+  });
+
   test('every field has a label', () => {
     const f = form(full);
     for (const el of f.querySelectorAll<HTMLElement>('input, textarea, select')) {

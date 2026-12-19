@@ -47,7 +47,14 @@ describe('mountEnvelope', () => {
     expect(button().getAttribute('aria-label')).toBe('Відкрити запрошення');
     expect(root.classList.contains('is-loading')).toBe(true);
     expect(root.textContent).toContain('Торкніться, щоб відкрити');
-    expect(root.querySelector('.seal')!.textContent).toBe('Д&О');
+  });
+
+  test('the seal is an old wax impression: a wreath and two rings, no letters', () => {
+    mountEnvelope(root, { reducedMotion: false });
+    const seal = root.querySelector('.seal')!;
+    expect(seal.textContent!.trim()).toBe('');
+    expect(seal.querySelectorAll('.seal-imprint .seal-leaf').length).toBeGreaterThanOrEqual(16);
+    expect(seal.querySelectorAll('.seal-imprint .seal-ring')).toHaveLength(2);
   });
 
   test('showGuest shows «Для Олега та Марії» and removes is-loading', () => {

@@ -31,7 +31,8 @@ export function renderForm(g: Guest, c: Content): string {
         ${field('kidsAges', 'Вік', 'maxlength="300" placeholder="5 років"')}
       </div></fieldset>` : '';
   const cottage = g.stay
-    ? `<fieldset class="group"><legend>Плануєте бронювати будиночок?</legend><div class="pills pills-3">
+    ? `<fieldset class="group"><legend>Плануєте бронювати будиночок?</legend>
+      <p class="hint">Це для нас, щоб знати, хто залишиться на ніч. Забронювати будиночок можна за телефоном бази в блоці вище.</p><div class="pills pills-3">
         ${choice('radio', 'cottage', 'yes', 'Так', 'pill')}${choice('radio', 'cottage', 'booked', 'Вже забронювали', 'pill')}${choice('radio', 'cottage', 'no', 'Ні', 'pill')}
       </div></fieldset>` : '';
   const songs = [1, 2, 3].map((i) => {

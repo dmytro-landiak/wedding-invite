@@ -2,11 +2,11 @@ import type { Content } from './types';
 
 /** Public invitation texts: no guest data here. Values in square brackets are placeholders, see `npm run check:content`. */
 export const CONTENT: Content = {
-  couple: { groom: 'Дмитро', bride: 'Олена', initials: 'Д&О' },
+  couple: { groom: 'Дмитро', bride: 'Олена' },
   start: '2027-06-13T12:00:00+03:00',
   end: '2027-06-14T00:00:00+03:00',
   dateLabel: '13 червня 2027',
-  region: 'Тернопільщина',
+  region: 'Тернопіль',
   invite: "Є дні, які хочеться прожити поруч із найріднішими. 13 червня 2027 року ми скажемо одне одному «так» і станемо сім'єю. Будемо щасливі, якщо в цю мить ви будете поруч: усміхатиметеся разом з нами, танцюватимете до ранку і збережете цей вечір у серці так само, як ми.",
   venue: {
     name: 'NASHE',
