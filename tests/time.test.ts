@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { calendarStrip, countdownParts, kyivDate, startCountdown } from '../src/invite/time';
+import { calendarMonth, countdownParts, kyivDate, startCountdown } from '../src/invite/time';
 
 describe('countdownParts', () => {
   test('splits the remaining time', () => {
@@ -11,13 +11,25 @@ describe('countdownParts', () => {
   });
 });
 
-describe('calendarStrip', () => {
-  test('day with neighbours', () => {
-    expect(calendarStrip('2027-08-21T15:00:00+03:00')).toEqual(
-      { prev: { wd: 'пт', d: 20 }, day: { wd: 'сб', d: 21, month: 'серпня' }, next: { wd: 'нд', d: 22 } });
+describe('calendarMonth', () => {
+  test('the whole month, weeks from Monday, the day marked', () => {
+    const m = calendarMonth('2027-06-13T12:00:00+03:00');
+    expect(m.title).toBe('Червень 2027');
+    expect(m.weekdays).toEqual(['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд']);
+    expect(m.day).toBe(13);
+    expect(m.cells).toHaveLength(35);
+    expect(m.cells.slice(0, 3)).toEqual([null, 1, 2]);
+    expect(m.cells.indexOf(13) % 7).toBe(6);
+    expect(m.cells.filter((c) => c != null)).toHaveLength(30);
+    expect(m.cells.slice(31)).toEqual([null, null, null, null]);
   });
-  test('month boundary', () => {
-    expect(calendarStrip('2027-08-31T15:00:00+03:00').next).toEqual({ wd: 'ср', d: 1 });
+  test('a month that starts on Monday needs no blanks', () => {
+    const m = calendarMonth('2027-02-10T12:00:00+02:00');
+    expect(m.cells).toHaveLength(28);
+    expect(m.cells[0]).toBe(1);
+  });
+  test('uses the Kyiv date', () => {
+    expect(calendarMonth('2027-06-30T23:30:00Z').title).toBe('Липень 2027');
   });
 });
 

@@ -53,9 +53,17 @@ test('setup is idempotent', () => {
   gas.ss.sheet('Налаштування').data[1][1] = 'Олена';
   gas.ctx.setup();
   expect(gas.ss.sheet('Гості').data).toHaveLength(2);
-  expect(gas.ss.sheet('Налаштування').data).toHaveLength(9);
+  expect(gas.ss.sheet('Налаштування').data).toHaveLength(Object.keys(gas.ctx.SETTINGS_KEYS_).length + 1);
   expect(gas.ss.sheet('Налаштування').data[1][1]).toBe('Олена');
   expect(gas.ss.sheet('Налаштування').data.at(-1)![1]).toBe(code);
+});
+
+test('setup adds the army fundraiser row to an existing settings sheet', () => {
+  gas.ss.seed('Налаштування', [['Параметр', 'Значення'], ['Банка monobank', 'https://send.monobank.ua/jar/abc']]);
+  gas.ctx.setup();
+  const rows = gas.ss.sheet('Налаштування').data;
+  expect(rows[1]).toEqual(['Банка monobank', 'https://send.monobank.ua/jar/abc']);
+  expect(rows.some((r: unknown[]) => r[0] === 'Збір для ЗСУ')).toBe(true);
 });
 
 test('generateLinks fills only empty tokens of named rows', () => {

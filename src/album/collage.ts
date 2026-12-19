@@ -7,8 +7,8 @@ const MARGIN = 48;
 const GRID_WIDTH = COLLAGE_SIZE - 2 * MARGIN; // 1952
 const GRID_BAND = 1888; // above the caption
 const MAX_GRID_HEIGHT = 1840;
-const BG = '#F7F4EC';
-const INK = '#3E4A33';
+const BG = '#FAFAF8';
+const INK = '#141414';
 
 /** `n` distinct photos in random order, or all of them when there are fewer. */
 export function pickPhotos(photos: Photo[], n: number, rnd: () => number = Math.random): Photo[] {
@@ -74,12 +74,12 @@ export async function drawCollage(photos: Photo[], caption: string,
   images.forEach((img, i) => { if (img) drawCover(ctx, img, boxes[i]); });
 
   try {
-    await document.fonts?.load('64px "Cormorant Garamond"');
+    await document.fonts?.load('64px "Noto Serif Display"');
   } catch {
     // The caption falls back to Georgia.
   }
   ctx.fillStyle = INK;
-  ctx.font = '64px "Cormorant Garamond", Georgia, serif';
+  ctx.font = '64px "Noto Serif Display", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(caption, COLLAGE_SIZE / 2, 1990);

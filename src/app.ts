@@ -20,7 +20,7 @@ function preloadHero() {
   const img = new Image();
   img.sizes = HERO_SIZES;
   img.srcset = heroSrcset(base);
-  img.src = `${base}couple-800.webp`;
+  img.src = `${base}hero-800.webp`;
 }
 
 export async function start({ search, reducedMotion, doc, storage = null }: StartEnv): Promise<void> {

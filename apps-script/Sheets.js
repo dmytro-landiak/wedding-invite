@@ -10,6 +10,7 @@ var SETTINGS_KEYS_ = {
   contactPhone: 'Контакт: телефон',
   notifyEmail: 'Email для сповіщень',
   jarUrl: 'Банка monobank',
+  armyUrl: 'Збір для ЗСУ',
   albumOpen: 'Альбом відкривається',
   photoLimitTotal: 'Ліміт фото всього',
   photoLimitGuest: 'Ліміт фото на гостя',
@@ -17,7 +18,7 @@ var SETTINGS_KEYS_ = {
 };
 // Must match PLUS_ONE_LABEL and DRINKS in src/config.ts.
 var PLUS_ONE_LABEL_ = 'Супутник(ця)';
-var DRINKS_ = ['Біле вино', 'Червоне вино', 'Ігристе', 'Міцне', 'Безалкогольне'];
+var DRINKS_ = ['Біле вино', 'Червоне вино', 'Ігристе', 'Віскі', 'Ром', 'Джин', 'Горілка', 'Безалкогольне'];
 var TOKEN_RE_ = /^[A-Za-z0-9]{8,}$/;
 var TEXT_LIMIT_ = 300;
 var TZ_ = 'Europe/Kyiv';
@@ -139,6 +140,7 @@ function readSettings_() {
     contactPhone: str_(get('contactPhone')),
     notifyEmail: str_(get('notifyEmail')),
     jarUrl: str_(get('jarUrl')),
+    armyUrl: str_(get('armyUrl')),
     albumOpen: dateKey_(get('albumOpen')),
     photoLimitTotal: num('photoLimitTotal', 500),
     photoLimitGuest: num('photoLimitGuest', 30),

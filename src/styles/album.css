@@ -5,7 +5,7 @@
 
 .album-head .kicker { margin: 0; }
 .album-title { margin: 10px 0 0; font-family: var(--serif); font-weight: 300; font-size: 44px; line-height: 1.1; }
-.album-title .amp { font-family: var(--script); color: var(--sage); font-size: .7em; }
+.album-title .amp { font-family: var(--script); color: var(--accent); font-size: .7em; }
 .album-date { margin: 8px 0 0; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 
 .album-msg .btn { margin-top: 16px; }
@@ -14,7 +14,7 @@
 .album-add .btn:disabled { opacity: .6; cursor: progress; }
 .album-progress { margin-top: 16px; }
 .album-progress-label { margin: 0; font-size: 14px; }
-.album-failed { margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--seal); text-align: left; }
+.album-failed { margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--error); text-align: left; }
 .album-failed li + li { margin-top: 4px; }
 .album-failed span { overflow-wrap: anywhere; }
 
@@ -24,7 +24,7 @@
 .gallery-grid img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .5s ease; }
 .gallery-grid img.is-loaded { opacity: 1; }
 .album-back { font-size: 14px; }
-.album-back a { color: var(--sage); }
+.album-back a { color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
   .gallery-grid img { transition: none; opacity: 1; }
@@ -35,10 +35,10 @@
 .album-tools .btn:disabled { opacity: .6; cursor: progress; }
 .album-tools-note { min-height: 20px; margin: 0 0 12px; font-size: 13px; color: var(--muted); }
 .is-selecting .gallery-grid a { cursor: pointer; }
-.gallery-grid a.is-selected { outline: 3px solid var(--sage); outline-offset: -3px; }
+.gallery-grid a.is-selected { outline: 3px solid var(--accent); outline-offset: -3px; }
 .gallery-grid a.is-selected::after {
   content: '✓'; position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%;
-  background: var(--sage); color: var(--card); font-size: 14px; line-height: 24px; text-align: center;
+  background: var(--accent); color: var(--card); font-size: 14px; line-height: 24px; text-align: center;
 }
 
 /* Slideshow for the screen in the tent (?show=1) */

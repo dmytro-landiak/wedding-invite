@@ -3,8 +3,8 @@
   position: fixed;
   inset: 0;
   z-index: 10;
-  background: var(--sage);
-  color: #FFFDF8;
+  background: var(--noise), radial-gradient(120% 90% at 50% 38%, #232325 0%, #111112 55%, #070708 100%);
+  color: var(--on-deep);
   overflow: hidden;
 }
 .envelope.is-open { display: none; }
@@ -20,7 +20,7 @@
   text-align: center;
 }
 .env-top { margin: 0; font-size: 12px; letter-spacing: .28em; text-transform: uppercase; font-weight: 400; }
-.env-bottom { margin: 0; font-family: var(--serif); font-size: 20px; letter-spacing: .06em; }
+.env-bottom { margin: 0; font-family: var(--serif); font-weight: 300; font-size: 17px; letter-spacing: .04em; }
 
 .env-btn {
   background: none; border: none; padding: 0; margin: 0;
@@ -30,36 +30,36 @@
 .env-btn[aria-disabled="true"] { cursor: default; }
 
 .scene { position: relative; display: block; width: 300px; height: 200px; perspective: 900px; transition: transform .5s ease-in 1.3s, opacity .5s ease-in 1.3s; }
-.back { position: absolute; inset: 0; background: #E2DAC6; border-radius: 6px; }
+.back { position: absolute; inset: 0; border-radius: 6px; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .07) 0 1px, transparent 1px 7px), linear-gradient(160deg, #2A2A2D, #121214); }
 .letter {
   position: absolute; left: 15px; top: 12px; width: 270px; height: 176px;
-  background: var(--card); border-radius: 4px; z-index: 2;
+  background: var(--noise), var(--card); border-radius: 4px; z-index: 2;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  color: var(--olive);
+  color: var(--ink);
   transition: transform .7s cubic-bezier(.2, .7, .2, 1) .7s;
 }
 .letter-kicker { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; font-weight: 400; }
-.letter-names { font-family: var(--serif); font-size: 26px; line-height: 1.2; }
-.front { position: absolute; inset: 0; background: var(--card); border-radius: 6px; z-index: 3; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
+.letter-names { font-family: var(--script); font-size: 36px; line-height: 1.1; }
+.front { position: absolute; inset: 0; background: var(--noise), linear-gradient(165deg, #FFFFFF 0%, #F2F2EF 100%); border-radius: 6px; z-index: 3; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
 .flap {
   position: absolute; left: 0; top: 0; width: 300px; height: 118px;
-  background: #EAE3D2; clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: var(--noise), linear-gradient(180deg, #F6F6F4 0%, #E2E2DF 100%); clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: top center; z-index: 4;
   transition: transform .6s ease-in-out .15s, z-index 0s linear .45s;
 }
 .seal {
-  position: absolute; left: 118px; top: 86px; width: 64px; height: 64px; border-radius: 50%;
-  background: var(--seal); color: #F7EDE4;
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--serif); font-size: 24px; font-weight: 500; z-index: 5;
+  position: absolute; left: 106px; top: 74px; width: 88px; height: 88px; z-index: 5;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35)) drop-shadow(0 1px 1px rgba(0, 0, 0, .25));
   transition: transform .3s ease-in, opacity .3s ease-in;
 }
+.seal-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.seal-mono { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 27px; fill: #55595E; }
 .fade { transition: opacity .4s ease; }
 
 .env-for { display: block; }
 .env-for[hidden], .env-hint[hidden] { display: none; }
 .env-for-label { display: block; font-size: 13px; letter-spacing: .22em; text-transform: uppercase; font-weight: 400; }
-.env-name { display: block; min-height: 46px; margin-top: 6px; font-family: var(--script); font-size: 48px; line-height: 1.1; }
+.env-name { display: block; min-height: 52px; margin-top: 6px; font-family: var(--script); font-size: 54px; line-height: 1.1; }
 .env-name.is-in { animation: nameIn 1.2s ease-out; }
 .env-shimmer {
   display: inline-block; width: 180px; height: 28px; margin-top: 9px; border-radius: 14px;
@@ -70,7 +70,7 @@
 .env-hint {
   display: inline-flex; align-items: center; min-height: 44px;
   font-size: 13px; letter-spacing: .08em;
-  border: 1px solid #E9EDE2; border-radius: 999px; padding: 0 24px;
+  border: 1px solid rgba(245, 245, 243, .55); border-radius: 2px; padding: 0 24px; letter-spacing: .2em; text-transform: uppercase; font-size: 12px;
 }
 .env-msg { margin: 0; max-width: 300px; font-size: 15px; line-height: 1.6; }
 

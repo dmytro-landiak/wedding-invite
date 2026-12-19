@@ -7,8 +7,7 @@ const full: Guest = { envelopeName: 'Олега та Марії', salutation: '�
   plusOne: true, kids: true, stay: true, task: '' };
 const plain: Guest = { ...full, plusOne: false, kids: false, stay: false };
 const answer: Answer = { attending: 'yes', who: ['Марія', 'Супутник(ця)'], plusOneName: 'Іра', kidsCount: 2, kidsAges: '3 і 5',
-  transfer: 'no', drinks: ['Ігристе', 'Безалкогольне'], food: 'без глютену', songs: ['Без бою', '', 'Dancing Queen'],
-  cottage: 'booked', wishes: 'Чекаємо!' };
+  transfer: 'no', drinks: ['Ігристе', 'Віскі', 'Безалкогольне'], songs: ['Без бою', '', 'Dancing Queen'], cottage: 'booked' };
 
 function form(g: Guest) {
   const root = document.createElement('div');
@@ -36,15 +35,17 @@ describe('renderForm', () => {
     expect([...f.querySelectorAll<HTMLInputElement>('[name="who"]')].map((i) => i.value)).toEqual(['Олег', 'Марія', 'Супутник(ця)']);
   });
 
-  test('five drinks and the spec labels', () => {
+  test('drinks with the strong ones by name, and the spec labels', () => {
     const f = form(full);
     expect([...f.querySelectorAll<HTMLInputElement>('[name="drinks"]')].map((i) => i.value))
-      .toEqual(['Біле вино', 'Червоне вино', 'Ігристе', 'Міцне', 'Безалкогольне']);
+      .toEqual(['Біле вино', 'Червоне вино', 'Ігристе', 'Віскі', 'Ром', 'Джин', 'Горілка', 'Безалкогольне']);
     for (const t of ['Будете на святі?', 'Хто прийде', 'Діти: скільки й вік', 'Потрібен трансфер?', "Що ви п'єте?",
-      'Особливості в харчуванні', 'Пісні, під які ви точно підете танцювати', 'Плануєте бронювати будиночок?',
-      'Побажання або питання до нас', 'Ні, доберемось самі', 'Вже забронювали']) {
+      'Ваші треки для танцполу', 'Плануєте бронювати будиночок?', 'Ні, доберемось самі', 'Вже забронювали']) {
       expect(f.textContent).toContain(t);
     }
+    expect(f.textContent).not.toContain('харчуванні');
+    expect(f.textContent).not.toContain('Побажання');
+    expect(f.querySelector('[name="food"], [name="wishes"]')).toBeNull();
     expect(f.querySelector('button[type="submit"]')!.textContent).toBe('Підтвердити');
   });
 
@@ -76,7 +77,7 @@ describe('read and fill', () => {
     fillForm(f, { ...answer, attending: 'no' });
     expect(f.querySelector<HTMLElement>('.if-yes')!.hidden).toBe(true);
     expect(readForm(f, full)).toEqual({ attending: 'no', who: [], plusOneName: '', kidsCount: null, kidsAges: '', transfer: '',
-      drinks: [], food: '', songs: ['', '', ''], cottage: '', wishes: 'Чекаємо!' });
+      drinks: [], songs: ['', '', ''], cottage: '' });
   });
 });
 

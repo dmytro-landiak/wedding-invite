@@ -7,7 +7,7 @@ const MOCK_GUEST = {
   guest: { envelopeName: 'Олега та Марії', salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
     plusOne: true, kids: true, stay: true, task: 'Будемо раді, якщо ви скажете тост на початку вечері' },
   answer: null,
-  contact: { name: 'Олена', phone: '+380000000000', jarUrl: 'https://send.monobank.ua/jar/', albumOpen: '' },
+  contact: { name: 'Олена', phone: '+380000000000', jarUrl: 'https://send.monobank.ua/jar/', armyUrl: '', albumOpen: '' },
 };
 
 export default defineConfig({

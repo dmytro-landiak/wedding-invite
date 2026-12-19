@@ -36,9 +36,8 @@ export function renderForm(g: Guest, c: Content): string {
       </div></fieldset>` : '';
   const songs = [1, 2, 3].map((i) => {
     const id = `rsvp-song${i}-${++seq}`;
-    return `<label class="visually-hidden" for="${id}">Пісня ${i}</label><input type="text" id="${id}" name="song${i}" maxlength="300" placeholder="Виконавець, назва">`;
+    return `<label class="visually-hidden" for="${id}">Пісня ${i}</label><input type="text" id="${id}" name="song${i}" maxlength="300" placeholder="${i}. Виконавець — назва">`;
   }).join('');
-  const wishesId = `rsvp-wishes-${++seq}`;
 
   return `<form class="rsvp card" novalidate>
   <fieldset class="group"><legend>Будете на святі?</legend><div class="pills">
@@ -50,12 +49,11 @@ export function renderForm(g: Guest, c: Content): string {
     <fieldset class="group"><legend>Потрібен трансфер?</legend><div class="pills">
       ${choice('radio', 'transfer', 'yes', 'Так', 'pill')}${choice('radio', 'transfer', 'no', 'Ні, доберемось самі', 'pill')}
     </div></fieldset>
-    <fieldset class="group"><legend>Що ви п'єте?</legend><div class="grid-2">${DRINKS.map((d) => choice('checkbox', 'drinks', d, d, 'check')).join('')}</div></fieldset>
-    ${field('food', 'Особливості в харчуванні', 'maxlength="300" placeholder="Вегетаріанство, алергії"')}
-    <fieldset class="group songs"><legend>Пісні, під які ви точно підете танцювати</legend>${songs}</fieldset>
+    <fieldset class="group"><legend>Що ви п'єте?</legend><p class="hint">Можна обрати кілька.</p><div class="grid-2 drinks">${DRINKS.map((d) => choice('checkbox', 'drinks', d, d, 'check')).join('')}</div></fieldset>
+    <fieldset class="group songs"><legend>Ваші треки для танцполу</legend>
+      <p class="hint">Під які пісні ви точно вийдете на танцпол і відірветеся? Назвіть дві-три, а ми передамо список діджею.</p>${songs}</fieldset>
     ${cottage}
   </div>
-  <label class="field" for="${wishesId}"><span>Побажання або питання до нас</span><textarea id="${wishesId}" name="wishes" rows="3" maxlength="300" placeholder="Напишіть, якщо хочете"></textarea></label>
   <div>
     <p class="deadline">Відповідь чекаємо до ${esc(c.rsvpDeadline)}</p>
     <p class="form-error" role="alert" hidden></p>
@@ -75,9 +73,8 @@ const value = (f: HTMLFormElement, name: string) => {
 
 export function readForm(form: HTMLFormElement, g: Guest): Answer {
   const attending = value(form, 'attending') as Answer['attending'];
-  const wishes = value(form, 'wishes');
-  const a: Answer = { attending, who: [], plusOneName: '', kidsCount: null, kidsAges: '', transfer: '', drinks: [], food: '',
-    songs: ['', '', ''], cottage: '', wishes };
+  const a: Answer = { attending, who: [], plusOneName: '', kidsCount: null, kidsAges: '', transfer: '', drinks: [],
+    songs: ['', '', ''], cottage: '' };
   if (attending === 'no') return a;
   a.who = values(form, 'who');
   if (a.who.includes(PLUS_ONE_LABEL)) a.plusOneName = value(form, 'plusOneName');
@@ -88,7 +85,6 @@ export function readForm(form: HTMLFormElement, g: Guest): Answer {
   }
   a.transfer = value(form, 'transfer') as Answer['transfer'];
   a.drinks = values(form, 'drinks');
-  a.food = value(form, 'food');
   a.songs = [value(form, 'song1'), value(form, 'song2'), value(form, 'song3')];
   if (g.stay) a.cottage = value(form, 'cottage') as Answer['cottage'];
   return a;
@@ -115,10 +111,8 @@ export function fillForm(form: HTMLFormElement, a: Answer): void {
   set('kidsAges', a.kidsAges);
   check('transfer', [a.transfer]);
   check('drinks', a.drinks);
-  set('food', a.food);
   a.songs.forEach((s, i) => set(`song${i + 1}`, s));
   check('cottage', [a.cottage]);
-  set('wishes', a.wishes);
   syncVisibility(form);
 }
 

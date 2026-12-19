@@ -8,7 +8,7 @@ const HEADERS = ['token', 'для конверта', 'звертання', "ім
 const guest = { envelopeName: 'Олега та Марії', salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
   plusOne: true, kids: true, stay: true, task: '' };
 const answer = { attending: 'yes', who: ['Олег', 'Супутник(ця)'], plusOneName: 'Іра', kidsCount: 2, kidsAges: '3 і 5',
-  transfer: 'no', drinks: ['Біле вино', 'Міцне'], food: 'без глютену', songs: ['Океан Ельзи — Без бою', '', 'ABBA — Dancing Queen'],
+  transfer: 'no', drinks: ['Біле вино', 'Віскі'], food: 'без глютену', songs: ['Океан Ельзи — Без бою', '', 'ABBA — Dancing Queen'],
   cottage: 'booked', wishes: 'Дякуємо!' };
 const now = new Date('2027-05-01T10:00:00Z');
 
@@ -51,12 +51,17 @@ describe('settings', () => {
   test('readSettings_ reads keys, formats the album date and defaults the limits', () => {
     gas.ss.seed('Налаштування', [['Параметр', 'Значення'], ["Контакт: ім'я", 'Олена'], ['Контакт: телефон', '+380000000001'],
       ['Альбом відкривається', new Date('2027-08-20T21:30:00Z')], ['Ліміт фото всього', ''], ['Код альбому', 'QrCode12']]);
-    expect(gas.ctx.readSettings_()).toEqual({ contactName: 'Олена', contactPhone: '+380000000001', notifyEmail: '', jarUrl: '',
+    expect(gas.ctx.readSettings_()).toEqual({ contactName: 'Олена', contactPhone: '+380000000001', notifyEmail: '', jarUrl: '', armyUrl: '',
       albumOpen: '2027-08-21', photoLimitTotal: 500, photoLimitGuest: 30, albumCode: 'QrCode12' });
   });
 });
 
 describe('answers', () => {
+  test('drinks follow the site list: strong ones by name, the old «Міцне» dropped', () => {
+    const a = gas.ctx.sanitizeAnswer_({ ...answer, drinks: ['Міцне', 'Горілка', 'Ром', 'Джин', 'Безалкогольне'] }, guest);
+    expect(a.drinks).toEqual(['Ром', 'Джин', 'Горілка', 'Безалкогольне']);
+  });
+
   test('sanitizeAnswer_ drops what the guest row does not allow', () => {
     const g = { participants: ['Олег', 'Марія'], plusOne: false, kids: false, stay: false };
     const a = gas.ctx.sanitizeAnswer_({ attending: 'yes', who: ['Олег', 'Чужий', 'Супутник(ця)'], plusOneName: 'X',

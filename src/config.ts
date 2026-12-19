@@ -6,4 +6,4 @@ export const TIME_ZONE = 'Europe/Kyiv';
 /** Must match PLUS_ONE_LABEL_ in apps-script/Sheets.js. */
 export const PLUS_ONE_LABEL = 'Супутник(ця)';
 /** Must match DRINKS_ in apps-script/Sheets.js. */
-export const DRINKS = ['Біле вино', 'Червоне вино', 'Ігристе', 'Міцне', 'Безалкогольне'] as const;
+export const DRINKS = ['Біле вино', 'Червоне вино', 'Ігристе', 'Віскі', 'Ром', 'Джин', 'Горілка', 'Безалкогольне'] as const;

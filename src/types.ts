@@ -17,16 +17,16 @@ export interface Answer {
   kidsAges: string;
   transfer: 'yes' | 'no' | '';
   drinks: string[];
-  food: string;
   songs: [string, string, string];
   cottage: 'yes' | 'booked' | 'no' | '';
-  wishes: string;
 }
 
 export interface Contact {
   name: string;
   phone: string;
   jarUrl: string;
+  /** The couple's fundraiser for the army; '' falls back to Content.ukraine.url. */
+  armyUrl: string;
   /** 'YYYY-MM-DD' in Kyiv time, or '' when not set. */
   albumOpen: string;
 }
@@ -55,12 +55,21 @@ export interface Content {
   dateLabel: string;
   region: string;
   invite: string;
-  venue: { name: string; address: string; about: string; mapUrl: string; howToGet: { label: string; text: string }[] };
+  venue: { name: string; address: string; about: string; mapUrl: string };
   program: { icon: ProgramIcon; title: string; time: string }[];
-  dressCode: { style: string; intro: string; swatches: { name: string; hex: string }[]; tips: string[] };
+  dressCode: {
+    style: string;
+    intro: string;
+    swatches: { name: string; hex: string }[];
+    looks: { title: string; figure: 'dress' | 'suit'; text: string }[];
+    tips: string[];
+  };
   stay: { text: string; price: string; phone: string };
   kids: string;
   gifts: string;
+  ukraine: { title: string; text: string; button: string; url: string };
+  album: { title: string; text: string };
+  closing: { title: string; text: string };
   rsvpDeadline: string;
   notFound: string;
   fallbackError: string;

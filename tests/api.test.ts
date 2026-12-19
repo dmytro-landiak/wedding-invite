@@ -3,11 +3,11 @@ import { fetchGuest, parseToken, submitAnswer } from '../src/api';
 import type { Answer, GuestResponse } from '../src/types';
 
 const answer: Answer = { attending: 'yes', who: ['Олег'], plusOneName: '', kidsCount: null, kidsAges: '', transfer: 'no',
-  drinks: [], food: '', songs: ['', '', ''], cottage: '', wishes: '' };
+  drinks: [], songs: ['', '', ''], cottage: '' };
 const data: GuestResponse = {
   guest: { envelopeName: 'Олега', salutation: 'Любий', name: 'Олег', participants: ['Олег'], plusOne: false, kids: false, stay: false, task: '' },
   answer: null,
-  contact: { name: '', phone: '', jarUrl: '', albumOpen: '' },
+  contact: { name: '', phone: '', jarUrl: '', armyUrl: '', albumOpen: '' },
 };
 const ok = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
 let fetchMock: ReturnType<typeof vi.fn>;

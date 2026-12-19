@@ -1,7 +1,7 @@
 import { TIME_ZONE } from '../config';
 
-const WEEKDAYS = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-const MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+const WEEKDAYS_FROM_MONDAY = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'];
+const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
 
 const kyivFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
 
@@ -28,17 +28,22 @@ export function countdownParts(target: Date, now: Date): CountdownParts | null {
   return { days, hours, minutes, seconds: left - minutes * 60 };
 }
 
-export interface Day {
-  wd: string;
-  d: number;
+export interface CalendarMonth {
+  title: string;
+  weekdays: string[];
+  /** Day numbers in weeks from Monday; null pads the first and last week. */
+  cells: (number | null)[];
+  day: number;
 }
 
-export function calendarStrip(start: string): { prev: Day; day: Day & { month: string }; next: Day } {
+/** The month of the wedding (Kyiv date) as a calendar page. */
+export function calendarMonth(start: string): CalendarMonth {
   const [y, m, d] = kyivDate(new Date(start)).split('-').map(Number);
-  const at = (shift: number) => new Date(Date.UTC(y, m - 1, d + shift));
-  const day = (date: Date): Day => ({ wd: WEEKDAYS[date.getUTCDay()], d: date.getUTCDate() });
-  const main = at(0);
-  return { prev: day(at(-1)), day: { ...day(main), month: MONTHS[main.getUTCMonth()] }, next: day(at(1)) };
+  const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const cells: (number | null)[] = [...Array<null>(lead).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+  while (cells.length % 7) cells.push(null);
+  return { title: `${MONTHS[m - 1]} ${y}`, weekdays: WEEKDAYS_FROM_MONDAY, cells, day: d };
 }
 
 const two = (n: number) => String(n).padStart(2, '0');

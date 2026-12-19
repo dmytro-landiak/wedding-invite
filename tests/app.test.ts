@@ -7,7 +7,7 @@ const data: GuestResponse = {
   guest: { envelopeName: 'Олега та Марії', salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
     plusOne: false, kids: false, stay: false, task: '' },
   answer: null,
-  contact: { name: 'Олена', phone: '', jarUrl: '', albumOpen: '' },
+  contact: { name: 'Олена', phone: '', jarUrl: '', armyUrl: '', albumOpen: '' },
 };
 const reply = (body: unknown) => vi.fn(() => Promise.resolve(new Response(JSON.stringify(body))));
 
@@ -94,4 +94,17 @@ test('blocked storage does not break the page', async () => {
   document.querySelector<HTMLButtonElement>('.env-btn')!.click();
   await done;
   expect(app().hidden).toBe(false);
+});
+
+test('tapping the envelope starts loading the hero photo', async () => {
+  const made: { src: string; srcset: string }[] = [];
+  vi.stubGlobal('Image', class { src = ''; srcset = ''; sizes = ''; constructor() { made.push(this); } });
+  vi.stubGlobal('fetch', reply(data));
+  const done = start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document });
+  await until(() => document.querySelector('[data-env-name]')!.textContent === 'Олега та Марії');
+  document.querySelector<HTMLElement>('.env-btn')!.click();
+  await done;
+  expect(made).toHaveLength(1);
+  expect(made[0].src).toContain('img/hero-800.webp');
+  expect(made[0].srcset).toContain('hero-1333.webp 1333w');
 });

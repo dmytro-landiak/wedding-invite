@@ -41,7 +41,7 @@ function handleGuest_(token) {
   return {
     guest: found.guest,
     answer: saved ? saved.answer : null,
-    contact: { name: s.contactName, phone: s.contactPhone, jarUrl: s.jarUrl, albumOpen: s.albumOpen },
+    contact: { name: s.contactName, phone: s.contactPhone, jarUrl: s.jarUrl, armyUrl: s.armyUrl, albumOpen: s.albumOpen },
   };
 }
 
