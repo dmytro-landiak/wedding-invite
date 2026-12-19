@@ -1,12 +1,13 @@
 // Makes the couple photo files: two WebP sizes under 300 KB and a 1200×630 JPEG for link previews.
-// Usage: node scripts/photos.mjs <input image>
+// Usage: node scripts/photos.mjs <input image> [preview centre, 0..1 of the height; default: sharp's attention crop]
 import sharp from 'sharp';
 import { mkdirSync } from 'node:fs';
 
 const MAX_BYTES = 300 * 1024;
 const input = process.argv[2];
-if (!input) {
-  console.error('Usage: node scripts/photos.mjs <input image>');
+const ogCenter = process.argv[3] === undefined ? null : Number(process.argv[3]);
+if (!input || (ogCenter !== null && !(ogCenter >= 0 && ogCenter <= 1))) {
+  console.error('Usage: node scripts/photos.mjs <input image> [preview centre 0..1]');
   process.exit(1);
 }
 mkdirSync('public/img', { recursive: true });
@@ -26,6 +27,17 @@ async function webp(width, out) {
 
 await webp(520, 'public/img/couple-1x.webp');
 await webp(1040, 'public/img/couple-2x.webp');
-await sharp(input).rotate().resize({ width: 1200, height: 630, fit: 'cover', position: 'attention' })
-  .jpeg({ quality: 82, mozjpeg: true }).toFile('public/img/og.jpg');
+async function preview() {
+  const { data, info } = await sharp(input).rotate().toBuffer({ resolveWithObject: true });
+  let img = sharp(data);
+  if (ogCenter !== null) {
+    const band = Math.min(info.height, Math.round((info.width * 630) / 1200));
+    const top = Math.max(0, Math.min(info.height - band, Math.round(ogCenter * info.height - band / 2)));
+    img = img.extract({ left: 0, top, width: info.width, height: band });
+  }
+  await img.resize({ width: 1200, height: 630, fit: 'cover', position: 'attention' })
+    .jpeg({ quality: 82, mozjpeg: true }).toFile('public/img/og.jpg');
+}
+
+await preview();
 console.log('public/img/og.jpg');
