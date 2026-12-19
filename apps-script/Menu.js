@@ -1,0 +1,99 @@
+// Spreadsheet menu «Запрошення»: first-time setup and per-guest links.
+
+var SITE_URL_ = 'https://dmytro-landiak.github.io/wedding-invite/';
+var PLAYLIST_FORMULA_ = "=IFERROR(UNIQUE(FILTER(FLATTEN('Відповіді'!K2:M),FLATTEN('Відповіді'!K2:M)<>\"\")),\"\")";
+var TOKEN_CHARS_ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('Запрошення')
+    .addItem('Створити посилання', 'generateLinks')
+    .addItem('Налаштувати', 'setup')
+    .addToUi();
+}
+
+/** Random [A-Za-z0-9] string; bytes of 248 and above are skipped so every character is equally likely. */
+function makeToken_(len) {
+  var out = '';
+  while (out.length < len) {
+    var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid());
+    for (var i = 0; i < bytes.length && out.length < len; i++) {
+      var b = bytes[i] & 0xff;
+      if (b < 248) out += TOKEN_CHARS_.charAt(b % 62);
+    }
+  }
+  return out;
+}
+
+function ensureSheet_(name, headers) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function ensureSettings_(sheet) {
+  var have = {};
+  var values = sheet.getDataRange().getValues();
+  for (var i = 1; i < values.length; i++) have[normHeader_(values[i][0])] = true;
+  var defaults = { photoLimitTotal: 500, photoLimitGuest: 30, albumCode: makeToken_(8) };
+  for (var key in SETTINGS_KEYS_) {
+    if (!have[normHeader_(SETTINGS_KEYS_[key])]) {
+      sheet.appendRow([SETTINGS_KEYS_[key], key in defaults ? defaults[key] : '']);
+    }
+  }
+}
+
+/** Gives every named guest row without a token a new one, and writes the link of every row with a token. */
+function fillLinks_() {
+  var sheet = sheet_(SHEETS_.guests);
+  var t = readTable_(sheet);
+  var iToken = t.idx['token'];
+  var iName = t.idx["ім'я"];
+  var iLink = t.idx['посилання'];
+  if (iToken == null || iName == null) throw new Error('В аркуші «Гості» немає колонки token або ім\'я');
+  var used = {};
+  t.rows.forEach(function (row) {
+    var token = str_(row[iToken]);
+    if (token) used[token] = true;
+  });
+  var created = 0;
+  for (var i = 0; i < t.rows.length; i++) {
+    var token = str_(t.rows[i][iToken]);
+    if (!token && str_(t.rows[i][iName])) {
+      do {
+        token = makeToken_(10);
+      } while (used[token]);
+      used[token] = true;
+      sheet.getRange(t.rowNumbers[i], iToken + 1).setValue(token);
+      created++;
+    }
+    if (token && iLink != null) sheet.getRange(t.rowNumbers[i], iLink + 1).setValue(SITE_URL_ + '?g=' + token);
+  }
+  return created;
+}
+
+function generateLinks() {
+  var created = fillLinks_();
+  SpreadsheetApp.getUi().alert('Нових посилань: ' + created + '. Посилання для кожного гостя в колонці «посилання».');
+  return created;
+}
+
+function setup() {
+  var guests = ensureSheet_(SHEETS_.guests, GUEST_HEADERS_);
+  ensureSheet_(SHEETS_.answers, ANSWER_HEADERS_);
+  ensureSheet_(SHEETS_.playlist, ['Пісня']).getRange(2, 1).setFormula(PLAYLIST_FORMULA_);
+  ensureSheet_(SHEETS_.photos, PHOTO_HEADERS_);
+  ensureSettings_(ensureSheet_(SHEETS_.settings, ['Параметр', 'Значення']));
+  if (guests.getLastRow() < 2) {
+    guests.appendRow(['', 'Тестового гостя', 'Любий', 'Тестовий гість', 'Тест, +1', 'так', 'так', '', '']);
+  }
+  fillLinks_();
+  // Touch Drive and Mail so Google asks for every permission now, not on the first guest's request.
+  DriveApp.getRootFolder();
+  MailApp.getRemainingDailyQuota();
+  SpreadsheetApp.getUi().alert('Готово. Таблиця налаштована, посилання тестового гостя в аркуші «Гості».');
+}

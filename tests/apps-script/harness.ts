@@ -167,6 +167,7 @@ export function loadGas(opts: { now?: Date } = {}): Gas {
       },
     },
     Session: { getScriptTimeZone: () => 'Europe/Kyiv' },
+    DriveApp: { getRootFolder: () => ({}) },
     Utilities: {
       DigestAlgorithm: { SHA_256: 'sha256' },
       Charset: { UTF_8: 'utf8' },
