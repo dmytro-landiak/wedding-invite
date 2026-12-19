@@ -1,0 +1,48 @@
+:root {
+  --bg: #F7F4EC;
+  --card: #FFFDF8;
+  --sage: #66765A;
+  --olive: #3E4A33;
+  --muted: #5F6955;
+  --seal: #8A4B3A;
+  --line: #DAD6C8;
+  --card-line: #E4E0D2;
+  --soft: #EEF1E6;
+  --leaf: #A9B596;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Jost', system-ui, sans-serif;
+  --script: 'Marck Script', cursive;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--olive);
+  font-family: var(--sans);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea, select { font: inherit; color: inherit; }
+
+a { color: inherit; }
+
+:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
+
+.page {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 0 28px 56px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

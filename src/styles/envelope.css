@@ -1,0 +1,98 @@
+/* Envelope intro, ported from docs/mockup/Main.dc.html. */
+.envelope {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--sage);
+  color: #FFFDF8;
+  overflow: hidden;
+}
+.envelope.is-open { display: none; }
+
+.env-stage {
+  height: 100%;
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 56px 32px 44px;
+  text-align: center;
+}
+.env-top { margin: 0; font-size: 12px; letter-spacing: .28em; text-transform: uppercase; font-weight: 400; }
+.env-bottom { margin: 0; font-family: var(--serif); font-size: 20px; letter-spacing: .06em; }
+
+.env-btn {
+  background: none; border: none; padding: 0; margin: 0;
+  cursor: pointer; color: inherit;
+  display: flex; flex-direction: column; align-items: center; gap: 28px;
+}
+.env-btn[aria-disabled="true"] { cursor: default; }
+
+.scene { position: relative; display: block; width: 300px; height: 200px; perspective: 900px; transition: transform .5s ease-in 1.3s, opacity .5s ease-in 1.3s; }
+.back { position: absolute; inset: 0; background: #E2DAC6; border-radius: 6px; }
+.letter {
+  position: absolute; left: 15px; top: 12px; width: 270px; height: 176px;
+  background: var(--card); border-radius: 4px; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  color: var(--olive);
+  transition: transform .7s cubic-bezier(.2, .7, .2, 1) .7s;
+}
+.letter-kicker { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; font-weight: 400; }
+.letter-names { font-family: var(--serif); font-size: 26px; line-height: 1.2; }
+.front { position: absolute; inset: 0; background: var(--card); border-radius: 6px; z-index: 3; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
+.flap {
+  position: absolute; left: 0; top: 0; width: 300px; height: 118px;
+  background: #EAE3D2; clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center; z-index: 4;
+  transition: transform .6s ease-in-out .15s, z-index 0s linear .45s;
+}
+.seal {
+  position: absolute; left: 118px; top: 86px; width: 64px; height: 64px; border-radius: 50%;
+  background: var(--seal); color: #F7EDE4;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-size: 24px; font-weight: 500; z-index: 5;
+  transition: transform .3s ease-in, opacity .3s ease-in;
+}
+.fade { transition: opacity .4s ease; }
+
+.env-for { display: block; }
+.env-for[hidden], .env-hint[hidden] { display: none; }
+.env-for-label { display: block; font-size: 13px; letter-spacing: .22em; text-transform: uppercase; font-weight: 400; }
+.env-name { display: block; min-height: 46px; margin-top: 6px; font-family: var(--script); font-size: 38px; line-height: 1.2; }
+.env-name.is-in { animation: nameIn 1.2s ease-out; }
+.env-shimmer {
+  display: inline-block; width: 180px; height: 28px; margin-top: 9px; border-radius: 14px;
+  background: linear-gradient(90deg, rgba(255,253,248,.15), rgba(255,253,248,.45), rgba(255,253,248,.15));
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+.env-hint {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-size: 13px; letter-spacing: .08em;
+  border: 1px solid #E9EDE2; border-radius: 999px; padding: 0 24px;
+}
+.env-msg { margin: 0; max-width: 300px; font-size: 15px; line-height: 1.6; }
+
+/* Opening: the seal breaks, the flap folds back, the letter slides up, the envelope grows and fades. */
+.is-opening .seal, .is-paused .seal { transform: scale(.4) rotate(-20deg); opacity: 0; }
+.is-opening .flap, .is-paused .flap { transform: rotateX(180deg); z-index: 1; }
+.is-opening .letter { transform: translateY(-120px); }
+.is-opening .scene { transform: translateY(40px) scale(1.25); opacity: 0; }
+.is-opening .fade, .is-paused .fade { opacity: 0; }
+
+/* Paused: data is late, the letter waits half-way out and shimmers. */
+.is-paused .letter { transform: translateY(-60px); transition-delay: 0s; animation: letterWait 1.2s ease-in-out infinite; }
+
+/* Resuming after a pause: no long delays, the rest takes half the duration. */
+.is-resuming .letter { transition-delay: 0s; }
+.is-resuming .scene { transition-delay: .4s; }
+
+@keyframes nameIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes letterWait { 50% { box-shadow: 0 0 0 6px rgba(255,253,248,.25); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene, .letter, .flap, .seal, .fade { transition: none !important; }
+  .env-name.is-in, .env-shimmer, .is-paused .letter { animation: none !important; }
+}
