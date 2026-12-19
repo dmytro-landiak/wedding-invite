@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
 import { CONTENT } from './src/content.ts';
 
@@ -11,6 +12,11 @@ const MOCK_GUEST = {
 
 export default defineConfig({
   base: '/wedding-invite/',
+  build: {
+    rollupOptions: {
+      input: { main: resolve(import.meta.dirname, 'index.html'), album: resolve(import.meta.dirname, 'album/index.html') },
+    },
+  },
   plugins: [
     {
       name: 'content-in-html',
@@ -20,7 +26,8 @@ export default defineConfig({
       name: 'mock-api',
       configureServer(server) {
         server.middlewares.use('/__mock', (req, res) => {
-          const body = req.method === 'POST' ? { ok: true } : MOCK_GUEST;
+          const isAlbum = /[?&]album=/.test(req.url ?? '');
+          const body = req.method === 'POST' ? { ok: true, left: 29 } : isAlbum ? { photos: [] } : MOCK_GUEST;
           setTimeout(() => {
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify(body));

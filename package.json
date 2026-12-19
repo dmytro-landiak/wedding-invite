@@ -17,5 +17,10 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "browser-image-compression": "^2.0.2",
+    "justified-layout": "^4.1.0",
+    "photoswipe": "^5.4.4"
   }
 }

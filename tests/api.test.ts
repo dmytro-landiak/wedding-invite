@@ -84,3 +84,41 @@ describe('submitAnswer', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });
+
+describe('album API', () => {
+  test.each([
+    ['?a=QrCode12', { album: 'QrCode12' }],
+    ['?g=k7Qx9pLm', { g: 'k7Qx9pLm' }],
+    ['?g=k7Qx9pLm.', { g: 'k7Qx9pLm' }],
+    ['?a=short', null],
+    ['', null],
+  ])('parseAlbumAuth(%s)', async (search, expected) => {
+    const { parseAlbumAuth } = await import('../src/api');
+    expect(parseAlbumAuth(search)).toEqual(expected);
+  });
+
+  test('uploadPhoto posts text/plain with action photo and the album code, without retrying', async () => {
+    const { uploadPhoto } = await import('../src/api');
+    fetchMock.mockReturnValue(ok({ ok: true, left: 499 }));
+    const res = await uploadPhoto({ album: 'QrCode12' }, { filename: 'a.jpg', data: 'AAAA', w: 10, h: 20 });
+    expect(res).toEqual({ ok: true, left: 499 });
+    const [, init] = fetchMock.mock.calls[0];
+    expect(init.method).toBe('POST');
+    expect(init.headers).toEqual({ 'Content-Type': 'text/plain;charset=utf-8' });
+    expect(JSON.parse(init.body)).toEqual({ action: 'photo', album: 'QrCode12', filename: 'a.jpg', data: 'AAAA', w: 10, h: 20 });
+
+    fetchMock.mockReset();
+    fetchMock.mockRejectedValue(new TypeError('offline'));
+    expect(await uploadPhoto({ g: 'k7Qx9pLm' }, { filename: 'a.jpg', data: 'AAAA', w: 1, h: 1 })).toEqual({ error: 'network' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  test('listPhotos asks with album=<code> or g=<token>&album=1', async () => {
+    const { listPhotos } = await import('../src/api');
+    fetchMock.mockImplementation(() => ok({ photos: [] }));
+    expect(await listPhotos({ album: 'QrCode12' })).toEqual({ photos: [] });
+    expect(await listPhotos({ g: 'k7Qx9pLm' })).toEqual({ photos: [] });
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\?album=QrCode12$/);
+    expect(fetchMock.mock.calls[1][0]).toMatch(/\?g=k7Qx9pLm&album=1$/);
+  });
+});

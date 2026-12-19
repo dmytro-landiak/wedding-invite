@@ -1,14 +1,29 @@
 import { API_URL } from './config';
-import type { Answer, GuestResponse } from './types';
+import type { Answer, GuestResponse, Photo } from './types';
 
 const TOKEN_RE = /^[A-Za-z0-9]{8,}$/;
 
-/** Reads `g` from a query string; drops trailing junk that messengers glue to links (a dot, a space). */
-export function parseToken(search: string): string | null {
-  const raw = new URLSearchParams(search).get('g');
+/** Drops trailing junk that messengers glue to links (a dot, a space) and checks the format. */
+function cleanCode(raw: string | null): string | null {
   if (!raw) return null;
-  const token = raw.replace(/[^A-Za-z0-9]+$/, '');
-  return TOKEN_RE.test(token) ? token : null;
+  const code = raw.replace(/[^A-Za-z0-9]+$/, '');
+  return TOKEN_RE.test(code) ? code : null;
+}
+
+/** Reads the guest token `g` from a query string. */
+export function parseToken(search: string): string | null {
+  return cleanCode(new URLSearchParams(search).get('g'));
+}
+
+export type AlbumAuth = { g: string } | { album: string };
+
+/** Album access: a guest token (`g`) or the album code from the table QR (`a`). */
+export function parseAlbumAuth(search: string): AlbumAuth | null {
+  const params = new URLSearchParams(search);
+  const g = cleanCode(params.get('g'));
+  if (g) return { g };
+  const album = cleanCode(params.get('a'));
+  return album ? { album } : null;
 }
 
 export interface RetryOptions {
@@ -79,4 +94,31 @@ export async function submitAnswer(token: string, answer: Answer, opts?: RetryOp
   if (body?.ok === true) return 'ok';
   if (body?.error === 'not_found') return 'not_found';
   return 'error';
+}
+
+export interface PhotoUpload {
+  filename: string;
+  data: string;
+  w: number;
+  h: number;
+}
+
+export type UploadResult = { ok: true; left: number } | { error: string };
+
+/** One attempt only: a retry after a lost response could store the same photo twice. */
+export async function uploadPhoto(auth: AlbumAuth, p: PhotoUpload): Promise<UploadResult> {
+  const body = await postJson({ action: 'photo', ...auth, ...p }, { retries: 0, timeoutMs: 60000 });
+  if (!body) return { error: 'network' };
+  if (body.ok === true) return { ok: true, left: Number(body.left) || 0 };
+  return { error: typeof body.error === 'string' ? body.error : 'server' };
+}
+
+export type PhotoList = { photos: Photo[] } | { error: string };
+
+export async function listPhotos(auth: AlbumAuth): Promise<PhotoList> {
+  const params: Record<string, string> = 'g' in auth ? { g: auth.g, album: '1' } : { album: auth.album };
+  const body = await getJson(params);
+  if (!body) return { error: 'network' };
+  if (Array.isArray(body.photos)) return { photos: body.photos as Photo[] };
+  return { error: typeof body.error === 'string' ? body.error : 'server' };
 }
