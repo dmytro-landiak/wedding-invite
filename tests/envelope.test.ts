@@ -98,6 +98,10 @@ describe('mountEnvelope', () => {
     // The envelope turns see-through while the card fades, so the page shows under it instead of a dark screen.
     expect(root.classList.contains('is-open')).toBe(true);
     expect(document.documentElement.classList.contains('env-up')).toBe(false);
+    // Only the risen card fades into the page: iPhone Safari fades the envelope's layers one by one, so the bright
+    // glow and paper under the card would flash through it.
+    const shown = [...stage().children].filter((el) => !(el as HTMLElement).hidden).map((el) => el.className);
+    expect(shown).toEqual(['e-card', 'e-tap']);
     expect(root.hidden).toBe(false);
     vi.advanceTimersByTime(FADE_MS);
     expect(root.hidden).toBe(true);
@@ -139,6 +143,8 @@ describe('mountEnvelope', () => {
       expect(['n2', 'n3', 'n4'].some((c) => stage().classList.contains(c))).toBe(false);
       expect(await settled(env.opened)).toBe(true);
       expect(root.classList.contains('is-open')).toBe(true);
+      // Here the closed envelope itself is what fades.
+      expect(root.querySelector<HTMLElement>('.e-top')!.hidden).toBe(false);
       expect(root.hidden).toBe(false);
       vi.advanceTimersByTime(FADE_MS);
       expect(root.hidden).toBe(true);

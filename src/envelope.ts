@@ -125,6 +125,11 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
   };
 
   const finish = () => {
+    // The risen card covers the whole envelope, so only it is left to fade. iPhone Safari fades the envelope's layers
+    // (3D flap, glow, sparks) one by one rather than as one picture, which let the bright ones flash through the card.
+    if (!quick && !opts.reducedMotion) {
+      stage.querySelectorAll<HTMLElement>(':scope > :not(.e-card):not(.e-tap)').forEach((el) => { el.hidden = true; });
+    }
     stage.classList.add('n5');
     root.classList.add('is-open');
     html.classList.remove('env-up');
