@@ -45,13 +45,14 @@ describe('mountEnvelope', () => {
     return done;
   };
 
-  test('one labelled button over the whole envelope, the kicker, and no «Для» or guest name', () => {
+  test('one labelled button over the whole envelope, and no writing on it besides the seal', () => {
     mountEnvelope(root, { reducedMotion: false });
     expect(document.documentElement.classList.contains('env-up')).toBe(true);
     expect(root.querySelectorAll('button')).toHaveLength(1);
     expect(button().getAttribute('aria-label')).toBe('Відкрити запрошення');
     expect(root.classList.contains('is-loading')).toBe(true);
-    expect(root.textContent).toContain('Запрошення на весілля');
+    expect(root.textContent).not.toContain('Запрошення на весілля');
+    expect(root.querySelector('.e-kicker')).toBeNull();
     expect(root.textContent).not.toContain('Торкніться');
     expect(root.textContent).not.toContain('Для');
     expect(root.querySelector('[data-env-name]')).toBeNull();
@@ -77,7 +78,7 @@ describe('mountEnvelope', () => {
     const blank = () => root.classList.contains('is-blank');
     const flush = () => vi.advanceTimersByTimeAsync(0);
 
-    test('hidden until the kicker\'s and the seal\'s fonts are in, then shown at once', async () => {
+    test('hidden until the seal\'s font is in, then shown at once', async () => {
       let fontsIn!: () => void;
       const loadFonts = vi.fn(() => new Promise<void>((ok) => { fontsIn = ok; }));
       mountEnvelope(root, { reducedMotion: false, loadFonts });

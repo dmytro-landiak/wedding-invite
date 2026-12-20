@@ -34,7 +34,7 @@ export const STAGES: [string, number][] = [['n1', 0], ['n2', 550], ['n3', 1250],
 export const OPEN_AT = 4200;
 /** How long the fade takes before the envelope is hidden. */
 export const FADE_MS = 700;
-/** The envelope shows whole once the fonts of its kicker and its seal letters are in, so nothing on it changes after it
+/** The envelope shows whole once the font of its seal letters is in, so nothing on it changes after it
  *  appears; only the corner sprigs then grow (src/styles/envelope.css). After this long it shows anyway. */
 export const FONT_WAIT_MS = 1500;
 /** The mockup's envelope is 390 px wide and needs about 700 px of height for its texts. */
@@ -57,15 +57,11 @@ export interface EnvelopeOptions {
   loadFonts?: () => Promise<unknown>;
 }
 
-/** The faces the envelope writes in (src/styles/envelope.css): the seal letters and the kicker. */
+/** The face the seal letters are written in (src/invite/art.ts). */
 function documentFonts(doc: Document) {
   return (): Promise<unknown> => {
     const fonts = doc.fonts as FontFaceSet | undefined;
-    if (!fonts) return Promise.resolve();
-    return Promise.all([
-      fonts.load("400 48px 'Great Vibes'", 'D&O'),
-      fonts.load("400 12px 'Jost'", 'ЗАПРОШЕННЯ НА ВЕСІЛЛЯ'),
-    ]);
+    return fonts ? fonts.load("400 48px 'Great Vibes'", 'D&O') : Promise.resolve();
   };
 }
 
@@ -78,7 +74,7 @@ function template(): string {
   <div class="e-side e-side-l"><i></i></div>
   <div class="e-side e-side-r"><i></i></div>
   <div class="e-bottom"><div class="e-bottom-shape" style="clip-path:${ENVELOPE_BOTTOM};-webkit-clip-path:${ENVELOPE_BOTTOM}">${SPRIGS}</div></div>
-  <div class="e-top"><div class="e-top-shape">${SPRIGS_TOP}<p class="e-kicker">Запрошення на весілля</p></div><div class="e-seal">${SEAL}</div></div>
+  <div class="e-top"><div class="e-top-shape">${SPRIGS_TOP}</div><div class="e-seal">${SEAL}</div></div>
   <p class="e-text e-msg" data-env-msg role="status" hidden></p>
   <div class="e-veil"></div>
   <div class="e-card">${heroArt(CONTENT, false)}</div>
@@ -110,7 +106,7 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
   fit();
   window.addEventListener('resize', fit);
 
-  // The seal letters and the kicker would pop in when their fonts arrive, so the envelope waits for them and appears
+  // The seal letters would pop in when their font arrives, so the envelope waits for it and appears
   // whole; the sprigs hold still until then.
   const show = () => {
     clearTimeout(fontWait);

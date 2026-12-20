@@ -44,11 +44,10 @@ html[data-layout="split"] .sp-bl{top:100%;transform:translate(calc(18 * var(--u)
 html[data-layout="split"] .sp-br{top:100%;left:100%;transform:translate(calc(-18 * var(--u)),calc(-14 * var(--u))) rotate(-25deg) translate(-95.71%,-93.75%)}
 html[data-layout="split"] .sp-tl{transform:translate(calc(70 * var(--u)),calc(30 * var(--u))) rotate(-45deg) scaleY(-1) translate(-4.29%,-93.75%)}
 html[data-layout="split"] .sp-tr{left:100%;transform:translate(calc(-70 * var(--u)),calc(30 * var(--u))) scaleX(-1) rotate(-45deg) scaleY(-1) translate(-4.29%,-93.75%)}
-.e-kicker{position:absolute;left:0;right:0;top:calc(64 * var(--u));padding-left:.3em;text-align:center;font:400 max(11px,calc(12.5 * var(--u)))/1 'Jost',sans-serif;letter-spacing:.3em;text-transform:uppercase}
 .e-seal{position:absolute;left:50%;top:var(--tip);width:calc(180 * var(--u));height:calc(180 * var(--u));margin:calc(-90 * var(--u)) 0 0 calc(-90 * var(--u));transition:transform .55s cubic-bezier(.3,1.7,.5,1)}
 .e-seal .seal-svg{position:relative;display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 10px rgba(62,56,46,.26)) drop-shadow(0 2px 2px rgba(62,56,46,.3))}
 .e-text{position:absolute;left:0;right:0;text-align:center;transition:opacity .45s ease}
-/* Hidden until the kicker's and the seal's fonts are in (src/envelope.ts), so it appears whole; the sprigs wait too. */
+/* Hidden until the seal's font is in (src/envelope.ts), so it appears whole; the sprigs wait too. */
 .envelope.is-blank .e{visibility:hidden}
 .envelope.is-blank .sprig *{animation-play-state:paused}
 .e-msg{top:calc(var(--tip) + 118 * var(--u));padding:0 32px;font:500 max(17px,calc(20 * var(--u)))/1.4 'Cormorant Garamond',Georgia,serif}
