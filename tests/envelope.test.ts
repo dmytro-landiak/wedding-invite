@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { envReducer, FADE_MS, mountEnvelope, OPEN_AT, REVEAL_MAX_MS, type EnvData, type EnvEvent, type EnvPhase } from '../src/envelope';
+import { envReducer, FADE_MS, mountEnvelope, OPEN_AT, REVEAL_MAX_MS, SPRIGS_MS, type EnvData, type EnvEvent, type EnvPhase } from '../src/envelope';
 
 describe('envReducer', () => {
   test.each<[EnvPhase, EnvData, EnvEvent, EnvPhase, EnvData]>([
@@ -85,30 +85,64 @@ describe('mountEnvelope', () => {
       expect(loadFonts).toHaveBeenCalledWith('Олега та Марії');
       await flush();
       expect(blank()).toBe(true);
+      await vi.advanceTimersByTimeAsync(SPRIGS_MS);
+      expect(blank()).toBe(true);
       fontsIn();
       await flush();
       expect(blank()).toBe(false);
     });
 
-    test('a name saved from an earlier visit shows them straight away', async () => {
+    test('the sprigs grow first: a name already known waits for them', async () => {
       const env = mountEnvelope(root, { reducedMotion: false });
+      env.previewName('Олега та Марії');
+      await vi.advanceTimersByTimeAsync(SPRIGS_MS - 1);
+      expect(blank()).toBe(true);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(blank()).toBe(false);
+    });
+
+    test('without motion nothing grows, so a known name shows straight away', async () => {
+      const env = mountEnvelope(root, { reducedMotion: true });
       env.previewName('Олега та Марії');
       await flush();
       expect(blank()).toBe(false);
     });
 
-    test('so does the not-found message', async () => {
+    test('the not-found message shows the same way', async () => {
       const env = mountEnvelope(root, { reducedMotion: false });
       env.showNotFound('Посилання не знайдено');
-      await flush();
+      await vi.advanceTimersByTimeAsync(SPRIGS_MS);
       expect(blank()).toBe(false);
     });
 
     test('fonts that fail to load do not keep them hidden', async () => {
       const env = mountEnvelope(root, { reducedMotion: false, loadFonts: () => Promise.reject(new Error('offline')) });
       env.showGuest('Олега та Марії');
-      await flush();
+      await vi.advanceTimersByTimeAsync(SPRIGS_MS);
       expect(blank()).toBe(false);
+    });
+
+    test('on a wide screen every sprig is bigger and lies along its edge', () => {
+      const css = readFileSync(join(__dirname, '../src/styles/envelope.css'), 'utf8');
+      expect(css).toMatch(/html\[data-layout="split"\] \.sprig\{width:min\(calc\(270 \* var\(--u\)\),21%\)/);
+      for (const corner of ['bl', 'br', 'tl', 'tr']) {
+        expect(css).toMatch(new RegExp(`html\\[data-layout="split"\\] \\.sp-${corner}\\{[^}]*transform:translate\\([^}]*rotate\\(`));
+      }
+    });
+
+    test('every sprig grows from its stem, and envelope.css draws it and stops for reduced motion', () => {
+      mountEnvelope(root, { reducedMotion: false });
+      const sprigs = [...root.querySelectorAll('.sprig')];
+      expect(sprigs).toHaveLength(4);
+      for (const svg of sprigs) {
+        const stems = svg.querySelectorAll('path.sp-stem');
+        expect(stems).toHaveLength(1);
+        expect(stems[0].getAttribute('pathLength')).toBe('1');
+      }
+      const css = readFileSync(join(__dirname, '../src/styles/envelope.css'), 'utf8');
+      expect(css).toMatch(/\.sp-stem\{[^}]*animation:spStem/);
+      const reduce = css.slice(css.indexOf('prefers-reduced-motion: reduce'));
+      expect(reduce).toMatch(/\.sprig \*[^{]*\{animation:none/);
     });
 
     test('a slow answer shows them anyway, with the shimmer in place of the name', async () => {

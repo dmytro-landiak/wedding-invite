@@ -21,10 +21,29 @@ html.env-up,html.env-up body{overflow:hidden}
 .e-top{position:absolute;inset:0;transform-origin:50% 0;transition:transform 1.15s cubic-bezier(.55,.05,.35,1);filter:drop-shadow(0 7px 10px rgba(40,44,52,.2))}
 .e-top-shape{position:absolute;inset:0;background:var(--paper),linear-gradient(180deg,#FFFFFF 0%,#F0EFEB 100%);clip-path:polygon(0 0,100% 0,50% var(--tip))}
 .sprig{position:absolute;width:calc(150 * var(--u));height:calc(171 * var(--u))}
+/* The sprigs grow in first, while the guest's name is on its way: the stem draws from its base, then the leaves and the
+   two flowers come out; the top pair a little later. src/envelope.ts holds the writing back until SPRIGS_MS. */
+.sp-stem{stroke-dasharray:1;animation:spStem .9s cubic-bezier(.4,0,.2,1) both}
+.sprig g>path:not(.sp-stem){animation:spBud .8s ease .35s both}
+.sprig circle{animation:spBud .6s ease .6s both}
+.sprig circle:nth-of-type(n+6){animation-delay:.85s}
+.sp-tl .sp-stem,.sp-tr .sp-stem{animation-delay:.2s}
+.sp-tl g>path:not(.sp-stem),.sp-tr g>path:not(.sp-stem){animation-delay:.55s}
+.sp-tl circle,.sp-tr circle{animation-delay:.8s}
+.sp-tl circle:nth-of-type(n+6),.sp-tr circle:nth-of-type(n+6){animation-delay:1.05s}
+@keyframes spStem{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes spBud{from{opacity:0}}
 .sp-bl{left:calc(4 * var(--u));bottom:calc(6 * var(--u))}
 .sp-br{right:calc(4 * var(--u));bottom:calc(6 * var(--u))}
 .sp-tl{left:calc(6 * var(--u));top:calc(8 * var(--u));width:calc(96 * var(--u));height:calc(110 * var(--u));transform:rotate(-90deg) scaleX(-1)}
 .sp-tr{right:calc(6 * var(--u));top:calc(8 * var(--u));width:calc(96 * var(--u));height:calc(110 * var(--u));transform:rotate(90deg)}
+/* A wide screen's flaps are shallow, so there the sprigs are bigger and lie along the edges, the top pair hanging under
+   the top edge. Each is placed by its stem's base (4.29% 93.75% of its box; mirrored inside .sp-br), then turned about it. */
+html[data-layout="split"] .sprig{width:min(calc(270 * var(--u)),21%);height:auto;aspect-ratio:140/160;top:0;left:0;right:auto;bottom:auto;transform-origin:0 0}
+html[data-layout="split"] .sp-bl{top:100%;transform:translate(calc(18 * var(--u)),calc(-14 * var(--u))) rotate(25deg) translate(-4.29%,-93.75%)}
+html[data-layout="split"] .sp-br{top:100%;left:100%;transform:translate(calc(-18 * var(--u)),calc(-14 * var(--u))) rotate(-25deg) translate(-95.71%,-93.75%)}
+html[data-layout="split"] .sp-tl{transform:translate(calc(70 * var(--u)),calc(30 * var(--u))) rotate(-45deg) scaleY(-1) translate(-4.29%,-93.75%)}
+html[data-layout="split"] .sp-tr{left:100%;transform:translate(calc(-70 * var(--u)),calc(30 * var(--u))) scaleX(-1) rotate(-45deg) scaleY(-1) translate(-4.29%,-93.75%)}
 .e-kicker{position:absolute;left:0;right:0;top:calc(64 * var(--u));padding-left:.3em;text-align:center;font:400 max(11px,calc(12.5 * var(--u)))/1 'Jost',sans-serif;letter-spacing:.3em;text-transform:uppercase}
 .e-seal{position:absolute;left:50%;top:var(--tip);width:calc(180 * var(--u));height:calc(180 * var(--u));margin:calc(-90 * var(--u)) 0 0 calc(-90 * var(--u));transition:transform .55s cubic-bezier(.3,1.7,.5,1)}
 .e-seal .seal-svg{position:relative;display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 10px rgba(62,56,46,.26)) drop-shadow(0 2px 2px rgba(62,56,46,.3))}
@@ -54,4 +73,4 @@ html.env-up,html.env-up body{overflow:hidden}
 .n5.e{opacity:0;pointer-events:none}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0deg)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 @keyframes shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
-@media (prefers-reduced-motion: reduce){.e,.e-top,.e-seal,.e-glow,.e-card,.e-veil,.e-text,.e-kicker,.seal-svg{transition:none}.spark,.envelope.is-loading .e-name:empty::before{animation:none}}
+@media (prefers-reduced-motion: reduce){.e,.e-top,.e-seal,.e-glow,.e-card,.e-veil,.e-text,.e-kicker,.seal-svg{transition:none}.sprig *{animation:none}.spark,.envelope.is-loading .e-name:empty::before{animation:none}}

@@ -37,6 +37,8 @@ export const FADE_MS = 700;
 /** The writing and the seal wait for the guest's name and its fonts, then fade in together; after this long they show
  *  anyway, with a shimmer where the name will be. */
 export const REVEAL_MAX_MS = 4000;
+/** The corner sprigs grow first (src/styles/envelope.css); the writing never comes before this. */
+export const SPRIGS_MS = 1300;
 /** The mockup's envelope is 390 px wide and needs about 700 px of height for its texts. */
 const DESIGN_W = 390;
 const DESIGN_H = 700;
@@ -124,8 +126,12 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
     root.classList.remove('is-blank');
   };
   const revealCap = setTimeout(reveal, REVEAL_MAX_MS);
+  const sprigsGrown = new Promise<void>((ok) => {
+    if (opts.reducedMotion) ok();
+    else setTimeout(ok, SPRIGS_MS);
+  });
   const revealWith = (text: string) => {
-    loadFonts(text).catch(() => {}).then(reveal);
+    Promise.all([loadFonts(text).catch(() => {}), sprigsGrown]).then(reveal);
   };
 
   const clearTimers = () => {
