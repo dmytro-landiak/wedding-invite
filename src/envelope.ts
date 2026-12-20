@@ -1,5 +1,5 @@
 import { CONTENT } from './content';
-import { ENVELOPE_BOTTOM, SEAL, SPARKS, SPRIGS, SPRIGS_TOP } from './invite/art';
+import { ENVELOPE_BOTTOM, SEAL, SPARKS } from './invite/art';
 import { heroArt } from './invite/hero';
 
 export type EnvData = 'loading' | 'ready' | 'not_found' | 'error';
@@ -35,7 +35,7 @@ export const OPEN_AT = 4200;
 /** How long the fade takes before the envelope is hidden. */
 export const FADE_MS = 700;
 /** The envelope shows whole once the font of its seal letters is in, so nothing on it changes after it
- *  appears; only the corner sprigs then grow (src/styles/envelope.css). After this long it shows anyway. */
+ *  appears. After this long it shows anyway. */
 export const FONT_WAIT_MS = 1500;
 /** The mockup's envelope is 390 px wide and needs about 700 px of height for its texts. */
 const DESIGN_W = 390;
@@ -73,8 +73,8 @@ function template(): string {
   ${SPARKS}
   <div class="e-side e-side-l"><i></i></div>
   <div class="e-side e-side-r"><i></i></div>
-  <div class="e-bottom"><div class="e-bottom-shape" style="clip-path:${ENVELOPE_BOTTOM};-webkit-clip-path:${ENVELOPE_BOTTOM}">${SPRIGS}</div></div>
-  <div class="e-top"><div class="e-top-shape">${SPRIGS_TOP}</div><div class="e-seal">${SEAL}</div></div>
+  <div class="e-bottom"><div class="e-bottom-shape" style="clip-path:${ENVELOPE_BOTTOM};-webkit-clip-path:${ENVELOPE_BOTTOM}"></div></div>
+  <div class="e-top"><div class="e-top-shape"></div><div class="e-seal">${SEAL}</div></div>
   <p class="e-text e-msg" data-env-msg role="status" hidden></p>
   <div class="e-veil"></div>
   <div class="e-card">${heroArt(CONTENT, false)}</div>
@@ -106,8 +106,7 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
   fit();
   window.addEventListener('resize', fit);
 
-  // The seal letters would pop in when their font arrives, so the envelope waits for it and appears
-  // whole; the sprigs hold still until then.
+  // The seal letters would pop in when their font arrives, so the envelope waits for it and appears whole.
   const show = () => {
     clearTimeout(fontWait);
     root.classList.remove('is-blank');

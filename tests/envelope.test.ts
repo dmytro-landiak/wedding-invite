@@ -74,7 +74,7 @@ describe('mountEnvelope', () => {
     expect(card.querySelector('button')).toBeNull();
   });
 
-  describe('the envelope shows whole once its fonts are in; only the sprigs grow', () => {
+  describe('the envelope shows whole once the seal\'s font is in, with nothing growing or fading in', () => {
     const blank = () => root.classList.contains('is-blank');
     const flush = () => vi.advanceTimersByTimeAsync(0);
 
@@ -111,34 +111,15 @@ describe('mountEnvelope', () => {
       expect(blank()).toBe(false);
     });
 
-    test('envelope.css hides it while blank and holds the sprigs until then; nothing else fades in', () => {
+    test('envelope.css hides it while blank; nothing on it fades or grows in', () => {
       const css = readFileSync(join(__dirname, '../src/styles/envelope.css'), 'utf8');
       expect(css).toMatch(/\.envelope\.is-blank \.e\{visibility:hidden\}/);
-      expect(css).toMatch(/\.envelope\.is-blank \.sprig \*\{animation-play-state:paused\}/);
-      expect(css).not.toMatch(/no-seal|\.is-blank :is\(|\.e-name|\.e-for/);
+      expect(css).not.toMatch(/no-seal|\.is-blank :is\(|\.e-name|\.e-for|\.sprig|\.sp-/);
     });
 
-    test('on a wide screen every sprig is bigger and lies along its edge', () => {
-      const css = readFileSync(join(__dirname, '../src/styles/envelope.css'), 'utf8');
-      expect(css).toMatch(/html\[data-layout="split"\] \.sprig\{width:min\(calc\(270 \* var\(--u\)\),21%\)/);
-      for (const corner of ['bl', 'br', 'tl', 'tr']) {
-        expect(css).toMatch(new RegExp(`html\\[data-layout="split"\\] \\.sp-${corner}\\{[^}]*transform:translate\\([^}]*rotate\\(`));
-      }
-    });
-
-    test('every sprig grows from its stem, and envelope.css draws it and stops for reduced motion', () => {
+    test('no sprigs in the envelope\'s corners', () => {
       mountEnvelope(root, { reducedMotion: false });
-      const sprigs = [...root.querySelectorAll('.sprig')];
-      expect(sprigs).toHaveLength(4);
-      for (const svg of sprigs) {
-        const stems = svg.querySelectorAll('path.sp-stem');
-        expect(stems).toHaveLength(1);
-        expect(stems[0].getAttribute('pathLength')).toBe('1');
-      }
-      const css = readFileSync(join(__dirname, '../src/styles/envelope.css'), 'utf8');
-      expect(css).toMatch(/\.sp-stem\{[^}]*animation:spStem/);
-      const reduce = css.slice(css.indexOf('prefers-reduced-motion: reduce'));
-      expect(reduce).toMatch(/\.sprig \*[^{]*\{animation:none/);
+      expect(root.querySelector('.sprig')).toBeNull();
     });
   });
 
