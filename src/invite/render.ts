@@ -144,7 +144,7 @@ function album(c: Content, albumOpen: string, token: string, now: Date): string 
     : '<p class="lbl album-soon">Альбом відкриється в день весілля</p>';
   return `<section class="satin album" data-block="album" style="background-position:30% 90%">
 <div class="pol-wrap"><div class="pol-back"></div>
-<div class="polaroid"><i class="tape"></i>
+<div class="polaroid">
 <div class="pol-photo"><img src="${photo('kiss')}" alt="${esc(c.couple.groom)} і ${esc(c.couple.bride)}" loading="lazy" decoding="async"></div>
 <h2 class="script">${esc(c.album.title)}</h2>
 <p>${esc(c.album.text)}</p>

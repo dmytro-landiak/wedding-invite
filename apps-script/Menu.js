@@ -84,6 +84,7 @@ function fillLinks_() {
 
 function generateLinks() {
   var created = fillLinks_();
+  bumpCache_();
   SpreadsheetApp.getUi().alert('Нових посилань: ' + created + '. Посилання для кожного гостя в колонці «посилання».');
   return created;
 }
@@ -98,6 +99,7 @@ function setup() {
     guests.appendRow(['', 'Тестового гостя', 'Любий', 'Тестовий гість', 'Тест, +1', 'так', 'так', '', '', 'так']);
   }
   fillLinks_();
+  bumpCache_();
   // Creating the album folder and touching Mail makes Google ask for every permission now, not on a guest's request.
   ensurePhotoFolder_();
   MailApp.getRemainingDailyQuota();

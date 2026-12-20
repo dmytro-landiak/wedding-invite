@@ -57,6 +57,56 @@ describe('GET', () => {
   });
 });
 
+describe('GET from the cache', () => {
+  const reads = () => gas.ss.getSheets().reduce((n, sh) => n + sh.reads, 0);
+
+  test('after one guest opens the invitation, the others are answered without reading the sheets', () => {
+    get('k7Qx9pLm');
+    const before = reads();
+    expect(get('Zz9Yy8Xx').guest.name).toBe('Влад');
+    expect(get('k7Qx9pLm').guest.name).toBe('Олег та Марія');
+    expect(reads()).toBe(before);
+  });
+
+  test('an edit by hand in the sheet shows on the next request', () => {
+    get('k7Qx9pLm');
+    gas.ss.sheet('Гості').data[2][1] = 'Олега й Марії';
+    gas.ctx.onEdit({});
+    expect(get('k7Qx9pLm').guest.envelopeName).toBe('Олега й Марії');
+  });
+
+  test('a saved answer shows on the next request', () => {
+    expect(get('k7Qx9pLm').answer).toBeNull();
+    post({ action: 'answer', g: 'k7Qx9pLm', answer });
+    expect(get('k7Qx9pLm').answer).toEqual(answer);
+  });
+
+  test('a menu action that rewrites the sheets starts a new cache', () => {
+    get('k7Qx9pLm');
+    const version = gas.props.get('cacheVersion');
+    gas.ctx.generateLinks();
+    expect(gas.props.get('cacheVersion')).not.toBe(version);
+  });
+
+  test('a guest whose entry the cache dropped is read from the sheets again', () => {
+    get('k7Qx9pLm');
+    gas.cache.clear();
+    expect(get('Zz9Yy8Xx').guest.name).toBe('Влад');
+  });
+
+  test('an unknown token is still not found, and the cache holds nobody else\'s data under it', () => {
+    get('k7Qx9pLm');
+    expect(get('zzzzzzzz')).toEqual({ error: 'not_found' });
+    expect([...gas.cache.keys()].some((k) => k.endsWith(':zzzzzzzz'))).toBe(false);
+  });
+
+  test('a long guest list is stored in several calls', () => {
+    const rows = gas.ss.sheet('Гості').data;
+    for (let i = 0; i < 250; i++) rows.push([`Tok${String(i).padStart(6, '0')}`, 'Гостя', 'Любий', 'Гість', 'Гість', 'ні', 'ні', '']);
+    expect(get('Tok000249').guest.name).toBe('Гість');
+  });
+});
+
 describe('POST answer', () => {
   test('writes one row, second POST overwrites it', () => {
     expect(post({ action: 'answer', g: 'k7Qx9pLm', answer })).toEqual({ ok: true });

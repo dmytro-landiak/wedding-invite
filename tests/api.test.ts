@@ -65,6 +65,40 @@ describe('fetchGuest', () => {
   });
 });
 
+describe('fetchGuest with the request index.html started early', () => {
+  const early = (token: string, reply: Promise<unknown>) => {
+    (globalThis as Record<string, unknown>).__guest = { token, reply };
+  };
+  afterEach(() => { delete (globalThis as Record<string, unknown>).__guest; });
+
+  test('uses that reply instead of asking again', async () => {
+    early('k7Qx9pLm', Promise.resolve(data));
+    expect(await fetchGuest('k7Qx9pLm', { delayMs: 0 })).toEqual({ status: 'ok', data });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test('an early not_found is final', async () => {
+    early('k7Qx9pLm', Promise.resolve({ error: 'not_found' }));
+    expect(await fetchGuest('k7Qx9pLm', { delayMs: 0 })).toEqual({ status: 'not_found' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test.each([['failed', () => Promise.resolve(null)], ['got a server error', () => Promise.resolve({ error: 'server' })],
+    ['threw', () => Promise.reject(new Error('offline'))]])('an early request that %s falls back to the usual one', async (_, reply) => {
+    early('k7Qx9pLm', reply());
+    fetchMock.mockImplementation(() => ok(data));
+    expect(await fetchGuest('k7Qx9pLm', { delayMs: 0 })).toEqual({ status: 'ok', data });
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  test('an early request for another token is ignored, and used only once', async () => {
+    early('Zz9Yy8Xx', Promise.resolve({ ...data, guest: { ...data.guest, name: 'Влад' } }));
+    fetchMock.mockImplementation(() => ok(data));
+    expect(await fetchGuest('k7Qx9pLm', { delayMs: 0 })).toEqual({ status: 'ok', data });
+    expect((globalThis as Record<string, unknown>).__guest).toBeUndefined();
+  });
+});
+
 describe('submitAnswer', () => {
   test('posts text/plain JSON', async () => {
     fetchMock.mockImplementation(() => ok({ ok: true }));

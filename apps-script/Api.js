@@ -34,15 +34,8 @@ function doPost(e) {
 }
 
 function handleGuest_(token) {
-  var found = findGuest_(token);
-  if (!found) return { error: 'not_found' };
-  var s = readSettings_();
-  var saved = findAnswer_(token);
-  return {
-    guest: found.guest,
-    answer: saved ? saved.answer : null,
-    contact: { name: s.contactName, phone: s.contactPhone, jarUrl: s.jarUrl, armyUrl: s.armyUrl, albumOpen: s.albumOpen },
-  };
+  if (!TOKEN_RE_.test(String(token || ''))) return { error: 'not_found' };
+  return cachedGuestReply_(String(token)) || { error: 'not_found' };
 }
 
 function answersSheet_() {
@@ -85,6 +78,7 @@ function handleAnswer_(body) {
     } else {
       sheet.appendRow(row);
     }
+    bumpCache_();
   } finally {
     lock.releaseLock();
   }

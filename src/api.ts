@@ -81,8 +81,18 @@ export function getJson(params: Record<string, string>, opts?: RetryOptions): Pr
 
 export type GuestResult = { status: 'ok'; data: GuestResponse } | { status: 'not_found' } | { status: 'error' };
 
+/** The guest request index.html started while the page was loading, if it was for this token. Used once. */
+function takeEarly(token: string): Promise<Reply | null> | null {
+  const w = globalThis as { __guest?: { token: string; reply: Promise<Reply | null> } };
+  const early = w.__guest;
+  delete w.__guest;
+  return early && early.token === token ? early.reply.catch(() => null) : null;
+}
+
 export async function fetchGuest(token: string, opts?: RetryOptions): Promise<GuestResult> {
-  const body = await getJson({ g: token }, opts);
+  const early = takeEarly(token);
+  let body = early ? await early : null;
+  if (!body || body.error === 'server') body = await getJson({ g: token }, opts);
   if (!body) return { status: 'error' };
   if (body.error === 'not_found') return { status: 'not_found' };
   if (body.guest) return { status: 'ok', data: body as unknown as GuestResponse };

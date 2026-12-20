@@ -39,6 +39,8 @@ export class FakeRange {
 
 export class FakeSheet {
   data: any[][] = [];
+  /** How many times the whole sheet was read. */
+  reads = 0;
   formulaWrites: string[] = [];
   formulas = new Map<string, string>();
   frozenRows = 0;
@@ -63,7 +65,10 @@ export class FakeSheet {
   getLastColumn() { return Math.max(0, ...this.data.map((l) => l.length)); }
   getMaxColumns() { return Math.max(26, this.getLastColumn()); }
   getRange(row: number, col: number, nr = 1, nc = 1) { return new FakeRange(this, row, col, nr, nc); }
-  getDataRange() { return new FakeRange(this, 1, 1, Math.max(1, this.getLastRow()), Math.max(1, this.getLastColumn())); }
+  getDataRange() {
+    this.reads++;
+    return new FakeRange(this, 1, 1, Math.max(1, this.getLastRow()), Math.max(1, this.getLastColumn()));
+  }
   appendRow(values: any[]) { const r = this.getLastRow() + 1; values.forEach((v, i) => this.put(r, i + 1, v)); return this; }
   setFrozenRows(n: number) { this.frozenRows = n; }
 }
@@ -163,13 +168,15 @@ export interface Gas {
   ui: { menus: { name: string; items: [string, string][] }[]; alerts: string[] };
   opts: { mailThrows: boolean };
   drive: FakeDrive;
+  /** The script cache; tests may clear it to play an eviction. */
+  cache: Map<string, string>;
 }
 
 export function loadGas(opts: { now?: Date } = {}): Gas {
   const ss = new FakeSpreadsheet();
   const gas: Gas = {
     ctx: null, ss, mail: [], lock: { waits: 0, releases: 0 }, props: new Map(),
-    ui: { menus: [], alerts: [] }, opts: { mailThrows: false }, drive: new FakeDrive(),
+    ui: { menus: [], alerts: [] }, opts: { mailThrows: false }, drive: new FakeDrive(), cache: new Map(),
   };
   const blob = (bytes: number[], contentType = '', name = '') => ({
     bytes, contentType, name,
@@ -206,6 +213,18 @@ export function loadGas(opts: { now?: Date } = {}): Gas {
         else gas.mail.push({ to, subject: subject!, body: body! });
       },
       getRemainingDailyQuota: () => 100,
+    },
+    CacheService: {
+      getScriptCache: () => ({
+        get: (k: string) => gas.cache.get(k) ?? null,
+        getAll: (keys: string[]) => Object.fromEntries(keys.filter((k) => gas.cache.has(k)).map((k) => [k, gas.cache.get(k)])),
+        put(k: string, v: string) { gas.cache.set(k, String(v)); },
+        putAll(values: Record<string, string>) {
+          if (Object.keys(values).length > 100) throw new Error('putAll: too many entries in one call');
+          for (const [k, v] of Object.entries(values)) gas.cache.set(k, String(v));
+        },
+        remove(k: string) { gas.cache.delete(k); },
+      }),
     },
     PropertiesService: {
       getScriptProperties: () => ({

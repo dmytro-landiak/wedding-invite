@@ -127,6 +127,10 @@ describe('details', () => {
 });
 
 describe('album block', () => {
+  test('the photo frame has no tape on it', () => {
+    expect(render().querySelector('[data-block="album"] .tape')).toBeNull();
+  });
+
   test('soon before the open date', () => {
     expect(text(render(), '[data-block="album"]')).toContain('Альбом відкриється в день весілля');
     expect(render({ contact: { albumOpen: '2027-08-21' } }).querySelector('[data-block="album"] a')).toBeNull();
