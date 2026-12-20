@@ -16,7 +16,7 @@ describe('guest rows', () => {
   test('parseGuestRow_ reads human flags and +1', () => {
     const idx = gas.ctx.headerIndex_([' Token ', 'Для конверта', 'звертання', 'ІМ’Я', 'учасники', 'діти', 'житло', 'прохання']);
     expect(gas.ctx.parseGuestRow_(['k7Qx9pLm', 'Влада', 'Любий', 'Влад', 'Влад, +1', 'ні', 'Так ', ''], idx)).toEqual(
-      { envelopeName: 'Влада', salutation: 'Любий', name: 'Влад', participants: ['Влад'], plusOne: true, kids: false, stay: true, task: '' });
+      { envelopeName: 'Влада', salutation: 'Любий', name: 'Влад', participants: ['Влад'], plusOne: true, kids: false, stay: true, afterparty: false, task: '' });
   });
 
   test('isYes_ accepts variants', () => {

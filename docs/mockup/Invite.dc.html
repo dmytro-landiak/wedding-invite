@@ -2,338 +2,427 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<title>Запрошення на весілля</title>
+<title>Запрошення</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=Jost:wght@300;400;500&amp;family=Marck+Script&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&amp;family=Great+Vibes&amp;family=Jost:wght@300;400;500&amp;family=Playfair+Display:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-@keyframes rvIn{from{opacity:0;transform:translateY(28px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
-@keyframes drawIn{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes leafMove{from{offset-distance:0%}to{offset-distance:100%}}
-.draw path,.draw circle,.draw rect,.prog-line{stroke-dasharray:1;stroke-dashoffset:0}
-@media (prefers-reduced-motion: no-preference){@supports (animation-timeline: view()){
-.rvs > *:not(ol),.rvs li,.rvi{animation:rvIn linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
-.draw path,.draw circle,.draw rect{animation:drawIn linear both;animation-timeline:view();animation-range:entry 10% cover 50%}
-.prog-line{animation:drawIn linear both;animation-timeline:--prog;animation-range:cover 10% cover 70%}
-.prog-leaf{animation:leafMove linear both;animation-timeline:--prog;animation-range:cover 10% cover 70%}}}
+
+.hero-art{position:relative;width:390px;height:844px;margin:0 auto;overflow:hidden;background:#17130F;color:#fff;font-family:'Cormorant Garamond',Georgia,serif;text-align:center}
+.hero-art p{margin:0}
+.h-bg{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:58% 50%}
+.h-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,15,10,.66) 0%,rgba(20,15,10,.36) 30%,rgba(20,15,10,.4) 58%,rgba(20,15,10,.8) 100%)}
+.h-side{position:absolute;left:11px;bottom:30px;writing-mode:vertical-rl;transform:rotate(180deg);font:400 10.5px/1 'Jost',sans-serif;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap;opacity:.82}
+.h-names{position:absolute;left:0;right:0;top:94px;font:400 50px/1.1 'Great Vibes',cursive;text-shadow:0 2px 16px rgba(0,0,0,.4);white-space:nowrap}
+.h-date{position:absolute;left:0;right:0;top:172px;padding-left:.34em;font:300 21px/1 'Jost',sans-serif;letter-spacing:.34em;text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.h-player{position:absolute;left:0;right:0;top:516px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.h-wave{display:block;width:204px;height:40px;fill:#fff;opacity:.94}
+.h-wave rect{transform-box:fill-box;transform-origin:50% 50%}
+.h-ctl{display:flex;align-items:center;gap:20px}
+.h-btn{display:grid;place-items:center;width:58px;height:58px;padding:0;border:0;border-radius:50%;background:#B79A7B;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.32)}
+.h-btn svg{display:block;width:20px;height:20px;fill:#fff}
+.h-skip{display:block;width:15px;height:12px;fill:#E6D3BD;opacity:.9}
+.h-player.on .i-play{display:none}
+.h-player.off .i-pause{display:none}
+.h-player.on .h-wave rect{animation:wv 1.05s ease-in-out infinite}
+.h-hint{padding-left:.3em;font:400 12px/1 'Jost',sans-serif;letter-spacing:.3em}
+.h-scroll{position:absolute;left:0;right:0;bottom:34px;display:flex;flex-direction:column;align-items:center;gap:12px;padding-left:.42em;font:400 11px/1 'Jost',sans-serif;letter-spacing:.42em;text-transform:uppercase}
+.h-scroll i{display:block;width:1px;height:46px;background:rgba(255,255,255,.85);transform-origin:50% 0;animation:drip 2.4s ease-in-out infinite}
+@keyframes wv{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)} }
+@keyframes drip{0%{transform:scaleY(0);opacity:1}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0} }
+
+.lv{--ink:#1D1B19;--soft:#56524D;--tan:#B79A7B;--cream:#F3EDE3;--night:#15110E;
+  position:relative;width:100%;max-width:430px;margin:0 auto;overflow:hidden;background:#DBDBD9;color:var(--ink);
+  font:500 19.5px/1.6 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;text-align:center;-webkit-font-smoothing:antialiased}
+.lv *,.lv *::before,.lv *::after{box-sizing:border-box}
+.lv :where(p,h2,h3,figure){margin:0}
+.lv img{max-width:none}
+.lv section{position:relative}
+.lv :where(h2){font-size:46px}
+.script{font-family:'Great Vibes',cursive;font-weight:400;line-height:1.15}
+.lbl{font:400 12px/1.7 'Jost',sans-serif;letter-spacing:.3em;text-transform:uppercase}
+.vert{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.satin{background:#DBDBD9 url("/_blob/c9e5477a51a3f660005a4fc42135c936") 50% 50%/cover}
+.dark{color:#fff;background:var(--night);overflow:hidden}
+.dark>.bg{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.dark>.shade{position:absolute;inset:0;background:rgba(18,14,10,.62)}
+.dark>:not(.bg):not(.shade){position:relative}
+.btn-o{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border:1px solid currentColor;background:transparent;color:inherit;
+  font:400 13px/1 'Jost',sans-serif;letter-spacing:.3em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.btn-o svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.tape{position:absolute;width:86px;height:26px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 2px,rgba(255,255,255,0) 2px 7px),rgba(190,160,128,.86);box-shadow:0 2px 4px rgba(40,38,34,.16);
+  clip-path:polygon(0 0,3% 12%,0 25%,3% 38%,0 50%,3% 62%,0 75%,3% 88%,0 100%,100% 100%,97% 88%,100% 75%,97% 62%,100% 50%,97% 38%,100% 25%,97% 12%,100% 0)}
+
+.lv section.hero{padding:0}
+
+.lv section.greet{padding:68px 28px 60px}
+.greet h2{font-size:44px;line-height:1.1;margin-bottom:18px}
+.std{position:relative;height:800px;margin:46px -28px 0;text-align:left}
+.std-big{position:absolute;left:14px;bottom:0;font:400 80px/1 'Playfair Display',Georgia,serif;letter-spacing:.2em;color:var(--ink)}
+.std-big .script{display:inline-block;padding:4px 0 18px;font-size:78px;line-height:1;letter-spacing:0;color:var(--tan)}
+.std-side{position:absolute;left:108px;bottom:8px;color:var(--soft);font-size:10.5px;letter-spacing:.34em}
+.std-photos{position:absolute;left:140px;right:22px;top:0;bottom:0;display:flex;flex-direction:column}
+.std-photos img{display:block;width:100%;min-height:0;object-fit:cover}
+
+.lv section.cal{padding:58px 20px 66px}
+.cal h2{font-size:52px}
+.cal .c-date{margin-top:4px;padding-left:.36em;font-size:14px;letter-spacing:.36em}
+.cal-card{margin-top:28px;padding:34px 12px 28px;background:var(--cream);color:var(--ink);box-shadow:0 22px 44px rgba(0,0,0,.4)}
+.cal-month{margin-bottom:20px;font:500 30px/1.1 'Cormorant Garamond',Georgia,serif}
+.cal-month b{font:400 31px/1 'Playfair Display',Georgia,serif}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:8px;font:400 16px/1 'Jost',sans-serif}
+.cal-grid span{position:relative;display:grid;place-items:center;height:42px}
+.cal-grid .wd{height:30px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8F8A82}
+.cal-grid .on{color:#fff}
+.cal-grid .on::before{content:"";position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:var(--night)}
+.cal-grid .on::after{content:"";position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border:1px solid rgba(21,17,14,.3);border-radius:50%;animation:ring 2.6s ease-in-out infinite}
+.cal-grid .on i{position:relative;font-style:normal}
+.cal-when{margin-top:20px;color:var(--soft);letter-spacing:.22em}
+@keyframes ring{0%,100%{transform:scale(.86);opacity:.9}50%{transform:scale(1.06);opacity:.35} }
+
+.lv section.prog{padding:64px 0 46px}
+.prog h2{padding:0 16px;font-size:44px}
+.pg{position:relative;height:966px;margin-top:34px;text-align:left}
+.pg-path{position:absolute;left:0;top:0;width:390px;height:966px;overflow:visible}
+.pg-heart{position:absolute;left:-15px;top:-14px;display:block;width:30px;height:29px;fill:var(--tan);transform:translate(120px,297px);filter:drop-shadow(0 2px 3px rgba(60,45,30,.3));will-change:transform}
+.pg-photo{position:absolute;box-shadow:0 14px 28px rgba(30,28,26,.24)}
+.pg-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.pg-l{position:absolute;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 18px;background:var(--cream);box-shadow:0 10px 20px rgba(30,28,26,.14)}
+.pg-l b{font:400 27px/1 'Playfair Display',Georgia,serif}
+.pg-l span{font:500 12px/1.4 'Jost',sans-serif;letter-spacing:.14em;text-transform:uppercase}
+
+.lv section.loc{padding:78px 28px 76px}
+.loc h2{font-size:52px}
+.loc .v-name{margin-top:8px;font:500 32px/1.2 'Cormorant Garamond',Georgia,serif;letter-spacing:.08em}
+.loc .v-addr{margin-top:4px;font-size:19px;opacity:.94}
+.loc .v-lead{margin-top:10px;font-size:18px;opacity:.84}
+.loc .btn-o{margin-top:26px}
+.lv section.loc .credit{position:absolute;right:10px;bottom:8px;font:400 10px/1 'Jost',sans-serif;letter-spacing:.12em;opacity:.6}
+
+.lv section.dress{padding:72px 28px 66px}
+.dc-title{padding-left:.36em;font:400 29px/1.1 'Playfair Display',Georgia,serif;letter-spacing:.36em}
+.dress h2{margin-top:6px;font-size:42px}
+.dress .d-text{margin-top:14px}
+.swatches{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 14px;margin-top:32px}
+.sw{width:92px}
+.sw-svg{display:block;width:92px;height:92px;filter:drop-shadow(0 7px 8px rgba(40,38,34,.26)) drop-shadow(0 1px 1px rgba(40,38,34,.2))}
+.sw figcaption{margin-top:10px;font:400 11.5px/1.3 'Jost',sans-serif;letter-spacing:.2em;text-transform:uppercase}
+
+.lv section.det{padding:72px 30px 76px}
+.det h2{font-size:50px}
+.d-item{margin-top:38px}
+.d-ico{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 14px;border:1px solid rgba(183,154,123,.75);border-radius:50%}
+.d-ico svg{display:block;width:24px;height:24px;fill:none;stroke:var(--tan);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.d-item h3{font:500 27px/1.2 'Cormorant Garamond',Georgia,serif}
+.d-item p{margin-top:8px;font-size:18.5px;opacity:.93}
+.d-link{display:inline-block;margin-top:16px;padding-bottom:6px;border-bottom:1px solid var(--tan);color:#D9BE9F;font:400 15px/1 'Jost',sans-serif;letter-spacing:.14em;text-decoration:none}
+.d-item .btn-o{margin-top:20px}
+
+.lv section.rsvp{padding:72px 28px 40px;text-align:left}
+.rsvp h2{font-size:43px;line-height:1.08}
+.rsvp .sub{margin-top:12px;color:var(--soft);font-size:18.5px;line-height:1.45}
+.q{margin-top:30px}
+.q .lbl{display:block;margin-bottom:12px;font-size:12.5px;letter-spacing:.2em}
+.q .hint{margin:-6px 0 10px;color:var(--soft);font-size:17px;line-height:1.4}
+.opts{display:flex;gap:12px}
+.opt{min-height:48px;padding:0 22px;border:1px solid rgba(29,27,25,.55);border-radius:0;background:rgba(255,255,255,.36);color:var(--ink);font:400 14.5px/1 'Jost',sans-serif;letter-spacing:.05em;cursor:pointer;transition:background .2s ease,color .2s ease}
+.opt.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.ck{display:flex;align-items:center;gap:12px;min-height:42px;font-size:19.5px;cursor:pointer}
+.ck input{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0;border:1px solid rgba(29,27,25,.6);border-radius:0;background:rgba(255,255,255,.4);cursor:pointer}
+.ck input:checked{border-color:var(--ink);background:var(--ink)}
+.ck input:checked::after{content:"";width:10px;height:5px;border-left:1.6px solid #fff;border-bottom:1.6px solid #fff;transform:translateY(-1.5px) rotate(-45deg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+.inp{display:block;width:100%;min-height:46px;margin-top:6px;padding:0 2px;border:0;border-bottom:1px solid rgba(29,27,25,.5);border-radius:0;background:transparent;color:var(--ink);font:500 19px/1 'Cormorant Garamond',Georgia,serif}
+.inp::placeholder{color:#7F7B75}
+.counter{display:flex;align-items:center;gap:6px}
+.counter button{width:46px;height:46px;padding:0;border:1px solid rgba(29,27,25,.55);border-radius:0;background:rgba(255,255,255,.36);color:var(--ink);font:400 24px/1 'Cormorant Garamond',Georgia,serif;cursor:pointer}
+.counter b{min-width:54px;text-align:center;font:400 25px/1 'Playfair Display',Georgia,serif}
+.submit{display:block;width:100%;min-height:58px;margin-top:38px;padding:0 0 0 .34em;border:0;border-radius:0;background:var(--ink);color:#fff;font:400 13px/1 'Jost',sans-serif;letter-spacing:.34em;text-transform:uppercase;cursor:pointer}
+.deadline{margin-top:14px;text-align:center;color:var(--soft);font-size:17px}
+
+.lv section.album{padding:36px 30px 78px}
+.pol-wrap{position:relative}
+.pol-back{position:absolute;inset:6px -4px -2px 4px;background:#fff;transform:rotate(3.2deg);box-shadow:0 1px 2px rgba(40,38,34,.14),0 10px 22px rgba(40,38,34,.14)}
+.polaroid{position:relative;padding:16px 16px 26px;background:linear-gradient(180deg,#FFFFFF,#FBFAF7);transform:rotate(-1.6deg);box-shadow:0 1px 2px rgba(40,38,34,.16),0 16px 30px rgba(40,38,34,.2)}
+.polaroid .tape{left:50%;top:-14px;width:112px;height:30px;margin-left:-56px;transform:rotate(-3deg)}
+.pol-photo{position:relative;height:290px;overflow:hidden;background:#D9D6CF}
+.pol-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.polaroid h2{margin:14px 0 6px;font-size:44px}
+.polaroid p{font-size:18.5px}
+.polaroid .lbl{margin-top:12px;font-size:11px;letter-spacing:.22em;color:var(--soft)}
+
+.lv section.cd{padding:78px 12px 250px}
+.cd>.shade{background:linear-gradient(180deg,rgba(18,14,10,.68) 0%,rgba(18,14,10,.52) 48%,rgba(18,14,10,.18) 66%,rgba(18,14,10,.22) 80%,rgba(21,17,14,1) 100%)}
+.cd .lbl{padding-left:.44em;letter-spacing:.44em}
+.cd h2{margin-top:6px;font-size:38px}
+.cd-row{display:flex;justify-content:center;align-items:flex-start;gap:4px;margin-top:18px}
+.cd-c{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:70px}
+.cd-c b{font:400 46px/1 'Playfair Display',Georgia,serif}
+.cd-c span{font:400 10px/1 'Jost',sans-serif;letter-spacing:.24em;text-transform:uppercase;opacity:.88}
+.cd-sep{font:400 30px/46px 'Playfair Display',Georgia,serif;color:var(--tan)}
+
+.lv section.fin{padding:30px 30px 92px;background:var(--night);color:#fff;overflow:hidden}
+.fin>:not(.fl){position:relative}
+.fin .f-title{font:500 25px/1.3 'Cormorant Garamond',Georgia,serif}
+.fin .f-text{margin-top:12px;font-size:18.5px;opacity:.84}
+.fin .f-love{margin-top:44px;color:var(--tan);padding-left:.3em}
+.fin .names{margin-top:4px;font-size:52px;white-space:nowrap}
+.fin .f-date{margin-top:12px;padding-left:.4em;font:300 15px/1 'Jost',sans-serif;letter-spacing:.4em;opacity:.9}
+.fin .f-wait{margin-top:36px;font-size:46px;color:#D4B796}
+.fl{position:absolute;fill:var(--tan);animation:floaty 7s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)} }
+@media (prefers-reduced-motion: reduce){.h-scroll i,.h-wave rect,.cal-grid .on::after,.fl{animation:none} }
+
 </style>
 </helmet>
-<div style="background: #F7F4EC; color: #3E4A33; font-family: 'Jost', sans-serif; font-weight: 300">
-<div style="max-width: 440px; margin: 0 auto; padding: 0 28px 56px; box-sizing: border-box">
-
-<section class="rvs" style="padding: 56px 0 40px; display: flex; flex-direction: column; align-items: center; text-align: center">
-  <p style="margin: 0; font-family: 'Marck Script', cursive; font-size: 30px; line-height: 1.2; color: {{sage}}">Любі</p>
-  <p style="margin: 4px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 400; line-height: 1.15">Олег та Марія,</p>
-  <p style="margin: 12px 0 28px; font-size: 15px; line-height: 1.7">з радістю запрошуємо вас розділити з нами день, коли ми станемо сім'єю</p>
-  <div data-picture-slot style="width: 260px; height: 340px; border-radius: 130px 130px 8px 8px; background: #DCE2CF; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 20px; box-sizing: border-box; font-size: 13px; letter-spacing: 0.12em; color: #4F5A44">Ваше фото</div>
-  <h1 style="margin: 32px 0 0; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 56px; line-height: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
-    <span>Дмитро</span>
-    <span style="font-style: italic; font-size: 30px; color: {{sage}}">&amp;</span>
-    <span>Олена</span>
-  </h1>
-  <p style="margin: 24px 0 0; font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase; font-weight: 400">[дата] · Тернопільщина</p>
-</section>
-
-<section class="rvs" style="padding: 40px 0 0; text-align: center">
-  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #DAD6C8; border-bottom: 1px solid #DAD6C8">
-    <div style="padding: 16px 0"><p style="margin: 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #5F6955; font-weight: 400">{{calPrevWd}}</p><p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 30px; line-height: 1.1; color: #5F6955">{{calPrevD}}</p></div>
-    <div style="padding: 16px 0; position: relative; border-left: 1px solid #DAD6C8; border-right: 1px solid #DAD6C8">
-      <p style="margin: 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #5F6955; font-weight: 400">{{calWd}}</p>
-      <p style="margin: 2px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 42px; line-height: 1.05">{{calD}}</p>
-      <p style="margin: 0; font-size: 12px; color: #5F6955">{{calMonth}}</p>
-      <svg class="draw" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 10px; top: 4px; width: calc(100% - 20px); height: calc(100% - 8px); overflow: visible"><path pathLength="1" d="M54 4 C 22 2, 4 28, 6 54 C 8 82, 38 98, 62 94 C 90 89, 98 60, 94 36 C 90 14, 68 2, 42 8" fill="none" stroke="#66765A" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg>
-    </div>
-    <div style="padding: 16px 0"><p style="margin: 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #5F6955; font-weight: 400">{{calNextWd}}</p><p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 30px; line-height: 1.1; color: #5F6955">{{calNextD}}</p></div>
-  </div>
-  <p style="margin: 8px 0 0; font-size: 12px; color: #5F6955">Приклад дати, підставимо вашу</p>
-  <p style="margin: 28px 0 0; font-family: 'Marck Script', cursive; font-size: 30px; line-height: 1.2; color: {{sage}}">Побачимось через…</p>
-  <div style="display: flex; justify-content: center; gap: 12px; margin-top: 14px">
-    <div style="width: 68px; height: 68px; border-radius: 50%; border: 1px solid #A9B596; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-family: 'Cormorant Garamond', serif; font-size: 26px; line-height: 1">{{cdD}}</span><span style="font-size: 11px; color: #5F6955">днів</span></div>
-    <div style="width: 68px; height: 68px; border-radius: 50%; border: 1px solid #A9B596; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-family: 'Cormorant Garamond', serif; font-size: 26px; line-height: 1">{{cdH}}</span><span style="font-size: 11px; color: #5F6955">год</span></div>
-    <div style="width: 68px; height: 68px; border-radius: 50%; border: 1px solid #A9B596; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-family: 'Cormorant Garamond', serif; font-size: 26px; line-height: 1">{{cdM}}</span><span style="font-size: 11px; color: #5F6955">хв</span></div>
-    <div style="width: 68px; height: 68px; border-radius: 50%; border: 1px solid #A9B596; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-family: 'Cormorant Garamond', serif; font-size: 26px; line-height: 1">{{cdS}}</span><span style="font-size: 11px; color: #5F6955">сек</span></div>
-  </div>
-</section>
-
-<section class="rvs" style="padding: 48px 0 0">
-  <p style="margin: 0; font-size: 12px; letter-spacing: 0.28em; color: #5F6955; font-weight: 400">01</p>
-  <h2 style="margin: 6px 0 20px; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 36px; line-height: 1.1">Місце</h2>
-  <div style="background: #FFFDF8; border: 1px solid #E4E0D2; border-radius: 12px; padding: 24px">
-    <svg class="draw" viewBox="0 0 320 150" role="img" aria-label="Контурний малюнок білого шатра серед олив" style="display: block; width: 100%; height: auto; margin: 0 0 16px">
-      <g fill="none" stroke="#3E4A33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-        <path pathLength="1" d="M8 132 H312"></path>
-        <path pathLength="1" d="M70 132 V100 C70 56 110 34 160 34 C210 34 250 56 250 100 V132"></path>
-        <path pathLength="1" d="M70 104 C90 96 110 96 125 104 M195 104 C210 96 230 96 250 104"></path>
-        <path pathLength="1" d="M128 132 V100 C128 80 142 70 160 70 C178 70 192 80 192 100 V132 M160 70 V132 M134 94 H186"></path>
-        <path pathLength="1" d="M36 132 C38 118 34 108 38 96 M38 104 C30 100 26 96 24 90"></path>
-        <path pathLength="1" d="M38 96 C22 96 16 84 24 76 C22 64 36 58 44 64 C52 56 66 62 62 74 C70 82 62 94 50 92 C46 98 42 98 38 96 Z"></path>
-        <path pathLength="1" d="M284 132 C282 118 286 108 282 96 M282 104 C290 100 294 96 296 90"></path>
-        <path pathLength="1" d="M282 96 C298 96 304 84 296 76 C298 64 284 58 276 64 C268 56 254 62 258 74 C250 82 258 94 270 92 C274 98 278 98 282 96 Z"></path>
-        <circle pathLength="1" cx="112" cy="124" r="8"></circle>
-        <circle pathLength="1" cx="208" cy="124" r="8"></circle>
-        <path pathLength="1" d="M98 132 V114 M222 132 V114"></path>
-        <rect pathLength="1" x="94" y="104" width="8" height="10" rx="1"></rect>
-        <rect pathLength="1" x="218" y="104" width="8" height="10" rx="1"></rect>
-      </g>
-    </svg>
-    <p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 400; line-height: 1.2">NASHE</p>
-    <p style="margin: 4px 0 0; font-size: 14px; line-height: 1.6">Територія відпочинку · с. Охримівці, Тернопільська область</p>
-    <p style="margin: 14px 0 0; font-size: 15px; line-height: 1.7">Свято пройде в білому шатрі серед зелені, поруч з озером.</p>
-    <a href="https://www.google.com/maps/search/?api=1&amp;query=NASHE+Okhrymivtsi" style="display: inline-flex; align-items: center; margin-top: 18px; min-height: 44px; padding: 0 22px; box-sizing: border-box; border: 1px solid #3E4A33; border-radius: 999px; color: #3E4A33; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; font-weight: 400">Відкрити на мапі</a>
-    <div style="border-top: 1px solid #E4E0D2; margin-top: 20px; padding-top: 16px; display: flex; flex-direction: column; gap: 10px">
-      <p style="margin: 0; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #5F6955; font-weight: 400">Як дістатися</p>
-      <p style="margin: 0; font-size: 15px; line-height: 1.6"><span style="font-weight: 400">Машиною:</span> [N км від Тернополя], паркування на території.</p>
-      <p style="margin: 0; font-size: 15px; line-height: 1.6"><span style="font-weight: 400">Потягом:</span> до Тернополя, далі таксі або наш трансфер [звідки й о котрій].</p>
-    </div>
-  </div>
-</section>
-
-<section class="rvs" style="padding: 48px 0 0">
-  <p style="margin: 0; font-size: 12px; letter-spacing: 0.28em; color: #5F6955; font-weight: 400">02</p>
-  <h2 style="margin: 6px 0 24px; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 36px; line-height: 1.1">Програма дня</h2>
-  <div style="position: relative; width: 300px; height: 680px; margin: 0 auto; view-timeline-name: --prog">
-    <svg width="300" height="680" viewBox="0 0 300 680" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path class="prog-line" pathLength="1" d="M150 0 C 290 60, 290 140, 150 170 S 10 280, 150 340 S 290 450, 150 510 S 10 620, 150 680" fill="none" stroke="#A9B596" stroke-width="1.4"></path></svg>
-    <div class="prog-leaf" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50% 0; background: {{sage}}; offset-path: path('M150 0 C 290 60, 290 140, 150 170 S 10 280, 150 340 S 290 450, 150 510 S 10 620, 150 680'); offset-distance: 100%; offset-rotate: auto"></div>
-    <div class="rvi" style="position: absolute; left: 0; top: 40px; width: 140px; text-align: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3E4A33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-8.6C1.6 8.3 3.6 5 7 5c2 0 3.6 1.2 5 3 1.4-1.8 3-3 5-3 3.4 0 5.4 3.3 4 6.4-2 4.2-9 8.6-9 8.6z"></path></svg><p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 23px; line-height: 1.15; font-style: italic">Збір гостей</p><p style="margin: 4px 0 0; font-size: 14px; letter-spacing: 0.08em">[00:00]</p></div>
-    <div class="rvi" style="position: absolute; right: 0; top: 210px; width: 140px; text-align: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3E4A33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="5"></circle><circle cx="15" cy="15" r="5"></circle><path d="M10 7l2-3 2 3-2 2z"></path></svg><p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 23px; line-height: 1.15; font-style: italic">Церемонія</p><p style="margin: 4px 0 0; font-size: 14px; letter-spacing: 0.08em">[00:00]</p></div>
-    <div class="rvi" style="position: absolute; left: 0; top: 380px; width: 140px; text-align: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3E4A33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="5.5"></circle><circle cx="12" cy="13" r="3"></circle><path d="M3 5v5a1.5 1.5 0 0 0 3 0V5M4.5 10v10M21 5c-1.5 0-2.5 2-2.5 5H21v10"></path></svg><p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 23px; line-height: 1.15; font-style: italic">Вечеря й танці</p><p style="margin: 4px 0 0; font-size: 14px; letter-spacing: 0.08em">[00:00]</p></div>
-    <div class="rvi" style="position: absolute; right: 0; top: 550px; width: 140px; text-align: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3E4A33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"></path><circle cx="6.5" cy="18" r="2.5"></circle><circle cx="16.5" cy="16" r="2.5"></circle></svg><p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 23px; line-height: 1.15; font-style: italic">Афтепаті</p><p style="margin: 4px 0 0; font-size: 14px; letter-spacing: 0.08em">[00:00]</p></div>
-  </div>
-</section>
-
-<section class="rvs" style="padding: 48px 0 0">
-  <p style="margin: 0; font-size: 12px; letter-spacing: 0.28em; color: #5F6955; font-weight: 400">03</p>
-  <h2 style="margin: 6px 0 16px; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 36px; line-height: 1.1">Дрес-код</h2>
-  <p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 22px; font-style: italic">[стиль дрес-коду]</p>
-  <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.7">Будемо раді, якщо ви оберете відтінки природи, що оточує шатро:</p>
-  <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 18px; text-align: center">
-    <div><div style="width: 48px; height: 48px; border-radius: 50%; background: #D9CBB0; margin: 0 auto"></div><p style="margin: 8px 0 0; font-size: 12px">Пісочний</p></div>
-    <div><div style="width: 48px; height: 48px; border-radius: 50%; background: #A9B596; margin: 0 auto"></div><p style="margin: 8px 0 0; font-size: 12px">Шавлія</p></div>
-    <div><div style="width: 48px; height: 48px; border-radius: 50%; background: #6B7A4F; margin: 0 auto"></div><p style="margin: 8px 0 0; font-size: 12px">Олива</p></div>
-    <div><div style="width: 48px; height: 48px; border-radius: 50%; background: #A87F57; margin: 0 auto"></div><p style="margin: 8px 0 0; font-size: 12px">Дерево</p></div>
-    <div><div style="width: 48px; height: 48px; border-radius: 50%; background: #8FA3A6; margin: 0 auto"></div><p style="margin: 8px 0 0; font-size: 12px">Озеро</p></div>
-  </div>
-  <p style="margin: 20px 0 0; font-size: 14px; line-height: 1.7">Шатро стоїть на траві, тож краще взуття без тонких підборів. Увечері біля озера прохолодно, візьміть накидку.</p>
-</section>
-
-<sc-if value="{{showStay}}" hint-placeholder-val="{{ true }}">
-<section class="rvs" style="padding: 48px 0 0">
-  <p style="margin: 0 0 10px; display: inline-block; font-size: 12px; letter-spacing: 0.06em; color: #7A4A3A; background: #F3E6DE; border-radius: 999px; padding: 4px 12px; font-weight: 400">Лише гостям з Києва</p>
-  <div style="background: #FFFDF8; border: 1px solid #E4E0D2; border-radius: 12px; padding: 24px">
-    <p style="margin: 0; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #5F6955; font-weight: 400">Якщо залишаєтесь на ніч</p>
-    <p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 28px; line-height: 1.2">Будиночки біля озера</p>
-    <p style="margin: 10px 0 0; font-size: 15px; line-height: 1.7">На території є затишні будиночки на двох, просто біля озера. Можна відпочити після свята й зустріти ранок на природі.</p>
-    <div style="display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #E4E0D2; margin-top: 18px; padding-top: 14px; font-size: 14px">
-      <span>Ціна</span><span style="font-weight: 400">[ціна] грн за ніч</span>
-    </div>
-    <p style="margin: 12px 0 0; font-size: 14px; line-height: 1.6">Будиночків небагато, тож бронюйте заздалегідь, напряму в бази.</p>
-    <a href="tel:+380000000000" style="display: flex; align-items: center; justify-content: center; margin-top: 18px; min-height: 48px; border-radius: 999px; background: #3E4A33; color: #FFFDF8; font-size: 14px; letter-spacing: 0.06em; text-decoration: none; font-weight: 400">Забронювати · [телефон бази]</a>
-  </div>
-</section>
-</sc-if>
-
-<sc-if value="{{showKids}}" hint-placeholder-val="{{ true }}">
-<section class="rvs" style="padding: 48px 0 0">
-  <p style="margin: 0 0 10px; display: inline-block; font-size: 12px; letter-spacing: 0.06em; color: #7A4A3A; background: #F3E6DE; border-radius: 999px; padding: 4px 12px; font-weight: 400">Лише гостям з дітьми</p>
-  <div style="background: #EEF1E6; border-radius: 12px; padding: 24px">
-    <p style="margin: 0; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #4F5A44; font-weight: 400">Для ваших діток</p>
-    <p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 28px; line-height: 1.2">Дітям теж буде весело</p>
-    <p style="margin: 10px 0 0; font-size: 15px; line-height: 1.7">На базі буде окрема дитяча зона, де малеча зможе гратися, поки дорослі святкують. [Хто наглядає, з якого віку]</p>
-  </div>
-</section>
-</sc-if>
-
-<sc-if value="{{showTask}}" hint-placeholder-val="{{ true }}">
-<section class="rvs" style="padding: 48px 0 0">
-  <p style="margin: 0 0 10px; display: inline-block; font-size: 12px; letter-spacing: 0.06em; color: #7A4A3A; background: #F3E6DE; border-radius: 999px; padding: 4px 12px; font-weight: 400">Лише окремим гостям</p>
-  <div style="border: 1px solid #C9CFBB; border-radius: 12px; padding: 24px; text-align: center">
-    <p style="margin: 0; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #5F6955; font-weight: 400">Особисте прохання</p>
-    <p style="margin: 10px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 22px; font-style: italic; line-height: 1.4">[Текст прохання, наприклад: будемо раді, якщо ви скажете тост на початку вечері]</p>
-  </div>
-</section>
-</sc-if>
-
-<section class="rvs" style="padding: 48px 0 0; text-align: center">
-  <p style="margin: 0; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #5F6955; font-weight: 400">Подарунки</p>
-  <p style="margin: 8px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 28px; line-height: 1.2">Найкращий подарунок — ваша присутність</p>
-  <p style="margin: 12px 0 0; font-size: 15px; line-height: 1.7">Квіти, на жаль, швидко в'януть, тож просимо їх не дарувати. Якщо захочете нас привітати, будемо вдячні за внесок у нашу банку.</p>
-  <a href="https://send.monobank.ua/jar/" style="display: inline-flex; align-items: center; justify-content: center; margin-top: 18px; min-height: 48px; padding: 0 28px; box-sizing: border-box; border-radius: 999px; border: 1px solid #3E4A33; color: #3E4A33; font-size: 14px; letter-spacing: 0.06em; text-decoration: none; font-weight: 400">Поповнити банку</a>
-</section>
-
-<section class="rvs" style="padding: 48px 0 0">
-  <p style="margin: 0; font-size: 12px; letter-spacing: 0.28em; color: #5F6955; font-weight: 400">04</p>
-  <h2 style="margin: 6px 0 20px; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 36px; line-height: 1.1">Підтвердження</h2>
-
-  <sc-if value="{{notSubmitted}}" hint-placeholder-val="{{ true }}">
-  <div style="background: #FFFDF8; border: 1px solid #E4E0D2; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 24px">
-    <div>
-      <p style="margin: 0 0 12px; font-size: 16px; font-weight: 400">Будете на святі?</p>
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
-        <button type="button" onClick="{{pickYes}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; font-family: inherit; font-size: 14px; cursor: pointer; background: {{yesBg}}; color: {{yesFg}}">Так, будемо</button>
-        <button type="button" onClick="{{pickNo}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; font-family: inherit; font-size: 14px; cursor: pointer; background: {{noBg}}; color: {{noFg}}">На жаль, ні</button>
-      </div>
-    </div>
-    <fieldset style="border: none; margin: 0; padding: 0">
-      <legend style="padding: 0; margin: 0 0 4px; font-size: 16px; font-weight: 400">Хто прийде</legend>
-      <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #66765A; margin: 0"> Олег</label>
-      <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #66765A; margin: 0"> Марія</label>
-    </fieldset>
-    <sc-if value="{{showKids}}" hint-placeholder-val="{{ true }}">
-    <div>
-      <p style="margin: 0 0 10px; display: inline-block; font-size: 12px; letter-spacing: 0.06em; color: #7A4A3A; background: #F3E6DE; border-radius: 999px; padding: 4px 12px; font-weight: 400">Лише гостям з дітьми</p>
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
-        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">Скільки дітей<input type="text" inputmode="numeric" placeholder="1" style="min-height: 44px; border: none; border-bottom: 1px solid #A9B596; background: transparent; font-family: inherit; font-size: 15px; color: #3E4A33; padding: 8px 0; outline-offset: 2px"></label>
-        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">Вік<input type="text" placeholder="5 років" style="min-height: 44px; border: none; border-bottom: 1px solid #A9B596; background: transparent; font-family: inherit; font-size: 15px; color: #3E4A33; padding: 8px 0; outline-offset: 2px"></label>
-      </div>
-    </div>
-    </sc-if>
-    <div>
-      <p style="margin: 0 0 12px; font-size: 16px; font-weight: 400">Потрібен трансфер?</p>
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
-        <button type="button" onClick="{{pickTrYes}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; font-family: inherit; font-size: 14px; cursor: pointer; background: {{trYesBg}}; color: {{trYesFg}}">Так</button>
-        <button type="button" onClick="{{pickTrNo}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; font-family: inherit; font-size: 14px; cursor: pointer; background: {{trNoBg}}; color: {{trNoFg}}">Ні, доберемось самі</button>
-      </div>
-    </div>
-    <fieldset style="border: none; margin: 0; padding: 0">
-      <legend style="padding: 0; margin: 0 0 4px; font-size: 16px; font-weight: 400">Що ви п'єте?</legend>
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px">
-        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #66765A; margin: 0"> Біле вино</label>
-        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #66765A; margin: 0"> Червоне вино</label>
-        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #66765A; margin: 0"> Ігристе</label>
-        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #66765A; margin: 0"> Міцне</label>
-        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #66765A; margin: 0"> Безалкогольне</label>
-      </div>
-    </fieldset>
-    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">Особливості в харчуванні<input type="text" placeholder="Вегетаріанство, алергії" style="min-height: 44px; border: none; border-bottom: 1px solid #A9B596; background: transparent; font-family: inherit; font-size: 15px; color: #3E4A33; padding: 8px 0; outline-offset: 2px"></label>
-    <fieldset style="border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
-      <legend style="padding: 0; margin: 0 0 4px; font-size: 14px">До трьох пісень, під які ви точно підете танцювати</legend>
-      <input type="text" aria-label="Пісня 1" placeholder="Виконавець, назва" style="min-height: 44px; border: none; border-bottom: 1px solid #A9B596; background: transparent; font-family: inherit; font-size: 15px; color: #3E4A33; padding: 8px 0; outline-offset: 2px">
-      <input type="text" aria-label="Пісня 2" placeholder="Виконавець, назва" style="min-height: 44px; border: none; border-bottom: 1px solid #A9B596; background: transparent; font-family: inherit; font-size: 15px; color: #3E4A33; padding: 8px 0; outline-offset: 2px">
-      <input type="text" aria-label="Пісня 3" placeholder="Виконавець, назва" style="min-height: 44px; border: none; border-bottom: 1px solid #A9B596; background: transparent; font-family: inherit; font-size: 15px; color: #3E4A33; padding: 8px 0; outline-offset: 2px">
-    </fieldset>
-    <sc-if value="{{showStay}}" hint-placeholder-val="{{ true }}">
-    <div>
-      <p style="margin: 0 0 10px; display: inline-block; font-size: 12px; letter-spacing: 0.06em; color: #7A4A3A; background: #F3E6DE; border-radius: 999px; padding: 4px 12px; font-weight: 400">Лише гостям з Києва</p>
-      <p style="margin: 0 0 12px; font-size: 16px; font-weight: 400">Плануєте бронювати будиночок?</p>
-      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-        <button type="button" onClick="{{pickStayYes}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; font-family: inherit; font-size: 13px; cursor: pointer; background: {{stayYesBg}}; color: {{stayYesFg}}">Так</button>
-        <button type="button" onClick="{{pickStayBooked}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; font-family: inherit; font-size: 13px; line-height: 1.2; cursor: pointer; background: {{stayBookedBg}}; color: {{stayBookedFg}}">Вже маємо</button>
-        <button type="button" onClick="{{pickStayNo}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; font-family: inherit; font-size: 13px; cursor: pointer; background: {{stayNoBg}}; color: {{stayNoFg}}">Ні</button>
-      </div>
-    </div>
-    </sc-if>
-    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">Побажання або питання до нас<textarea rows="3" placeholder="Напишіть, якщо хочете" style="border: 1px solid #D6D0BE; border-radius: 8px; background: transparent; font-family: inherit; font-size: 15px; color: #3E4A33; padding: 10px 12px; resize: vertical; outline-offset: 2px"></textarea></label>
-    <div>
-      <p style="margin: 0 0 12px; font-size: 13px; color: #5F6955; text-align: center">Відповідь чекаємо до [дата]</p>
-      <button type="button" onClick="{{submit}}" style="width: 100%; min-height: 52px; border-radius: 999px; border: none; background: #3E4A33; color: #FFFDF8; font-family: inherit; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer">Підтвердити</button>
-    </div>
-  </div>
-  </sc-if>
-
-  <sc-if value="{{submitted}}" hint-placeholder-val="{{ false }}">
-  <div style="background: #FFFDF8; border: 1px solid #E4E0D2; border-radius: 12px; padding: 32px 24px; text-align: center">
-    <p style="margin: 0; font-family: 'Marck Script', cursive; font-size: 40px; line-height: 1.2; color: {{sage}}">Дякуємо!</p>
-    <p style="margin: 10px 0 0; font-size: 15px; line-height: 1.7">Вашу відповідь збережено. Змінити її можна будь-коли за цим самим посиланням.</p>
-    <button type="button" onClick="{{edit}}" style="margin-top: 18px; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid #3E4A33; background: transparent; color: #3E4A33; font-family: inherit; font-size: 13px; cursor: pointer">Змінити відповідь</button>
-  </div>
-  </sc-if>
-</section>
-
-<section class="rvs" style="padding: 48px 0 0">
-  <div style="background: #EEF1E6; border-radius: 12px; padding: 28px 24px; text-align: center">
-    <p style="margin: 0; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #4F5A44; font-weight: 400">Спільний альбом</p>
-    <p style="margin: 8px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 28px; line-height: 1.2">Діліться кадрами зі свята</p>
-    <p style="margin: 10px 0 0; font-size: 15px; line-height: 1.7">Смішні, щирі, несподівані: додайте свої фото, і ми зберемо їх в один альбом. Без реєстрації та застосунків.</p>
-    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px">
-      <button type="button" style="min-height: 48px; border-radius: 999px; border: none; background: #3E4A33; color: #FFFDF8; font-family: inherit; font-size: 14px; letter-spacing: 0.06em; cursor: pointer">Додати фото</button>
-      <button type="button" style="min-height: 48px; border-radius: 999px; border: 1px solid #3E4A33; background: transparent; color: #3E4A33; font-family: inherit; font-size: 14px; letter-spacing: 0.06em; cursor: pointer">Дивитися альбом</button>
-    </div>
-    <p style="margin: 14px 0 0; font-size: 13px; color: #4F5A44">До дня свята тут буде напис «Альбом відкриється в день весілля»</p>
-  </div>
-</section>
-
-<footer class="rvs" style="padding: 56px 0 0; text-align: center">
-  <div style="width: 48px; height: 1px; background: #A9B596; margin: 0 auto 24px"></div>
-  <p style="margin: 0; font-size: 14px; line-height: 1.7">Маєте питання? Пишіть або телефонуйте:<br>[ім'я] · [телефон]</p>
-  <p style="margin: 28px 0 0; font-family: 'Marck Script', cursive; font-size: 30px; line-height: 1.2; color: {{sage}}">З любов'ю,</p>
-  <p style="margin: 4px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 30px; line-height: 1.2">Дмитро &amp; Олена</p>
-</footer>
-
+<div class="lv">
+<section class="hero" data-block="hero">
+<div class="hero-art">
+<img class="h-bg" src="/_blob/f1ada2dee10692f9d55776932aad6391" alt="Дмитро і Олена">
+<div class="h-shade"></div>
+<p class="h-side">Дмитро &amp; Олена · 13.06.2027 · Nashe · Охримівці</p>
+<p class="h-names">Дмитро &amp; Олена</p>
+<p class="h-date">13.06.2027</p>
+<div class="h-player {{playerCls}}"><svg class="h-wave" viewBox="0 0 194.6 40" aria-hidden="true"><rect x="0.0" y="15.7" width="2.2" height="8.6" rx="1.1" style="animation-delay: -0.59s"></rect><rect x="5.2" y="11.6" width="2.2" height="16.8" rx="1.1" style="animation-delay: -0.49s"></rect><rect x="10.4" y="13.1" width="2.2" height="13.9" rx="1.1" style="animation-delay: -0.62s"></rect><rect x="15.6" y="14.7" width="2.2" height="10.7" rx="1.1" style="animation-delay: -0.54s"></rect><rect x="20.8" y="10.6" width="2.2" height="18.8" rx="1.1" style="animation-delay: -0.83s"></rect><rect x="26.0" y="14.5" width="2.2" height="10.9" rx="1.1" style="animation-delay: -0.32s"></rect><rect x="31.2" y="14.2" width="2.2" height="11.5" rx="1.1" style="animation-delay: -0.85s"></rect><rect x="36.4" y="8.1" width="2.2" height="23.8" rx="1.1" style="animation-delay: -0.04s"></rect><rect x="41.6" y="4.6" width="2.2" height="30.8" rx="1.1" style="animation-delay: -1.01s"></rect><rect x="46.8" y="7.4" width="2.2" height="25.1" rx="1.1" style="animation-delay: -0.65s"></rect><rect x="52.0" y="12.4" width="2.2" height="15.2" rx="1.1" style="animation-delay: -0.02s"></rect><rect x="57.2" y="8.0" width="2.2" height="23.9" rx="1.1" style="animation-delay: -0.06s"></rect><rect x="62.4" y="11.6" width="2.2" height="16.8" rx="1.1" style="animation-delay: -0.25s"></rect><rect x="67.6" y="13.3" width="2.2" height="13.3" rx="1.1" style="animation-delay: -0.49s"></rect><rect x="72.8" y="8.3" width="2.2" height="23.4" rx="1.1" style="animation-delay: -0.88s"></rect><rect x="78.0" y="7.2" width="2.2" height="25.6" rx="1.1" style="animation-delay: -0.67s"></rect><rect x="83.2" y="7.3" width="2.2" height="25.4" rx="1.1" style="animation-delay: -0.70s"></rect><rect x="88.4" y="7.7" width="2.2" height="24.5" rx="1.1" style="animation-delay: -0.29s"></rect><rect x="93.6" y="1.0" width="2.2" height="37.9" rx="1.1" style="animation-delay: -1.05s"></rect><rect x="98.8" y="3.0" width="2.2" height="34.0" rx="1.1" style="animation-delay: -0.74s"></rect><rect x="104.0" y="9.5" width="2.2" height="21.0" rx="1.1" style="animation-delay: -0.24s"></rect><rect x="109.2" y="9.9" width="2.2" height="20.2" rx="1.1" style="animation-delay: -0.07s"></rect><rect x="114.4" y="4.2" width="2.2" height="31.6" rx="1.1" style="animation-delay: -0.42s"></rect><rect x="119.6" y="3.5" width="2.2" height="33.1" rx="1.1" style="animation-delay: -0.41s"></rect><rect x="124.8" y="2.4" width="2.2" height="35.1" rx="1.1" style="animation-delay: -0.89s"></rect><rect x="130.0" y="13.8" width="2.2" height="12.4" rx="1.1" style="animation-delay: -0.22s"></rect><rect x="135.2" y="3.8" width="2.2" height="32.5" rx="1.1" style="animation-delay: -0.49s"></rect><rect x="140.4" y="3.5" width="2.2" height="33.1" rx="1.1" style="animation-delay: -0.42s"></rect><rect x="145.6" y="13.6" width="2.2" height="12.9" rx="1.1" style="animation-delay: -0.66s"></rect><rect x="150.8" y="6.7" width="2.2" height="26.7" rx="1.1" style="animation-delay: -0.28s"></rect><rect x="156.0" y="13.9" width="2.2" height="12.1" rx="1.1" style="animation-delay: -0.35s"></rect><rect x="161.2" y="6.2" width="2.2" height="27.6" rx="1.1" style="animation-delay: -0.80s"></rect><rect x="166.4" y="14.3" width="2.2" height="11.3" rx="1.1" style="animation-delay: -0.26s"></rect><rect x="171.6" y="14.9" width="2.2" height="10.3" rx="1.1" style="animation-delay: -0.06s"></rect><rect x="176.8" y="10.1" width="2.2" height="19.7" rx="1.1" style="animation-delay: -0.19s"></rect><rect x="182.0" y="12.7" width="2.2" height="14.6" rx="1.1" style="animation-delay: -0.47s"></rect><rect x="187.2" y="15.8" width="2.2" height="8.4" rx="1.1" style="animation-delay: -0.77s"></rect><rect x="192.4" y="17.1" width="2.2" height="5.8" rx="1.1" style="animation-delay: -0.68s"></rect></svg><div class="h-ctl"><svg class="h-skip" viewBox="0 0 15 12" aria-hidden="true"><path d="M7 0v12L0 6ZM15 0v12L8 6Z"></path></svg><button type="button" class="h-btn" aria-label="Музика" onClick="{{toggleMusic}}"><svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.200L17 10L6 16.800Z"></path></svg><svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.500h3.600v13H5ZM11.400 3.500H15v13h-3.600Z"></path></svg></button><svg class="h-skip" viewBox="0 0 15 12" aria-hidden="true"><path d="M0 0v12l7-6ZM8 0v12l7-6Z"></path></svg></div><p class="h-hint">{{musicHint}}</p></div>
+<div class="h-scroll"><span>Гортай</span><i></i></div>
 </div>
+</section>
+
+<section class="satin greet" data-block="greeting">
+<h2 class="script">Любі<br>Олег та Марія!</h2>
+<p>Є дні, які хочеться прожити поруч із найріднішими. 13 червня 2027 року ми скажемо одне одному «так» і станемо сім'єю. Будемо щасливі, якщо в цю мить ви будете поруч: усміхатиметеся разом з нами, танцюватимете до ранку і збережете цей вечір у серці так само, як ми.</p>
+<div class="std" data-block="savethedate">
+<p class="std-big vert">SAVE <span class="script">the</span> DATE</p>
+<p class="lbl std-side vert">Дмитро &amp; Олена · 13.06.2027 · Nashe · Охримівці</p>
+<div class="std-photos"><img src="/_blob/bedfd72f20331c4ecb432e53051687a1" alt="Дмитро і Олена" style="flex: 1.25 1 0; object-position: 50% 24%"><img src="/_blob/59f172e258493dafa8e47ea2631baaf4" alt="Дмитро і Олена на заході сонця" style="flex: .78 1 0; object-position: 38% 50%"><img src="/_blob/0a2576c0de7878c3fda71cc15088385c" alt="Дмитро і Олена" style="flex: 1.25 1 0; object-position: 50% 22%"></div>
+</div>
+</section>
+
+<section class="dark cal" data-block="date">
+<img class="bg" src="/_blob/6ddeb1d117e59655e627d56bfe70947e" alt="" style="object-position: 50% 0%"><div class="shade" style="background: rgba(18,14,10,.5)"></div>
+<h2 class="script">Наш день</h2>
+<p class="lbl c-date">13 · 06 · 2027</p>
+<div class="cal-card">
+<p class="cal-month">Червень <b>2027</b></p>
+<div class="cal-grid" role="group" aria-label="Червень 2027, неділя 13"><span class="wd">Пн</span><span class="wd">Вт</span><span class="wd">Ср</span><span class="wd">Чт</span><span class="wd">Пт</span><span class="wd">Сб</span><span class="wd">Нд</span><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span class="on"><i>13</i></span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span></div>
+<p class="lbl cal-when">Неділя, 13 червня, 13:00</p>
+</div>
+</section>
+
+<section class="satin prog" data-block="program">
+<h2 class="script">Програма нашого дня</h2>
+<div class="pg"><svg class="pg-path" viewBox="0 0 390 966" aria-hidden="true"><path d="M392 150C300 320 150 250 60 330S20 500 150 556S400 560 352 660C261 850 103 840 52 872C26 888 100 896 360 940" fill="none" stroke="#B79A7B" stroke-width="3.400" stroke-linecap="round" stroke-dasharray=".1 9.500"></path><circle cx="360" cy="940" r="5.500" fill="#B79A7B"></circle></svg><svg class="pg-heart" viewBox="0 0 100 96" aria-hidden="true"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><figure class="pg-photo" style="left: 26px; top: 0px; width: 194px; height: 246px"><img src="/_blob/6ddeb1d117e59655e627d56bfe70947e" alt="Дмитро і Олена"></figure><div class="pg-l" style="right: 22px; top: 104px"><b>13:00</b><span>Збір гостей<br>і фуршет</span></div><figure class="pg-photo" style="right: 22px; top: 300px; width: 206px; height: 250px"><img src="/_blob/f1ada2dee10692f9d55776932aad6391" alt="Дмитро і Олена"></figure><div class="pg-l" style="left: 24px; top: 452px"><b>14:00</b><span>Церемонія</span></div><figure class="pg-photo" style="left: 26px; top: 596px; width: 170px; height: 214px"><img src="/_blob/32595fe53903fa82e3a53ea75666e239" alt="Дмитро і Олена"></figure><div class="pg-l" style="right: 22px; top: 674px"><b>15:00</b><span>Банкет</span></div><sc-if value="{{endParty}}" hint-placeholder-val="{{ true }}"><div class="pg-l" style="left: 24px; top: 880px"><b>22:00</b><span>Афтепаті</span></div></sc-if><sc-if value="{{endClose}}" hint-placeholder-val="{{ false }}"><div class="pg-l" style="left: 24px; top: 880px"><b>22:00</b><span>Завершення<br>святкування</span></div></sc-if></div>
+</section>
+
+<section class="dark loc" data-block="venue">
+<img class="bg" src="/_blob/539bd70585509b1736e4f206f87367a8" alt="Біле шатро NASHE посеред зелені біля озера, вигляд згори"><div class="shade"></div>
+<h2 class="script">Локація</h2>
+<p class="v-name">NASHE</p>
+<p class="v-addr">с. Охримівці, Тернопільська область</p>
+<p class="v-lead">Свято пройде в білому шатрі серед зелені, поруч з озером.</p>
+<a class="btn-o" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.500C12 21.500 5.500 15.600 5.500 10A6.500 6.500 0 0 1 18.500 10C18.500 15.600 12 21.500 12 21.500Z"></path><circle cx="12" cy="10" r="2.400"></circle></svg>Відкрити карту</a>
+<p class="credit">Фото: NASHE</p>
+</section>
+
+<section class="satin dress" data-block="dress">
+<p class="dc-title">ДРЕС-КОД</p>
+<h2 class="script">чорне, біле, срібло</h2>
+<p class="d-text">Наше свято буде чорно-білим зі сріблястим сяйвом. Будемо вдячні, якщо ви підтримаєте цю гаму своїм образом.</p>
+<div class="swatches"><figure class="sw"><svg class="sw-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="sw0c"><path d="M4 50a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z"></path></clipPath><filter id="sw0b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.4"></feGaussianBlur></filter><pattern id="sw0w" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(10)"><path d="M0 .55H2.2" stroke="#000" stroke-opacity=".1" stroke-width=".45"></path><path d="M.55 0V2.2" stroke="#fff" stroke-opacity=".16" stroke-width=".45"></path></pattern><radialGradient id="sw0v" cx="42%" cy="36%" r="70%"><stop offset=".55" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".16"></stop></radialGradient></defs><g clip-path="url(#sw0c)"><rect width="100" height="100" fill="#BFC4CB"></rect><g filter="url(#sw0b)" fill="none" stroke-linecap="round" transform="rotate(-28 50 50)"><path d="M-20 22C10 4 46 44 120 14" stroke="#FFFFFF" stroke-opacity=".95" stroke-width="12"></path><path d="M-20 40C14 22 52 62 120 34" stroke="#6F7781" stroke-opacity=".55" stroke-width="9"></path><path d="M-20 58C20 38 50 80 120 54" stroke="#FFFFFF" stroke-opacity=".95" stroke-width="13"></path><path d="M-20 76C18 60 56 96 120 72" stroke="#6F7781" stroke-opacity=".55" stroke-width="10"></path><path d="M-20 92C24 78 58 108 120 90" stroke="#FFFFFF" stroke-opacity=".95" stroke-width="8"></path></g><rect width="100" height="100" fill="url(#sw0w)"></rect><rect width="100" height="100" fill="url(#sw0v)"></rect></g><path d="M4 50a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z" fill="none" stroke="#8D949D" stroke-width=".7"></path></svg><figcaption>Срібло</figcaption></figure><figure class="sw"><svg class="sw-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="sw1c"><path d="M4 50a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z"></path></clipPath><filter id="sw1b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.4"></feGaussianBlur></filter><pattern id="sw1w" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(56)"><path d="M0 .55H2.2" stroke="#000" stroke-opacity=".1" stroke-width=".45"></path><path d="M.55 0V2.2" stroke="#fff" stroke-opacity=".16" stroke-width=".45"></path></pattern><radialGradient id="sw1v" cx="42%" cy="36%" r="70%"><stop offset=".55" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".16"></stop></radialGradient></defs><g clip-path="url(#sw1c)"><rect width="100" height="100" fill="#FDFDFC"></rect><g filter="url(#sw1b)" fill="none" stroke-linecap="round" transform="rotate(18 50 50)"><path d="M-20 22C10 4 46 44 120 14" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="12"></path><path d="M-20 40C14 22 52 62 120 34" stroke="#B9BCC2" stroke-opacity=".5" stroke-width="9"></path><path d="M-20 58C20 38 50 80 120 54" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="13"></path><path d="M-20 76C18 60 56 96 120 72" stroke="#B9BCC2" stroke-opacity=".5" stroke-width="10"></path><path d="M-20 92C24 78 58 108 120 90" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="8"></path></g><rect width="100" height="100" fill="url(#sw1w)"></rect><rect width="100" height="100" fill="url(#sw1v)"></rect></g><path d="M4 50a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z" fill="none" stroke="#C9CACD" stroke-width=".7"></path></svg><figcaption>Білий</figcaption></figure><figure class="sw"><svg class="sw-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="sw2c"><path d="M4 50a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z"></path></clipPath><filter id="sw2b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.4"></feGaussianBlur></filter><pattern id="sw2w" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(80)"><path d="M0 .55H2.2" stroke="#000" stroke-opacity=".1" stroke-width=".45"></path><path d="M.55 0V2.2" stroke="#fff" stroke-opacity=".16" stroke-width=".45"></path></pattern><radialGradient id="sw2v" cx="42%" cy="36%" r="70%"><stop offset=".55" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".16"></stop></radialGradient></defs><g clip-path="url(#sw2c)"><rect width="100" height="100" fill="#F3ECDD"></rect><g filter="url(#sw2b)" fill="none" stroke-linecap="round" transform="rotate(42 50 50)"><path d="M-20 22C10 4 46 44 120 14" stroke="#FFFDF6" stroke-opacity=".9" stroke-width="12"></path><path d="M-20 40C14 22 52 62 120 34" stroke="#C6B899" stroke-opacity=".5" stroke-width="9"></path><path d="M-20 58C20 38 50 80 120 54" stroke="#FFFDF6" stroke-opacity=".9" stroke-width="13"></path><path d="M-20 76C18 60 56 96 120 72" stroke="#C6B899" stroke-opacity=".5" stroke-width="10"></path><path d="M-20 92C24 78 58 108 120 90" stroke="#FFFDF6" stroke-opacity=".9" stroke-width="8"></path></g><rect width="100" height="100" fill="url(#sw2w)"></rect><rect width="100" height="100" fill="url(#sw2v)"></rect></g><path d="M4 50a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z" fill="none" stroke="#CFC3AA" stroke-width=".7"></path></svg><figcaption>Молочний</figcaption></figure><figure class="sw"><svg class="sw-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="sw3c"><path d="M4 50a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z"></path></clipPath><filter id="sw3b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.4"></feGaussianBlur></filter><pattern id="sw3w" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)"><path d="M0 .55H2.2" stroke="#000" stroke-opacity=".1" stroke-width=".45"></path><path d="M.55 0V2.2" stroke="#fff" stroke-opacity=".16" stroke-width=".45"></path></pattern><radialGradient id="sw3v" cx="42%" cy="36%" r="70%"><stop offset=".55" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".16"></stop></radialGradient></defs><g clip-path="url(#sw3c)"><rect width="100" height="100" fill="#D9C8AF"></rect><g filter="url(#sw3b)" fill="none" stroke-linecap="round" transform="rotate(-50 50 50)"><path d="M-20 22C10 4 46 44 120 14" stroke="#F4E9D8" stroke-opacity=".85" stroke-width="12"></path><path d="M-20 40C14 22 52 62 120 34" stroke="#A68F70" stroke-opacity=".5" stroke-width="9"></path><path d="M-20 58C20 38 50 80 120 54" stroke="#F4E9D8" stroke-opacity=".85" stroke-width="13"></path><path d="M-20 76C18 60 56 96 120 72" stroke="#A68F70" stroke-opacity=".5" stroke-width="10"></path><path d="M-20 92C24 78 58 108 120 90" stroke="#F4E9D8" stroke-opacity=".85" stroke-width="8"></path></g><rect width="100" height="100" fill="url(#sw3w)"></rect><rect width="100" height="100" fill="url(#sw3v)"></rect></g><path d="M4 50a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z" fill="none" stroke="#B7A387" stroke-width=".7"></path></svg><figcaption>Бежевий</figcaption></figure><figure class="sw"><svg class="sw-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="sw4c"><path d="M4 50a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z"></path></clipPath><filter id="sw4b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.4"></feGaussianBlur></filter><pattern id="sw4w" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(46)"><path d="M0 .55H2.2" stroke="#000" stroke-opacity=".1" stroke-width=".45"></path><path d="M.55 0V2.2" stroke="#fff" stroke-opacity=".16" stroke-width=".45"></path></pattern><radialGradient id="sw4v" cx="42%" cy="36%" r="70%"><stop offset=".55" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".16"></stop></radialGradient></defs><g clip-path="url(#sw4c)"><rect width="100" height="100" fill="#1C1C1E"></rect><g filter="url(#sw4b)" fill="none" stroke-linecap="round" transform="rotate(8 50 50)"><path d="M-20 22C10 4 46 44 120 14" stroke="#8A8D94" stroke-opacity=".6" stroke-width="12"></path><path d="M-20 40C14 22 52 62 120 34" stroke="#000000" stroke-opacity=".7" stroke-width="9"></path><path d="M-20 58C20 38 50 80 120 54" stroke="#8A8D94" stroke-opacity=".6" stroke-width="13"></path><path d="M-20 76C18 60 56 96 120 72" stroke="#000000" stroke-opacity=".7" stroke-width="10"></path><path d="M-20 92C24 78 58 108 120 90" stroke="#8A8D94" stroke-opacity=".6" stroke-width="8"></path></g><rect width="100" height="100" fill="url(#sw4w)"></rect><rect width="100" height="100" fill="url(#sw4v)"></rect></g><path d="M4 50a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z" fill="none" stroke="#0E0E0F" stroke-width=".7"></path></svg><figcaption>Чорний</figcaption></figure></div>
+</section>
+
+<section class="dark det" data-block="details">
+<img class="bg" src="/_blob/bedfd72f20331c4ecb432e53051687a1" alt="" style="object-position: 50% 20%"><div class="shade" style="background: rgba(18,14,10,.74)"></div>
+<h2 class="script">Важливі деталі</h2>
+<sc-if value="{{showStay}}" hint-placeholder-val="{{ true }}">
+<div class="d-item" data-block="stay">
+<span class="d-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500L12 4.500L20.500 11.500"></path><path d="M5.500 10V20H18.500V10"></path><path d="M10 20V14.500H14V20"></path></svg></span>
+<h3>Будиночки біля озера</h3>
+<p>Якщо залишаєтесь на ніч: на території є затишні будиночки на двох, просто біля озера. Їх небагато, тож бронюйте заздалегідь: напишіть базі в Instagram.</p>
+<a class="btn-o" href="https://www.instagram.com/nashe_relaxzone" target="_blank" rel="noopener">Забронювати</a>
+</div>
+</sc-if>
+<div class="d-item" data-block="gifts">
+<span class="d-ico"><svg viewBox="0 0 100 96" aria-hidden="true"><defs><linearGradient id="ua-h" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#3B7BE0"></stop><stop offset=".5" stop-color="#F4C61B"></stop></linearGradient></defs><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z" fill="url(#ua-h)" stroke="none"></path></svg></span>
+<h3>Разом за Україну</h3>
+<p>Квіти, на жаль, швидко в'януть, тож просимо їх не дарувати. Ми можемо святкувати цей день завдяки тим, хто нас боронить, тому замість букета підтримайте разом з нами наших захисників донатом на нашу банку.</p>
+<a class="btn-o" href="#">Поповнити банку</a>
+</div>
+</section>
+
+<section class="satin rsvp" data-block="rsvp">
+<h2 class="script">Підтвердіть присутність</h2>
+<p class="sub">Будь ласка, заповніть анкету, щоб ми все підготували саме для вас.</p>
+<div class="q"><span class="lbl">Чи будете на святі?</span>
+<div class="opts"><button type="button" class="opt {{yesCls}}" onClick="{{attYes}}">{{yesLabel}}</button><button type="button" class="opt {{noCls}}" onClick="{{attNo}}">На жаль, ні</button></div></div>
+<sc-if value="{{qWho}}" hint-placeholder-val="{{ true }}">
+<div class="q"><span class="lbl">Хто прийде</span><label class="ck"><input type="checkbox" name="who"><span>Олег</span></label><label class="ck"><input type="checkbox" name="who"><span>Марія</span></label></div>
+</sc-if>
+<sc-if value="{{qKids}}" hint-placeholder-val="{{ true }}">
+<div class="q"><span class="lbl">Кількість дітей</span>
+<div class="counter"><button type="button" aria-label="Менше" onClick="{{kidsMinus}}">−</button><b>{{kids}}</b><button type="button" aria-label="Більше" onClick="{{kidsPlus}}">+</button></div></div>
+</sc-if>
+<sc-if value="{{qRest}}" hint-placeholder-val="{{ true }}">
+<div class="q"><span class="lbl">Потрібен трансфер?</span><label class="ck"><input type="radio" name="transfer"><span>Так</span></label><label class="ck"><input type="radio" name="transfer"><span>Ні, доберемось самі</span></label></div>
+<div class="q"><span class="lbl">Що ви п'єте?</span><p class="hint">Можна обрати кілька.</p><div class="grid2"><label class="ck"><input type="checkbox" name="drinks"><span>Біле вино</span></label><label class="ck"><input type="checkbox" name="drinks"><span>Червоне вино</span></label><label class="ck"><input type="checkbox" name="drinks"><span>Ігристе</span></label><label class="ck"><input type="checkbox" name="drinks"><span>Віскі</span></label><label class="ck"><input type="checkbox" name="drinks"><span>Ром</span></label><label class="ck"><input type="checkbox" name="drinks"><span>Джин</span></label><label class="ck"><input type="checkbox" name="drinks"><span>Горілка</span></label><label class="ck"><input type="checkbox" name="drinks"><span>Безалкогольне</span></label></div></div>
+<div class="q"><span class="lbl">Ваші треки для танцполу</span><p class="hint">Під які пісні ви точно вийдете танцювати? Назвіть дві-три, а ми передамо список діджею.</p>
+<input class="inp" type="text" placeholder="1. Виконавець — назва" aria-label="Пісня 1">
+<input class="inp" type="text" placeholder="2. Виконавець — назва" aria-label="Пісня 2">
+<input class="inp" type="text" placeholder="3. Виконавець — назва" aria-label="Пісня 3"></div>
+</sc-if>
+<button type="button" class="submit">Підтвердити</button>
+<p class="deadline">Відповідь чекаємо до [дата]</p>
+</section>
+
+<section class="satin album" data-block="album" style="background-position: 30% 90%">
+<div class="pol-wrap"><div class="pol-back"></div>
+<div class="polaroid"><i class="tape"></i>
+<div class="pol-photo"><img src="/_blob/0a2576c0de7878c3fda71cc15088385c" alt="Дмитро і Олена"></div>
+<h2 class="script">Спільний альбом</h2>
+<p>Перший погляд, сльози щастя, шалені танці й кумедні дублі: найщиріші кадри знімаєте саме ви. Додавайте фото просто сюди, без реєстрації й застосунків, а ми зберемо їх в один альбом.</p>
+<p class="lbl">Альбом відкриється в день весілля</p>
+</div></div>
+</section>
+
+<section class="dark cd" data-block="countdown">
+<img class="bg" src="/_blob/32595fe53903fa82e3a53ea75666e239" alt="" style="object-position: 50% 0%"><div class="shade"></div>
+<p class="lbl">До нашого свята</p>
+<h2 class="script">Залишилось зовсім трохи</h2>
+<div class="cd-row">
+<div class="cd-c"><b>{{cd.d}}</b><span>Днів</span></div><i class="cd-sep">:</i>
+<div class="cd-c"><b>{{cd.h}}</b><span>Годин</span></div><i class="cd-sep">:</i>
+<div class="cd-c"><b>{{cd.m}}</b><span>Хвилин</span></div><i class="cd-sep">:</i>
+<div class="cd-c"><b>{{cd.s}}</b><span>Секунд</span></div>
+</div>
+</section>
+
+<section class="fin" data-block="footer">
+<svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 138px; top: 389px; width: 14px; height: 14px; opacity: .5; animation-delay: -5.6s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 22px; top: 440px; width: 14px; height: 14px; opacity: .65; animation-delay: -5.4s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 340px; top: 36px; width: 8px; height: 8px; opacity: .35; animation-delay: -0.8s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 134px; top: 204px; width: 12px; height: 12px; opacity: .25; animation-delay: -4.0s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 118px; top: 218px; width: 7px; height: 7px; opacity: .5; animation-delay: -1.3s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 89px; top: 400px; width: 12px; height: 12px; opacity: .25; animation-delay: -1.0s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 235px; top: 74px; width: 14px; height: 14px; opacity: .35; animation-delay: -0.0s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 115px; top: 406px; width: 7px; height: 7px; opacity: .35; animation-delay: -6.7s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 93px; top: 158px; width: 8px; height: 8px; opacity: .5; animation-delay: -6.7s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 355px; top: 330px; width: 14px; height: 14px; opacity: .35; animation-delay: -1.3s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 204px; top: 162px; width: 8px; height: 8px; opacity: .25; animation-delay: -2.5s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 82px; top: 145px; width: 8px; height: 8px; opacity: .25; animation-delay: -2.3s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 308px; top: 11px; width: 14px; height: 14px; opacity: .5; animation-delay: -0.5s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 164px; top: 256px; width: 10px; height: 10px; opacity: .5; animation-delay: -1.3s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 98px; top: 39px; width: 12px; height: 12px; opacity: .5; animation-delay: -6.8s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg><svg class="fl" viewBox="0 0 100 96" aria-hidden="true" style="left: 191px; top: 442px; width: 7px; height: 7px; opacity: .65; animation-delay: -0.1s"><path d="M50 88C20 66 6 50 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 50 80 66 50 88Z"></path></svg>
+<p class="f-title">Без вас це свято буде неповним</p>
+<p class="f-text">Ми довго мріяли про цей день і дуже хочемо, щоб поруч були ті, кого ми любимо.</p>
+<p class="lbl f-love">З любов’ю</p>
+<p class="script names">Дмитро &amp; Олена</p>
+<p class="f-date">13 · 06 · 2027</p>
+<p class="script f-wait">Чекаємо на вас!</p>
+</section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"sage":{"editor":"color","default":"#66765A","options":["#66765A","#5C6B63","#7A6A55"]},"weddingDate":{"editor":"text","default":"2027-08-21T15:00","section":"Подія"},"showStay":{"editor":"boolean","default":true,"section":"Гість"},"showKids":{"editor":"boolean","default":true,"section":"Гість"},"showTask":{"editor":"boolean","default":true,"section":"Гість"},"$preview":{"width":390,"height":6800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"showStay": {"editor": "boolean", "default": true}, "showKids": {"editor": "boolean", "default": true}, "showAfterparty": {"editor": "boolean", "default": true}, "showCouple": {"editor": "boolean", "default": true}, "$preview": {"width": 390, "height": 9155}}'>
 class Component extends DCLogic {
   componentDidMount() {
-    const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    this.mq = mq;
-    this.onMq = () => {
-      if (mq && mq.matches) {
-        clearInterval(this.tick);
-        this.tick = null;
-      } else if (!this.tick) {
-        this.tick = setInterval(() => this.forceUpdate(), 1000);
-      }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this.heartTick = (e) => {
+      const target = e && e.target;
+      if (this.raf) return;
+      this.raf = requestAnimationFrame(() => {
+        this.raf = 0;
+        try {
+          moveHearts(target);
+        } catch (err) {}
+      });
     };
-    if (mq && mq.addEventListener) mq.addEventListener('change', this.onMq);
-    this.onMq();
+    document.addEventListener('scroll', this.heartTick, true);
   }
   componentWillUnmount() {
-    clearInterval(this.tick);
-    if (this.mq && this.mq.removeEventListener) this.mq.removeEventListener('change', this.onMq);
+    if (this.heartTick) document.removeEventListener('scroll', this.heartTick, true);
+    if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.own && window.__bgm) window.__bgm.pause();
   }
   renderVals() {
-    const s = this.state || {};
-    const on = (v, want) => v === want;
-    const bg = (v, want) => (on(v, want) ? '#3E4A33' : 'transparent');
-    const fg = (v, want) => (on(v, want) ? '#FFFDF8' : '#3E4A33');
-    const wd = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-    const mo = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
-    const t = new Date(this.props.weddingDate ?? '2027-08-21T15:00');
-    const ok = !isNaN(t.getTime());
-    const shift = (k) => { const d = new Date(t.getTime()); d.setDate(d.getDate() + k); return d; };
-    const prev = ok ? shift(-1) : null;
-    const next = ok ? shift(1) : null;
-    let left = ok ? Math.max(0, t.getTime() - Date.now()) : 0;
-    const days = Math.floor(left / 86400000); left -= days * 86400000;
-    const hrs = Math.floor(left / 3600000); left -= hrs * 3600000;
-    const mins = Math.floor(left / 60000); left -= mins * 60000;
-    const secs = Math.floor(left / 1000);
-    const two = (n) => String(n).padStart(2, '0');
+    const left = Math.max(0, new Date('2027-06-13T13:00:00+03:00').getTime() - Date.now());
+    const pad = (n) => String(n).padStart(2, '0');
+    const s = Math.floor(left / 1000);
+    const st = this.state || {};
+    const kids = st.kids || 0;
+    const att = st.att || '';
+    const couple = this.props.showCouple ?? true;
+    const party = this.props.showAfterparty ?? true;
+    const coming = att !== 'no';
+    const cur = window.__bgm;
+    const playing = st.playing ?? !!(cur && !cur.paused);
+    const bgm = () => {
+      if (!window.__bgm) {
+        const a = new Audio('/_blob/dd815300d96b5aa6ffdd27843724c0e6');
+        a.preload = 'auto';
+        a.loop = true;
+        a.volume = 0.4;
+        window.__bgm = a;
+        this.own = true;
+      }
+      return window.__bgm;
+    };
     return {
-      sage: this.props.sage ?? '#66765A',
       showStay: this.props.showStay ?? true,
-      showKids: this.props.showKids ?? true,
-      showTask: this.props.showTask ?? true,
-      calPrevWd: ok ? wd[prev.getDay()] : '—', calPrevD: ok ? prev.getDate() : '—',
-      calWd: ok ? wd[t.getDay()] : '—', calD: ok ? t.getDate() : '—', calMonth: ok ? mo[t.getMonth()] : '',
-      calNextWd: ok ? wd[next.getDay()] : '—', calNextD: ok ? next.getDate() : '—',
-      cdD: days, cdH: two(hrs), cdM: two(mins), cdS: two(secs),
-      yesBg: bg(s.present, 'yes'), yesFg: fg(s.present, 'yes'),
-      noBg: bg(s.present, 'no'), noFg: fg(s.present, 'no'),
-      stayYesBg: bg(s.stay, 'yes'), stayYesFg: fg(s.stay, 'yes'),
-      stayBookedBg: bg(s.stay, 'booked'), stayBookedFg: fg(s.stay, 'booked'),
-      stayNoBg: bg(s.stay, 'no'), stayNoFg: fg(s.stay, 'no'),
-      trYesBg: bg(s.transfer, 'yes'), trYesFg: fg(s.transfer, 'yes'),
-      trNoBg: bg(s.transfer, 'no'), trNoFg: fg(s.transfer, 'no'),
-      pickYes: () => this.setState({ present: 'yes' }),
-      pickNo: () => this.setState({ present: 'no' }),
-      pickStayYes: () => this.setState({ stay: 'yes' }),
-      pickStayBooked: () => this.setState({ stay: 'booked' }),
-      pickStayNo: () => this.setState({ stay: 'no' }),
-      pickTrYes: () => this.setState({ transfer: 'yes' }),
-      pickTrNo: () => this.setState({ transfer: 'no' }),
-      submitted: !!s.submitted,
-      notSubmitted: !s.submitted,
-      submit: () => this.setState({ submitted: true }),
-      edit: () => this.setState({ submitted: false }),
+      endParty: party,
+      endClose: !party,
+      cd: { d: String(Math.floor(s / 86400)), h: pad(Math.floor(s / 3600) % 24), m: pad(Math.floor(s / 60) % 60), s: pad(s % 60) },
+      playerCls: playing ? 'on' : 'off',
+      musicHint: playing ? '[вимкнути музику]' : '[увімкнути музику]',
+      toggleMusic: () => {
+        try {
+          const a = bgm();
+          if (playing) {
+            a.pause();
+          } else {
+            a.muted = false;
+            const p = a.play();
+            if (p && p.catch) p.catch(() => {});
+          }
+        } catch (e) {}
+        this.setState({ playing: !playing });
+      },
+      yesLabel: couple ? 'Так, будемо' : 'Так, буду',
+      yesCls: att === 'yes' ? 'on' : '',
+      noCls: att === 'no' ? 'on' : '',
+      attYes: () => this.setState({ att: 'yes' }),
+      attNo: () => this.setState({ att: 'no' }),
+      qWho: coming && couple,
+      qKids: coming && (this.props.showKids ?? true),
+      qRest: coming,
+      kids: String(kids),
+      kidsMinus: () => this.setState({ kids: Math.max(0, kids - 1) }),
+      kidsPlus: () => this.setState({ kids: Math.min(20, kids + 1) }),
     };
   }
 }
+
+// Puts the heart on the dotted path at the reading line: `line` is 0..1 of the visible area that scrolls `pg`.
+function moveHeart(pg, line) {
+  const heart = pg && pg.querySelector('.pg-heart');
+  const path = pg && pg.querySelector('.pg-path path');
+  if (!heart || !path || !path.getTotalLength) return;
+  const up = (el) => el.parentElement || (el.getRootNode && el.getRootNode().host) || null;
+  let sc = up(pg);
+  while (sc && !(sc.scrollHeight > sc.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = up(sc);
+  const root = document.scrollingElement || document.documentElement;
+  const inner = sc && sc !== root && sc !== document.body;
+  if (!inner && !(root.scrollHeight > window.innerHeight + 1)) return;
+  const view = inner ? sc.getBoundingClientRect() : { top: 0, height: window.innerHeight };
+  const r = pg.getBoundingClientRect();
+  if (!r.height) return;
+  const y = Math.min(940, Math.max(182, (view.top + view.height * line - r.top) / r.height * 966));
+  let lo = 0;
+  let hi = path.getTotalLength();
+  for (let i = 0; i < 18; i++) {
+    const mid = (lo + hi) / 2;
+    if (path.getPointAtLength(mid).y < y) lo = mid;
+    else hi = mid;
+  }
+  const pt = path.getPointAtLength((lo + hi) / 2);
+  heart.style.transform = 'translate(' + pt.x.toFixed(1) + 'px,' + pt.y.toFixed(1) + 'px)';
+}
+// Moves every programme heart that the scrolled element contains.
+function moveHearts(target) {
+  document.querySelectorAll('.lv .pg').forEach((pg) => {
+    if (target && target.nodeType === 1 && !target.contains(pg)) return;
+    moveHeart(pg, 0.6);
+  });
+}
+
 </script>
 </body>
 </html>

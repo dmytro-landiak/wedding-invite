@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { calendarMonth, countdownParts, kyivDate, startCountdown } from '../src/invite/time';
+import { calendarMonth, countdownParts, countdownText, dateLine, kyivDate, numericDate, startCountdown } from '../src/invite/time';
 
 describe('countdownParts', () => {
   test('splits the remaining time', () => {
@@ -30,6 +30,20 @@ describe('calendarMonth', () => {
   });
   test('uses the Kyiv date', () => {
     expect(calendarMonth('2027-06-30T23:30:00Z').title).toBe('Липень 2027');
+  });
+});
+
+describe('date lines', () => {
+  test('weekday, day, month and time in Kyiv', () => {
+    expect(dateLine('2027-06-13T13:00:00+03:00')).toBe('Неділя, 13 червня, 13:00');
+    expect(dateLine('2027-06-12T21:30:00Z')).toBe('Неділя, 13 червня, 00:30');
+  });
+  test('numeric date with any separator', () => {
+    expect(numericDate('2027-06-13T13:00:00+03:00')).toBe('13.06.2027');
+    expect(numericDate('2027-06-13T13:00:00+03:00', ' · ')).toBe('13 · 06 · 2027');
+  });
+  test('countdown text pads all but the days', () => {
+    expect(countdownText({ days: 175, hours: 9, minutes: 4, seconds: 0 })).toEqual({ d: '175', h: '09', m: '04', s: '00' });
   });
 });
 

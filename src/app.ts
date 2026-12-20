@@ -2,31 +2,39 @@ import { fetchGuest, parseToken, submitAnswer } from './api';
 import { CONTENT } from './content';
 import { mountEnvelope } from './envelope';
 import { mountForm } from './invite/form';
-import { HERO_SIZES, heroSrcset, renderInvite } from './invite/render';
+import { initHeart } from './invite/heart';
+import { heroPhoto } from './invite/hero';
+import { music, type Track } from './invite/music';
+import { renderInvite } from './invite/render';
 import { startCountdown } from './invite/time';
 import { forgetName, readName, saveName } from './nameCache';
-import { initReveal } from './reveal';
 
 export interface StartEnv {
   search: string;
   reducedMotion: boolean;
   doc: Document;
   storage?: Storage | null;
+  /** The background song; null plays nothing. */
+  track?: Track | null;
 }
 
-/** Starts loading the couple photo while the envelope animation plays. */
+/** Makes sure the couple photo is coming before the envelope card shows it. */
 function preloadHero() {
-  const base = import.meta.env.BASE_URL + 'img/';
   const img = new Image();
-  img.sizes = HERO_SIZES;
-  img.srcset = heroSrcset(base);
-  img.src = `${base}hero-800.webp`;
+  img.src = heroPhoto();
 }
 
-export async function start({ search, reducedMotion, doc, storage = null }: StartEnv): Promise<void> {
+export async function start({ search, reducedMotion, doc, storage = null, track = null }: StartEnv): Promise<void> {
   doc.documentElement.classList.add('js');
   const app = doc.getElementById('app')!;
-  const envelope = mountEnvelope(doc.getElementById('envelope')!, { reducedMotion, onTap: preloadHero });
+  const song = music(track, doc);
+  const envelope = mountEnvelope(doc.getElementById('envelope')!, {
+    reducedMotion,
+    onTap: () => {
+      song.play();
+      preloadHero();
+    },
+  });
 
   const token = parseToken(search);
   if (!token) {
@@ -47,13 +55,14 @@ export async function start({ search, reducedMotion, doc, storage = null }: Star
   }
 
   const d = res.data;
-  app.innerHTML = `<div class="page">${renderInvite(CONTENT, d, token, new Date())}</div>`;
+  app.innerHTML = renderInvite(CONTENT, d, token, new Date());
   mountForm(app.querySelector<HTMLElement>('#rsvp')!, d.guest, CONTENT, d.answer, (a) => submitAnswer(token, a));
+  song.sync();
   envelope.showGuest(d.guest.envelopeName);
   saveName(storage, token, d.guest.envelopeName);
 
   await envelope.opened;
   app.hidden = false;
-  initReveal(app, { reducedMotion });
+  initHeart(app, { reducedMotion });
   startCountdown(app, new Date(CONTENT.start), reducedMotion);
 }

@@ -5,7 +5,7 @@ import type { Answer, GuestResponse } from '../src/types';
 const answer: Answer = { attending: 'yes', who: ['Олег'], plusOneName: '', kidsCount: null, kidsAges: '', transfer: 'no',
   drinks: [], songs: ['', '', ''], cottage: '' };
 const data: GuestResponse = {
-  guest: { envelopeName: 'Олега', salutation: 'Любий', name: 'Олег', participants: ['Олег'], plusOne: false, kids: false, stay: false, task: '' },
+  guest: { envelopeName: 'Олега', salutation: 'Любий', name: 'Олег', participants: ['Олег'], plusOne: false, kids: false, stay: false, afterparty: false, task: '' },
   answer: null,
   contact: { name: '', phone: '', jarUrl: '', armyUrl: '', albumOpen: '' },
 };

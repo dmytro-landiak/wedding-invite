@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { CONTENT } from '../src/content';
-import { albumState, renderInvite } from '../src/invite/render';
+import { albumState, isGroup, renderInvite } from '../src/invite/render';
 import type { GuestResponse } from '../src/types';
 
 const base: GuestResponse = {
   guest: { envelopeName: 'Олега та Марії', salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
-    plusOne: false, kids: false, stay: false, task: '' },
+    plusOne: false, kids: false, stay: false, afterparty: false, task: '' },
   answer: null,
   contact: { name: 'Олена', phone: '+380000000001', jarUrl: '', armyUrl: '', albumOpen: '' },
 };
@@ -17,62 +17,118 @@ function render(patch: { guest?: Partial<GuestResponse['guest']>; contact?: Part
   root.innerHTML = renderInvite(CONTENT, d, 'k7Qx9pLm', at);
   return root;
 }
+const text = (root: Element, sel: string) => root.querySelector(sel)!.textContent!.replace(/\s+/g, ' ').trim();
 
-test('greets the guest', () => {
-  const root = render();
-  expect(root.querySelector('.hero-salutation')!.textContent).toBe('Любі');
-  expect(root.querySelector('.hero-name')!.textContent).toBe('Олег та Марія,');
-});
-
-test('sections follow the spec order', () => {
-  const root = render({ guest: { stay: true, kids: true, task: 'Тост' }, contact: { jarUrl: 'https://send.monobank.ua/jar/x' } });
+test('sections follow the approved mockup', () => {
+  const root = render({ guest: { stay: true } });
   const blocks = [...root.querySelectorAll('[data-block]')].map((e) => e.getAttribute('data-block'));
-  expect(blocks).toEqual(['hero', 'date', 'venue', 'program', 'dress', 'stay', 'kids', 'task', 'gifts', 'rsvp', 'album', 'footer']);
-  expect(root.querySelectorAll('.prog-item')).toHaveLength(4);
+  expect(blocks).toEqual(['hero', 'greeting', 'savethedate', 'date', 'program', 'venue', 'dress', 'details', 'stay', 'gifts',
+    'rsvp', 'album', 'countdown', 'footer']);
   expect(root.querySelector('#rsvp')).not.toBeNull();
 });
 
-describe('personal blocks', () => {
-  test.each(['stay', 'kids'] as const)('%s only with the flag', (flag) => {
-    expect(render().querySelector(`[data-block="${flag}"]`)).toBeNull();
-    expect(render({ guest: { [flag]: true } }).querySelector(`[data-block="${flag}"]`)).not.toBeNull();
-  });
-
-  test('task only when set, escaped', () => {
-    expect(render().querySelector('[data-block="task"]')).toBeNull();
-    const root = render({ guest: { task: '<b>x</b>' } });
-    expect(root.querySelector('[data-block="task"]')!.innerHTML).toContain('&lt;b&gt;x&lt;/b&gt;');
-    expect(root.querySelector('[data-block="task"] b')).toBeNull();
-  });
-
-  test('names are escaped', () => {
-    const root = render({ guest: { name: '<img src=x onerror=alert(1)>' } });
-    expect(root.querySelector('img[onerror]')).toBeNull();
-  });
+test('first screen: the couple, the date and the music player', () => {
+  const hero = render().querySelector('[data-block="hero"]')!;
+  expect(text(hero, '.h-names')).toBe('Дмитро & Олена');
+  expect(text(hero, '.h-date')).toBe('13.06.2027');
+  expect(hero.querySelector('img.h-bg')!.getAttribute('src')).toContain('img/couple/hero.webp');
+  const button = hero.querySelector('button.h-btn')!;
+  expect(button.getAttribute('aria-label')).toBe('Музика');
+  expect(button.getAttribute('aria-pressed')).toBe('false');
+  expect(text(hero, '.h-hint')).toBe('[увімкнути музику]');
 });
 
-test('jar button only with a link', () => {
-  expect(render().querySelector('[data-block="gifts"] a.jar')).toBeNull();
-  const a = render({ contact: { jarUrl: 'https://send.monobank.ua/jar/x' } }).querySelector('[data-block="gifts"] a.jar')!;
-  expect(a.getAttribute('href')).toBe('https://send.monobank.ua/jar/x');
-  expect(a.textContent).toBe('Поповнити банку');
-});
-
-test('footer phone link', () => {
+test('greets the guest, escaped', () => {
   const root = render();
-  expect(root.querySelector('[data-block="footer"] a[href="tel:+380000000001"]')).not.toBeNull();
-  expect(render({ contact: { phone: '', name: '' } }).querySelector('[data-block="footer"]')!.textContent).not.toContain('Маєте питання');
+  expect(text(root, '.greet-sal')).toBe('Любі');
+  expect(text(root, '.greet-name')).toBe('Олег та Марія!');
+  expect(render({ guest: { name: '<img src=x onerror=alert(1)>' } }).querySelector('img[onerror]')).toBeNull();
+  expect(text(root, '[data-block="greeting"]')).not.toContain('Тернопіль');
 });
 
-test('calendar file link', () => {
-  const a = render().querySelector('a[download="vesillia-dmytra-y-oleny.ics"]')!;
-  expect(a.getAttribute('href')!.startsWith('data:text/calendar')).toBe(true);
-  expect(a.textContent).toBe('Додати в календар');
+test('the calendar shows June 2027 from Monday with the 13th marked, a Sunday at 13:00', () => {
+  const date = render().querySelector('[data-block="date"]')!;
+  expect(text(date, '.cal-month')).toBe('Червень 2027');
+  expect(date.querySelectorAll('.cal-grid .wd')).toHaveLength(7);
+  expect(text(date, '.cal-grid .wd')).toBe('пн');
+  const days = [...date.querySelectorAll('.cal-grid span:not(.wd)')].map((c) => c.textContent).filter(Boolean);
+  expect(days).toHaveLength(30);
+  expect(text(date, '.cal-grid .on')).toBe('13');
+  expect(text(date, '.cal-when')).toBe('Неділя, 13 червня, 13:00');
+  expect(text(date, '.c-date')).toBe('13 · 06 · 2027');
+});
+
+describe('programme', () => {
+  const items = (root: Element) => [...root.querySelectorAll('.pg-l')].map((l) => [l.querySelector('b')!.textContent, l.querySelector('span')!.textContent]);
+
+  test('four points, the last one closes the evening', () => {
+    expect(items(render())).toEqual([
+      ['13:00', 'Збір гостейі фуршет'], ['14:00', 'Церемонія'], ['15:00', 'Банкет'], ['22:00', 'Завершеннясвяткування'],
+    ]);
+    expect(render().querySelectorAll('.pg-l br')).toHaveLength(2);
+  });
+
+  test('afterparty guests see «Афтепаті» at 22:00', () => {
+    expect(items(render({ guest: { afterparty: true } }))[3]).toEqual(['22:00', 'Афтепаті']);
+  });
+
+  test('three photos, a dotted path and the heart on it', () => {
+    const pg = render().querySelector('.pg')!;
+    expect(pg.querySelectorAll('.pg-photo img')).toHaveLength(3);
+    expect(pg.querySelector('.pg-path path')!.getAttribute('stroke-dasharray')).toBe('.1 9.5');
+    expect(pg.querySelector('.pg-heart')).not.toBeNull();
+  });
+});
+
+test('venue: NASHE, the village, a map button and the photo credit', () => {
+  const venue = render().querySelector('[data-block="venue"]')!;
+  expect(text(venue, '.v-name')).toBe('NASHE');
+  expect(text(venue, '.v-addr')).toBe('с. Охримівці, Тернопільська область');
+  const a = venue.querySelector('a.btn-o')!;
+  expect(a.getAttribute('href')).toBe(CONTENT.venue.mapUrl);
+  expect(a.getAttribute('target')).toBe('_blank');
+  expect(text(venue, '.credit')).toBe('Фото: NASHE');
+  expect(venue.querySelector('img.bg')!.getAttribute('srcset')).toContain('nashe-1400.webp 1400w');
+});
+
+test('dress code: words and five labelled fabric circles', () => {
+  const dress = render().querySelector('[data-block="dress"]')!;
+  expect(text(dress, 'h2')).toBe('чорне, біле, срібло');
+  expect([...dress.querySelectorAll('.sw figcaption')].map((e) => e.textContent)).toEqual(['Срібло', 'Білий', 'Молочний', 'Бежевий', 'Чорний']);
+  expect(dress.querySelectorAll('.sw svg')).toHaveLength(5);
+});
+
+describe('details', () => {
+  test('cottages only for guests with the stay flag, booked through Instagram', () => {
+    expect(render().querySelector('[data-block="stay"]')).toBeNull();
+    const stay = render({ guest: { stay: true } }).querySelector('[data-block="stay"]')!;
+    const a = stay.querySelector('a')!;
+    expect(a.textContent).toBe('Забронювати');
+    expect(a.getAttribute('href')).toBe('https://www.instagram.com/nashe_relaxzone');
+    expect(stay.textContent).not.toMatch(/\+380|грн/);
+  });
+
+  test('the jar button uses the jar link, else the army fundraiser, else is not shown', () => {
+    const jar = (contact: Partial<GuestResponse['contact']>) => render({ contact }).querySelector('[data-block="gifts"] a.jar');
+    expect(jar({})).toBeNull();
+    expect(jar({ jarUrl: 'https://send.monobank.ua/jar/x' })!.getAttribute('href')).toBe('https://send.monobank.ua/jar/x');
+    expect(jar({ armyUrl: 'https://send.monobank.ua/jar/army' })!.getAttribute('href')).toBe('https://send.monobank.ua/jar/army');
+    expect(jar({ jarUrl: 'javascript:alert(1)' })).toBeNull();
+    expect(jar({ jarUrl: 'https://send.monobank.ua/jar/x' })!.textContent).toBe('Поповнити банку');
+  });
+
+  test('no kids block, no personal request, no contact line', () => {
+    const root = render({ guest: { kids: true, task: 'Тост' } });
+    expect(root.querySelector('[data-block="kids"], [data-block="task"]')).toBeNull();
+    expect(root.textContent).not.toContain('Тост');
+    expect(root.textContent).not.toContain('+380000000001');
+    expect(root.textContent).not.toContain('Маєте питання');
+  });
 });
 
 describe('album block', () => {
   test('soon before the open date', () => {
-    expect(render().querySelector('[data-block="album"]')!.textContent).toContain('Альбом відкриється в день весілля');
+    expect(text(render(), '[data-block="album"]')).toContain('Альбом відкриється в день весілля');
     expect(render({ contact: { albumOpen: '2027-08-21' } }).querySelector('[data-block="album"] a')).toBeNull();
   });
 
@@ -89,74 +145,23 @@ describe('album block', () => {
   });
 });
 
-test('reveal markers and drawn lines', () => {
-  const root = render();
-  expect(root.querySelectorAll('.rv').length).toBeGreaterThan(20);
-  expect(root.querySelectorAll('[data-draw]')).toHaveLength(2);
+test('countdown is filled at render time and says so once the day has come', () => {
+  const cd = render().querySelector('[data-block="countdown"]')!;
+  expect(cd.querySelector('[data-cd="d"]')!.textContent).toBe('43');
+  expect(cd.querySelector('[data-cd="h"]')!.textContent).toBe('01');
+  expect([...cd.querySelectorAll('.cd-c span')].map((s) => s.textContent)).toEqual(['Днів', 'Годин', 'Хвилин', 'Секунд']);
+  expect(text(render({}, new Date('2027-06-13T14:00:00+03:00')), '[data-block="countdown"] .cd-row')).toBe('Свято вже почалося!');
 });
 
-test('hero photo comes in two widths', () => {
-  const img = render().querySelector<HTMLImageElement>('[data-block="hero"] img.hero-photo')!;
-  expect(img.getAttribute('srcset')).toContain('hero-800.webp 800w');
-  expect(img.getAttribute('srcset')).toContain('hero-1333.webp 1333w');
-  expect(img.getAttribute('sizes')).toBeTruthy();
-});
-
-test('venue block shows the venue photo with its credit', () => {
-  const venue = render().querySelector('[data-block="venue"]')!;
-  const img = venue.querySelector<HTMLImageElement>('img.venue-photo')!;
-  expect(img.getAttribute('src')).toContain('nashe-800.webp');
-  expect(img.getAttribute('srcset')).toContain('nashe-1400.webp 1400w');
-  expect(img.getAttribute('alt')).toContain('згори');
-  expect(venue.textContent).not.toContain('Як дістатися');
-  expect(img.getAttribute('alt')).toBeTruthy();
-  expect(img.getAttribute('loading')).toBe('lazy');
-  expect(venue.querySelector('figcaption')!.textContent).toContain('NASHE');
-});
-
-test('calendar shows the whole month with the wedding day marked', () => {
-  const date = render().querySelector('[data-block="date"]')!;
-  expect(date.querySelector('.cal-title')!.textContent).toBe('Червень 2027');
-  const days = [...date.querySelectorAll('.cal-cell')].map((c) => c.textContent!.trim()).filter(Boolean);
-  expect(days).toHaveLength(30);
-  expect(date.querySelector('.cal-cell.is-day')!.textContent!.trim()).toBe('13');
-  expect(date.querySelectorAll('.cal-wd')).toHaveLength(7);
-});
-
-test('dress code shows satin swatches and a look for her and for him', () => {
-  const dress = render().querySelector('[data-block="dress"]')!;
-  expect([...dress.querySelectorAll('.swatch-name')].map((e) => e.textContent)).toEqual(['Чорний', 'Білий', 'Срібний', 'Молочний']);
-  expect(dress.querySelectorAll('.satin')).toHaveLength(4);
-  expect([...dress.querySelectorAll('.look-title')].map((e) => e.textContent)).toEqual(['Для неї', 'Для нього']);
-  expect(dress.querySelectorAll('.look svg')).toHaveLength(2);
-});
-
-describe('support for Ukraine', () => {
-  test('links to the couple\'s fundraiser when set', () => {
-    const a = render({ contact: { armyUrl: 'https://send.monobank.ua/jar/army' } }).querySelector('[data-block="gifts"] a.army')!;
-    expect(a.getAttribute('href')).toBe('https://send.monobank.ua/jar/army');
-  });
-  test('falls back to United24', () => {
-    const a = render().querySelector('[data-block="gifts"] a.army')!;
-    expect(a.getAttribute('href')).toBe('https://u24.gov.ua/');
-    expect(a.getAttribute('target')).toBe('_blank');
-  });
-});
-
-test('closing block invites warmly and signs with love', () => {
+test('closing ends with «Чекаємо на вас!»', () => {
   const f = render().querySelector('[data-block="footer"]')!;
-  expect(f.textContent).toContain('До зустрічі 13 червня 2027');
-  expect(f.textContent).toContain('Чекаємо саме на вас');
-  expect(f.querySelector('.footer-names')!.textContent).toBe('Дмитро & Олена');
-  expect(f.querySelector<HTMLImageElement>('img.final-photo')!.getAttribute('loading')).toBe('lazy');
+  expect(text(f, '.names')).toBe('Дмитро & Олена');
+  expect(text(f, '.f-date')).toBe('13 · 06 · 2027');
+  expect(f.lastElementChild!.textContent).toBe('Чекаємо на вас!');
 });
 
-test('the greeting names the city, Тернопіль', () => {
-  expect(render().querySelector('.hero-region')!.textContent).toBe('Тернопіль');
-});
-
-test('the closing photo is the colour one', () => {
-  const img = render().querySelector<HTMLImageElement>('img.final-photo')!;
-  expect(img.getAttribute('src')).toContain('closing-800.webp');
-  expect(img.getAttribute('srcset')).toContain('closing-1333.webp 1333w');
+test('a guest answers for a group with more than one place', () => {
+  expect(isGroup({ ...base.guest, participants: ['Олег'] })).toBe(false);
+  expect(isGroup({ ...base.guest, participants: ['Олег'], plusOne: true })).toBe(true);
+  expect(isGroup(base.guest)).toBe(true);
 });

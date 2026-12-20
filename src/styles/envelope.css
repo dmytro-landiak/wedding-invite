@@ -1,114 +1,52 @@
-/* Envelope intro, ported from docs/mockup/Main.dc.html. */
-.envelope {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  background:
-    radial-gradient(50% 40% at 22% 18%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%),
-    radial-gradient(45% 35% at 82% 82%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 70%),
-    var(--noise), radial-gradient(120% 90% at 50% 40%, #F4F6F8 0%, #E1E5EA 60%, #CDD3DA 100%);
-  color: var(--ink);
-  overflow: hidden;
-}
-.envelope.is-open { display: none; }
-
-.env-stage {
-  height: 100%;
-  min-height: 560px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 56px 32px 44px;
-  text-align: center;
-}
-.env-top { margin: 0; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: var(--accent); }
-.env-bottom { margin: 0; font-family: var(--serif); font-size: 18px; }
-
-.env-btn {
-  background: none; border: none; padding: 0; margin: 0;
-  cursor: pointer; color: inherit;
-  display: flex; flex-direction: column; align-items: center; gap: 28px;
-}
-.env-btn[aria-disabled="true"] { cursor: default; }
-
-.scene { position: relative; display: block; width: 300px; height: 200px; perspective: 900px; transition: transform .5s ease-in 1.3s, opacity .5s ease-in 1.3s; }
-.back { position: absolute; inset: 0; border-radius: 6px; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .5) 0 1px, transparent 1px 7px), linear-gradient(160deg, #C9CFD6, #AEB5BE); box-shadow: 0 30px 50px -26px rgba(40, 50, 66, .55); }
-.letter {
-  position: absolute; left: 15px; top: 12px; width: 270px; height: 176px;
-  background: var(--noise), var(--card); border-radius: 4px; z-index: 2;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  color: var(--ink);
-  transition: transform .7s cubic-bezier(.2, .7, .2, 1) .7s;
-}
-.letter-kicker { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
-.letter-names { font-family: var(--display); font-style: italic; font-size: 26px; line-height: 1.2; }
-.front { position: absolute; inset: 0; background: var(--noise), linear-gradient(165deg, #FFFFFF 0%, #F2F2EF 100%); border-radius: 6px; z-index: 3; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
-.flap {
-  position: absolute; left: 0; top: 0; width: 300px; height: 118px;
-  background: var(--noise), linear-gradient(180deg, #F6F6F4 0%, #E2E2DF 100%); clip-path: polygon(0 0, 100% 0, 50% 100%);
-  transform-origin: top center; z-index: 4;
-  transition: transform .6s ease-in-out .15s, z-index 0s linear .45s;
-}
-.seal {
-  position: absolute; left: 100px; top: 68px; width: 100px; height: 100px; z-index: 5;
-  filter: drop-shadow(0 3px 3px rgba(30, 36, 46, .35)) drop-shadow(0 1px 1px rgba(30, 36, 46, .3));
-  transition: transform .3s ease-in, opacity .3s ease-in;
-}
-.seal-svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.fade { transition: opacity .4s ease; }
-
-.env-for { display: block; }
-.env-for[hidden], .env-hint[hidden] { display: none; }
-.env-for-label { display: block; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: var(--accent); }
-.env-name { display: block; min-height: 48px; margin-top: 6px; font-family: var(--display); font-style: italic; font-weight: 500; font-size: 38px; line-height: 1.2; }
-.env-name.is-in { animation: nameIn 1.2s ease-out; }
-.env-shimmer {
-  display: inline-block; width: 180px; height: 28px; margin-top: 9px; border-radius: 14px;
-  background: linear-gradient(90deg, rgba(17,18,20,.06), rgba(17,18,20,.16), rgba(17,18,20,.06));
-  background-size: 200% 100%;
-  animation: shimmer 1.2s linear infinite;
-}
-.env-hint {
-  display: inline-flex; align-items: center; min-height: 44px;
-  font-size: 13px; letter-spacing: .08em;
-  border: 1.5px solid var(--ink); border-radius: 999px; padding: 0 26px; background: rgba(255, 255, 255, .6); letter-spacing: .12em; text-transform: uppercase; font-size: 13px; font-weight: 600;
-}
-.env-msg { margin: 0; max-width: 300px; font-size: 15px; line-height: 1.6; }
-
-/* Opening: the seal breaks, the flap folds back, the letter slides up, the envelope grows and fades. */
-.is-opening .seal, .is-paused .seal { transform: scale(.4) rotate(-20deg); opacity: 0; }
-.is-opening .flap, .is-paused .flap { transform: rotateX(180deg); z-index: 1; }
-.is-opening .letter { transform: translateY(-120px); }
-.is-opening .scene { transform: translateY(40px) scale(1.25); opacity: 0; }
-.is-opening .fade, .is-paused .fade { opacity: 0; }
-
-/* Paused: data is late, the letter waits half-way out and shimmers. */
-.is-paused .letter { transform: translateY(-60px); transition-delay: 0s; animation: letterWait 1.2s ease-in-out infinite; }
-
-/* Resuming after a pause: no long delays, the rest takes half the duration. */
-.is-resuming .letter { transition-delay: 0s; }
-.is-resuming .scene { transition-delay: .4s; }
-
-@keyframes nameIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-@keyframes letterWait { 50% { box-shadow: 0 0 0 6px rgba(255,255,255,.7); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .scene, .letter, .flap, .seal, .fade { transition: none !important; }
-  .env-name.is-in, .env-shimmer, .is-paused .letter { animation: none !important; }
-}
-
-/* Bigger envelope on bigger screens: zoom scales the drawing and its animation together. */
-@media (min-width: 400px) and (min-height: 700px) { .scene { zoom: 1.12; } }
-@media (min-width: 700px) and (min-height: 760px) {
-  .scene { zoom: 1.5; }
-  .env-btn { gap: 40px; }
-  .env-top { font-size: 14px; }
-  .env-for-label { font-size: 15px; }
-  .env-name { min-height: 64px; font-size: 52px; }
-  .env-shimmer { width: 260px; height: 40px; margin-top: 14px; border-radius: 20px; }
-  .env-hint { min-height: 52px; padding: 0 32px; font-size: 15px; }
-  .env-bottom { font-size: 26px; }
-}
-@media (min-width: 1100px) and (min-height: 880px) { .scene { zoom: 1.75; } }
+/* Pearl envelope with a wax seal, ported from the approved mockup. Shapes are in % of the screen; texts and the seal in --u,
+   one mockup pixel scaled to the screen (set by src/envelope.ts). */
+.envelope{position:fixed;inset:0;z-index:50;background:#15110E}
+.e{--u:1px;--tip:55.69%;position:absolute;top:0;bottom:0;left:0;right:0;width:min(100%,430px);margin:0 auto;overflow:hidden;perspective:1100px;
+  color:#2E2D2B;font-family:'Cormorant Garamond',Georgia,serif;transition:opacity .6s ease;
+  --paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.e p{margin:0}
+.e-inside{position:absolute;inset:0;background:linear-gradient(180deg,#CFD1D4 0%,#E6E6E5 42%,#F7F6F3 100%)}
+.e-glow{position:absolute;inset:0;opacity:0;background:radial-gradient(55% 42% at 50% 22%,rgba(255,255,255,1),rgba(255,252,240,.8) 45%,rgba(255,252,240,0) 78%),repeating-conic-gradient(from 180deg at 50% 0%,rgba(255,255,255,.7) 0deg 3deg,rgba(255,255,255,0) 3deg 11deg);transition:opacity 1.2s ease}
+.spark{position:absolute;opacity:0;filter:drop-shadow(0 0 4px rgba(150,158,170,.95)) drop-shadow(0 0 1px rgba(110,118,130,.8))}
+.spark svg{display:block;width:100%;height:100%;fill:#FFFFFF}
+.e-side{position:absolute;inset:0;filter:drop-shadow(0 0 6px rgba(40,44,52,.16))}
+.e-side i{position:absolute;inset:0;background:var(--paper),linear-gradient(100deg,#FDFCFA,#EEEDE9)}
+.e-side-l i{clip-path:polygon(0 0,50% 57.11%,0 100%)}
+.e-side-r i{clip-path:polygon(100% 0,50% 57.11%,100% 100%);background:var(--paper),linear-gradient(260deg,#FDFCFA,#EEEDE9)}
+.e-bottom{position:absolute;inset:0;filter:drop-shadow(0 -5px 8px rgba(40,44,52,.13))}
+.e-bottom-shape{position:absolute;inset:0;background:var(--paper),linear-gradient(180deg,#FEFDFB 0%,#F1F0EC 100%)}
+.e-top{position:absolute;inset:0;transform-origin:50% 0;transition:transform 1.15s cubic-bezier(.55,.05,.35,1);filter:drop-shadow(0 7px 10px rgba(40,44,52,.2))}
+.e-top-shape{position:absolute;inset:0;background:var(--paper),linear-gradient(180deg,#FFFFFF 0%,#F0EFEB 100%);clip-path:polygon(0 0,100% 0,50% var(--tip))}
+.sprig{position:absolute;width:calc(150 * var(--u));height:calc(171 * var(--u))}
+.sp-bl{left:calc(4 * var(--u));bottom:calc(6 * var(--u))}
+.sp-br{right:calc(4 * var(--u));bottom:calc(6 * var(--u))}
+.sp-tl{left:calc(6 * var(--u));top:calc(8 * var(--u));width:calc(96 * var(--u));height:calc(110 * var(--u));transform:rotate(-90deg) scaleX(-1)}
+.sp-tr{right:calc(6 * var(--u));top:calc(8 * var(--u));width:calc(96 * var(--u));height:calc(110 * var(--u));transform:rotate(90deg)}
+.e-kicker{position:absolute;left:0;right:0;top:calc(64 * var(--u));padding-left:.3em;text-align:center;font:400 max(11px,calc(12.5 * var(--u)))/1 'Jost',sans-serif;letter-spacing:.3em;text-transform:uppercase}
+.e-seal{position:absolute;left:50%;top:var(--tip);width:calc(180 * var(--u));height:calc(180 * var(--u));margin:calc(-90 * var(--u)) 0 0 calc(-90 * var(--u));transition:transform .55s cubic-bezier(.3,1.7,.5,1)}
+.e-seal .seal-svg{position:relative;display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 10px rgba(62,56,46,.26)) drop-shadow(0 2px 2px rgba(62,56,46,.3));animation:sealPulse 2.8s ease-in-out infinite}
+.e-text{position:absolute;left:0;right:0;text-align:center;transition:opacity .45s ease}
+.e-for{top:calc(var(--tip) + 114 * var(--u));padding-left:.3em;font:400 max(11px,calc(12.5 * var(--u)))/1 'Jost',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#5F5B55}
+.e-name{top:calc(var(--tip) + 136 * var(--u));padding:0 12px;font:400 calc(48 * var(--u))/1.2 'Great Vibes',cursive}
+.e-msg{top:calc(var(--tip) + 118 * var(--u));padding:0 32px;font:500 max(17px,calc(20 * var(--u)))/1.4 'Cormorant Garamond',Georgia,serif}
+.envelope.is-loading .e-name:empty::before{content:"";display:block;width:calc(200 * var(--u));height:calc(30 * var(--u));margin:calc(16 * var(--u)) auto 0;border-radius:15px;
+  background:linear-gradient(90deg,rgba(46,45,43,.07) 0%,rgba(46,45,43,.16) 50%,rgba(46,45,43,.07) 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.e-tap{position:absolute;inset:0;z-index:40;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
+.e-tap[aria-disabled="true"]{cursor:default}
+.e-veil{position:absolute;inset:0;z-index:25;background:#15110E;opacity:0;transition:opacity 1.3s ease .55s;pointer-events:none}
+.e-card{position:absolute;inset:0;z-index:30;opacity:0;transform:translateY(46px) scale(.5);transform-origin:50% 40%;transition:opacity .9s ease,transform 1.3s cubic-bezier(.2,.7,.2,1);pointer-events:none;box-shadow:0 18px 40px rgba(20,18,16,.35)}
+.e-card .hero-art{width:100%;height:100%}
+.n1 .e-seal{transform:scale(1.16)}
+.n1 .e-seal .seal-svg{animation:none}
+.n1 .e-text{opacity:0}
+.n1 .e-tap{pointer-events:none}
+.n2 .e-top{transform:rotateX(180deg)}
+.n3 .e-glow{opacity:1}
+.n3 .spark{animation:twinkle 1.9s ease-in-out infinite}
+.n4 .e-card{opacity:1;transform:none}
+.n4 .e-veil{opacity:1}
+.n5.e{opacity:0;pointer-events:none}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0deg)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@keyframes sealPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion: reduce){.e,.e-top,.e-seal,.e-glow,.e-card,.e-veil,.e-text{transition:none}.spark,.e-seal .seal-svg,.envelope.is-loading .e-name:empty::before{animation:none}}

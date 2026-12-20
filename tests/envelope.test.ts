@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { envReducer, mountEnvelope, type EnvData, type EnvEvent, type EnvPhase } from '../src/envelope';
+import { envReducer, FADE_MS, mountEnvelope, OPEN_AT, type EnvData, type EnvEvent, type EnvPhase } from '../src/envelope';
 
 describe('envReducer', () => {
   test.each<[EnvPhase, EnvData, EnvEvent, EnvPhase, EnvData]>([
@@ -7,15 +7,15 @@ describe('envReducer', () => {
     ['closed', 'ready', { type: 'tap' }, 'opening', 'ready'],
     ['closed', 'not_found', { type: 'tap' }, 'closed', 'not_found'],
     ['closed', 'error', { type: 'tap' }, 'closed', 'error'],
-    ['opening', 'loading', { type: 'half' }, 'paused', 'loading'],
-    ['opening', 'ready', { type: 'half' }, 'opening', 'ready'],
-    ['opening', 'loading', { type: 'end' }, 'paused', 'loading'],
-    ['paused', 'loading', { type: 'data', data: 'ready' }, 'opening', 'ready'],
-    ['paused', 'loading', { type: 'data', data: 'not_found' }, 'closed', 'not_found'],
-    ['paused', 'loading', { type: 'data', data: 'error' }, 'closed', 'error'],
+    ['opening', 'loading', { type: 'end' }, 'waiting', 'loading'],
+    ['opening', 'ready', { type: 'end' }, 'open', 'ready'],
+    ['opening', 'loading', { type: 'data', data: 'ready' }, 'opening', 'ready'],
+    ['waiting', 'loading', { type: 'data', data: 'ready' }, 'open', 'ready'],
+    ['waiting', 'loading', { type: 'data', data: 'not_found' }, 'closed', 'not_found'],
+    ['waiting', 'loading', { type: 'data', data: 'error' }, 'closed', 'error'],
     ['opening', 'loading', { type: 'data', data: 'not_found' }, 'closed', 'not_found'],
     ['closed', 'loading', { type: 'data', data: 'ready' }, 'closed', 'ready'],
-    ['opening', 'ready', { type: 'end' }, 'open', 'ready'],
+    ['closed', 'ready', { type: 'end' }, 'closed', 'ready'],
     ['open', 'ready', { type: 'tap' }, 'open', 'ready'],
   ])('%s/%s + %o → %s/%s', (phase, data, e, toPhase, toData) => {
     expect(envReducer({ phase, data }, e)).toEqual({ phase: toPhase, data: toData });
@@ -33,7 +33,8 @@ describe('mountEnvelope', () => {
     vi.useRealTimers();
     root.remove();
   });
-  const button = () => root.querySelector('button')!;
+  const button = () => root.querySelector<HTMLButtonElement>('.e-tap')!;
+  const stage = () => root.querySelector('.e')!;
   const settled = async (p: Promise<void>) => {
     let done = false;
     p.then(() => { done = true; });
@@ -42,85 +43,111 @@ describe('mountEnvelope', () => {
     return done;
   };
 
-  test('button is labelled and shows a shimmer until the name arrives', () => {
+  test('one labelled button over the whole envelope and a shimmer until the name arrives', () => {
     mountEnvelope(root, { reducedMotion: false });
+    expect(root.querySelectorAll('button')).toHaveLength(1);
     expect(button().getAttribute('aria-label')).toBe('Відкрити запрошення');
     expect(root.classList.contains('is-loading')).toBe(true);
-    expect(root.textContent).toContain('Торкніться, щоб відкрити');
+    expect(root.textContent).toContain('Запрошення на весілля');
+    expect(root.textContent).not.toContain('Торкніться');
   });
 
-  test('the seal is an old wax impression: a wreath and two rings, no letters', () => {
+  test('the seal carries the couple\'s script initials and two twigs', () => {
     mountEnvelope(root, { reducedMotion: false });
-    const seal = root.querySelector('.seal')!;
-    expect(seal.textContent!.trim()).toBe('');
-    expect(seal.querySelectorAll('.seal-imprint .seal-leaf').length).toBeGreaterThanOrEqual(16);
-    expect(seal.querySelectorAll('.seal-imprint .seal-ring')).toHaveLength(2);
+    const letters = [...root.querySelectorAll('.e-seal text')];
+    expect(letters.map((t) => t.textContent)).toEqual(expect.arrayContaining(['Д', 'О']));
+    expect(letters.every((t) => t.getAttribute('font-family')!.includes('Great Vibes'))).toBe(true);
   });
 
-  test('showGuest shows «Для Олега та Марії» and removes is-loading', () => {
+  test('the rising card shows the first screen, hidden from screen readers', () => {
+    mountEnvelope(root, { reducedMotion: false });
+    const card = root.querySelector('.e-card .hero-art')!;
+    expect(card.getAttribute('aria-hidden')).toBe('true');
+    expect(card.querySelector('.h-names')!.textContent).toBe('Дмитро & Олена');
+    expect(card.querySelector('button')).toBeNull();
+  });
+
+  test('showGuest writes the name under «Для» and removes is-loading', () => {
     const env = mountEnvelope(root, { reducedMotion: false });
     env.showGuest('Олега та Марії');
     expect(root.querySelector('[data-env-name]')!.textContent).toBe('Олега та Марії');
-    expect(root.textContent).toContain('Для');
+    expect(root.querySelector('.e-for')!.textContent).toBe('Для');
     expect(root.classList.contains('is-loading')).toBe(false);
   });
 
-  test('tap before data pauses half-way, resumes on data and opens', async () => {
+  test('the timeline: seal, flap, sparks, card, then the page once the data is in', async () => {
     const onTap = vi.fn();
     const env = mountEnvelope(root, { reducedMotion: false, onTap });
     button().click();
     expect(onTap).toHaveBeenCalledOnce();
-    expect(root.classList.contains('is-opening')).toBe(true);
-    vi.advanceTimersByTime(925);
-    expect(root.classList.contains('is-paused')).toBe(true);
-    vi.advanceTimersByTime(5000);
+    expect(stage().classList.contains('n1')).toBe(true);
+    expect(stage().classList.contains('n2')).toBe(false);
+    vi.advanceTimersByTime(550);
+    expect(stage().classList.contains('n2')).toBe(true);
+    vi.advanceTimersByTime(700);
+    expect(stage().classList.contains('n3')).toBe(true);
+    vi.advanceTimersByTime(850);
+    expect(stage().classList.contains('n4')).toBe(true);
+    vi.advanceTimersByTime(OPEN_AT);
+    expect(root.classList.contains('is-waiting')).toBe(true);
     expect(await settled(env.opened)).toBe(false);
     env.showGuest('Олега та Марії');
-    expect(root.classList.contains('is-paused')).toBe(false);
-    expect(root.classList.contains('is-opening')).toBe(true);
-    vi.advanceTimersByTime(924);
-    expect(await settled(env.opened)).toBe(false);
-    vi.advanceTimersByTime(1);
     expect(await settled(env.opened)).toBe(true);
-    expect(root.classList.contains('is-open')).toBe(true);
+    expect(stage().classList.contains('n5')).toBe(true);
+    expect(root.hidden).toBe(false);
+    vi.advanceTimersByTime(FADE_MS);
+    expect(root.hidden).toBe(true);
   });
 
-  test('tap after data opens after the full duration', async () => {
+  test('a second tap while opening does nothing', () => {
+    const onTap = vi.fn();
+    mountEnvelope(root, { reducedMotion: false, onTap });
+    button().click();
+    button().click();
+    expect(onTap).toHaveBeenCalledOnce();
+  });
+
+  test('with the data already in, the page opens when the card has risen', async () => {
     const env = mountEnvelope(root, { reducedMotion: false });
     env.showGuest('Олега та Марії');
     button().click();
-    vi.advanceTimersByTime(1849);
+    vi.advanceTimersByTime(OPEN_AT - 1);
     expect(await settled(env.opened)).toBe(false);
     vi.advanceTimersByTime(1);
     expect(await settled(env.opened)).toBe(true);
   });
 
-  test('reduced motion with data opens right after the tap', async () => {
+  test('reduced motion opens right after the tap and hides the envelope at once', async () => {
     const env = mountEnvelope(root, { reducedMotion: true });
     env.showGuest('Олега та Марії');
     button().click();
     expect(await settled(env.opened)).toBe(true);
+    expect(root.hidden).toBe(true);
   });
 
-  test('showNotFound shows the text, hides the name and ignores taps', async () => {
+  test('showNotFound shows the text, hides «Для» and the name, ignores taps', async () => {
     const onTap = vi.fn();
     const env = mountEnvelope(root, { reducedMotion: true, onTap });
     env.showNotFound('Запрошення не знайдено.');
-    expect(root.querySelector('[data-env-msg]')!.textContent).toBe('Запрошення не знайдено.');
-    expect((root.querySelector('[data-env-msg]') as HTMLElement).hidden).toBe(false);
-    expect((root.querySelector('.env-for') as HTMLElement).hidden).toBe(true);
+    const msg = root.querySelector<HTMLElement>('[data-env-msg]')!;
+    expect(msg.textContent).toBe('Запрошення не знайдено.');
+    expect(msg.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>('.e-for')!.hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>('[data-env-name]')!.hidden).toBe(true);
     button().click();
     expect(onTap).not.toHaveBeenCalled();
     expect(await settled(env.opened)).toBe(false);
   });
 
-  test('error while paused closes the envelope with the message', () => {
+  test('an error while the card waits closes the envelope again with the message', async () => {
     const env = mountEnvelope(root, { reducedMotion: false });
     button().click();
-    vi.advanceTimersByTime(925);
+    vi.advanceTimersByTime(OPEN_AT);
     env.showError('Не вдалося завантажити.');
-    expect(root.classList.contains('is-paused')).toBe(false);
-    expect(root.classList.contains('is-opening')).toBe(false);
+    expect(root.classList.contains('is-waiting')).toBe(false);
+    expect(['n1', 'n2', 'n3', 'n4'].some((c) => stage().classList.contains(c))).toBe(false);
     expect(root.querySelector('[data-env-msg]')!.textContent).toBe('Не вдалося завантажити.');
+    vi.advanceTimersByTime(10000);
+    expect(await settled(env.opened)).toBe(false);
   });
 });

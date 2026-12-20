@@ -6,6 +6,9 @@ export interface Guest {
   plusOne: boolean;
   kids: boolean;
   stay: boolean;
+  /** Invited to the afterparty: the programme ends with «Афтепаті» instead of «Завершення святкування». */
+  afterparty: boolean;
+  /** Not shown on the page any more; kept because the sheet still has the column. */
   task: string;
 }
 
@@ -14,10 +17,12 @@ export interface Answer {
   who: string[];
   plusOneName: string;
   kidsCount: number | null;
+  /** No longer asked; always '' from this page. */
   kidsAges: string;
   transfer: 'yes' | 'no' | '';
   drinks: string[];
   songs: [string, string, string];
+  /** No longer asked; always '' from this page. */
   cottage: 'yes' | 'booked' | 'no' | '';
 }
 
@@ -25,7 +30,7 @@ export interface Contact {
   name: string;
   phone: string;
   jarUrl: string;
-  /** The couple's fundraiser for the army; '' falls back to Content.ukraine.url. */
+  /** Used for the jar button when «Банка monobank» is empty. */
   armyUrl: string;
   /** 'YYYY-MM-DD' in Kyiv time, or '' when not set. */
   albumOpen: string;
@@ -44,33 +49,30 @@ export interface Photo {
   time: string;
 }
 
-export type ProgramIcon = 'heart' | 'rings' | 'dinner' | 'music';
+/** One programme line; '\n' in a title breaks the line. */
+export interface ProgramItem {
+  time: string;
+  title: string;
+}
 
 export interface Content {
   couple: { groom: string; bride: string };
-  /** ISO date-time with offset. */
+  /** ISO date-time with offset: the gathering time, the countdown target. */
   start: string;
-  /** When the celebration ends (ISO with offset): the calendar file's end time. */
-  end: string;
+  /** Used in the link preview and the album page. */
   dateLabel: string;
-  region: string;
   invite: string;
-  venue: { name: string; address: string; about: string; mapUrl: string };
-  program: { icon: ProgramIcon; title: string; time: string }[];
-  dressCode: {
-    style: string;
-    intro: string;
-    swatches: { name: string; hex: string }[];
-    looks: { title: string; figure: 'dress' | 'suit'; text: string }[];
-    tips: string[];
-  };
-  stay: { text: string; price: string; phone: string };
-  kids: string;
-  gifts: string;
-  ukraine: { title: string; text: string; button: string; url: string };
+  venue: { name: string; place: string; about: string; mapUrl: string };
+  /** The three fixed points of the day; the fourth depends on the guest (`finale`). */
+  program: [ProgramItem, ProgramItem, ProgramItem];
+  finale: { time: string; party: string; close: string };
+  dressCode: { kicker: string; title: string; text: string };
+  stay: { title: string; text: string; button: string; url: string };
+  ukraine: { title: string; text: string; button: string };
+  rsvp: { title: string; text: string; deadline: string };
   album: { title: string; text: string };
-  closing: { title: string; text: string };
-  rsvpDeadline: string;
+  countdown: { kicker: string; title: string };
+  closing: { title: string; text: string; wait: string };
   notFound: string;
   fallbackError: string;
 }

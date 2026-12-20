@@ -1,65 +1,57 @@
 import { DRINKS, PLUS_ONE_LABEL } from '../config';
 import { esc } from '../html';
 import type { Answer, Content, Guest } from '../types';
+import { isGroup } from './render';
 
 type SubmitResult = 'ok' | 'not_found' | 'error';
 
 const MSG_ATTENDING = 'Оберіть, будь ласка, «Так» чи «Ні»';
 const MSG_WHO = 'Позначте, хто прийде';
 const MSG_FAILED = 'Не вдалося надіслати. Спробуйте ще раз за хвилину.';
+const KIDS_MAX = 20;
 
 let seq = 0;
+const uid = (name: string) => `rsvp-${name}-${++seq}`;
 
-function choice(type: 'radio' | 'checkbox', name: string, value: string, text: string, cls: string): string {
-  const id = `rsvp-${name}-${++seq}`;
-  return `<label class="${cls}" for="${id}"><input type="${type}" id="${id}" name="${name}" value="${esc(value)}"><span>${esc(text)}</span></label>`;
+/** A choice drawn as a rectangular button; the radio inside keeps it a real, keyboard-friendly form control. */
+function option(name: string, value: string, text: string): string {
+  return `<label class="opt"><input class="visually-hidden" type="radio" name="${name}" value="${esc(value)}"><span>${esc(text)}</span></label>`;
 }
 
-function field(name: string, label: string, attrs = '', type = 'text'): string {
-  const id = `rsvp-${name}-${++seq}`;
-  return `<label class="field" for="${id}"><span>${label}</span><input type="${type}" id="${id}" name="${name}" ${attrs}></label>`;
+function check(type: 'radio' | 'checkbox', name: string, value: string, text: string): string {
+  return `<label class="ck"><input type="${type}" name="${name}" value="${esc(value)}"><span>${esc(text)}</span></label>`;
 }
 
 export function renderForm(g: Guest, c: Content): string {
-  const who = [...g.participants.map((p) => choice('checkbox', 'who', p, p, 'check')),
-    ...(g.plusOne ? [choice('checkbox', 'who', PLUS_ONE_LABEL, PLUS_ONE_LABEL, 'check')] : [])].join('');
+  const group = isGroup(g);
+  const plusId = uid('plus');
   const plusOne = g.plusOne
-    ? `<div class="plus-one" hidden>${field('plusOneName', "Ім'я супутника(ці)", 'maxlength="300" autocomplete="off"')}</div>` : '';
+    ? `<div class="plus-one" hidden><label class="field" for="${plusId}"><span class="lbl">Ім'я супутника(ці)</span><input class="inp" type="text" id="${plusId}" name="plusOneName" maxlength="300" autocomplete="off"></label></div>`
+    : '';
+  const who = group
+    ? `<fieldset class="q"><legend class="lbl">Хто прийде</legend>${[...g.participants, ...(g.plusOne ? [PLUS_ONE_LABEL] : [])].map((p) => check('checkbox', 'who', p, p)).join('')}${plusOne}</fieldset>`
+    : '';
+  const kidsId = uid('kids');
   const kids = g.kids
-    ? `<fieldset class="group"><legend>Діти: скільки й вік</legend><div class="grid-2">
-        ${field('kidsCount', 'Скільки дітей', 'inputmode="numeric" min="0" max="20" placeholder="1"', 'number')}
-        ${field('kidsAges', 'Вік', 'maxlength="300" placeholder="5 років"')}
-      </div></fieldset>` : '';
-  const cottage = g.stay
-    ? `<fieldset class="group"><legend>Плануєте бронювати будиночок?</legend>
-      <p class="hint">Це для нас, щоб знати, хто залишиться на ніч. Забронювати будиночок можна за телефоном бази в блоці вище.</p><div class="pills pills-3">
-        ${choice('radio', 'cottage', 'yes', 'Так', 'pill')}${choice('radio', 'cottage', 'booked', 'Вже забронювали', 'pill')}${choice('radio', 'cottage', 'no', 'Ні', 'pill')}
-      </div></fieldset>` : '';
-  const songs = [1, 2, 3].map((i) => {
-    const id = `rsvp-song${i}-${++seq}`;
-    return `<label class="visually-hidden" for="${id}">Пісня ${i}</label><input type="text" id="${id}" name="song${i}" maxlength="300" placeholder="${i}. Виконавець — назва">`;
-  }).join('');
-
-  return `<form class="rsvp card" novalidate>
-  <fieldset class="group"><legend>Будете на святі?</legend><div class="pills">
-    ${choice('radio', 'attending', 'yes', 'Так, будемо', 'pill')}${choice('radio', 'attending', 'no', 'На жаль, ні', 'pill')}
-  </div></fieldset>
-  <div class="if-yes">
-    <fieldset class="group"><legend>Хто прийде</legend>${who}${plusOne}</fieldset>
-    ${kids}
-    <fieldset class="group"><legend>Потрібен трансфер?</legend><div class="pills">
-      ${choice('radio', 'transfer', 'yes', 'Так', 'pill')}${choice('radio', 'transfer', 'no', 'Ні, доберемось самі', 'pill')}
-    </div></fieldset>
-    <fieldset class="group"><legend>Що ви п'єте?</legend><p class="hint">Можна обрати кілька.</p><div class="grid-2 drinks">${DRINKS.map((d) => choice('checkbox', 'drinks', d, d, 'check')).join('')}</div></fieldset>
-    <fieldset class="group songs"><legend>Ваші треки для танцполу</legend>
-      <p class="hint">Під які пісні ви точно вийдете на танцпол і відірветеся? Назвіть дві-три, а ми передамо список діджею.</p>${songs}</fieldset>
-    ${cottage}
-  </div>
-  <div>
-    <p class="deadline">Відповідь чекаємо до ${esc(c.rsvpDeadline)}</p>
-    <p class="form-error" role="alert" hidden></p>
-    <button type="submit" class="btn btn-solid btn-block submit">Підтвердити</button>
-  </div>
+    ? `<div class="q"><span class="lbl" id="${kidsId}">Кількість дітей</span>
+<div class="counter" role="group" aria-labelledby="${kidsId}"><button type="button" data-kids="-1" aria-label="Менше">−</button><b data-kids-value aria-live="polite">0</b><button type="button" data-kids="1" aria-label="Більше">+</button></div>
+<input type="hidden" name="kidsCount" value="0"></div>`
+    : '';
+  const songs = [1, 2, 3].map((i) => `<input class="inp" type="text" name="song${i}" maxlength="300" placeholder="${i}. Виконавець — назва" aria-label="Пісня ${i}">`).join('');
+  const attId = uid('att');
+  return `<form class="rsvp-form" novalidate>
+<div class="q"><span class="lbl" id="${attId}">Чи будете на святі?</span>
+<div class="opts" role="radiogroup" aria-labelledby="${attId}">${option('attending', 'yes', group ? 'Так, будемо' : 'Так, буду')}${option('attending', 'no', 'На жаль, ні')}</div></div>
+<div class="if-yes">
+${who}
+${kids}
+<fieldset class="q"><legend class="lbl">Потрібен трансфер?</legend>${check('radio', 'transfer', 'yes', 'Так')}${check('radio', 'transfer', 'no', 'Ні, доберемось самі')}</fieldset>
+<fieldset class="q"><legend class="lbl">Що ви п'єте?</legend><p class="hint">Можна обрати кілька.</p><div class="grid2">${DRINKS.map((d) => check('checkbox', 'drinks', d, d)).join('')}</div></fieldset>
+<fieldset class="q songs"><legend class="lbl">Ваші треки для танцполу</legend><p class="hint">Під які пісні ви точно вийдете танцювати? Назвіть дві-три, а ми передамо список діджею.</p>${songs}</fieldset>
+</div>
+<p class="form-error" role="alert" hidden></p>
+<button type="submit" class="submit">Підтвердити</button>
+<p class="deadline">Відповідь чекаємо до ${esc(c.rsvp.deadline)}</p>
 </form>`;
 }
 
@@ -77,21 +69,26 @@ export function readForm(form: HTMLFormElement, g: Guest): Answer {
   const a: Answer = { attending, who: [], plusOneName: '', kidsCount: null, kidsAges: '', transfer: '', drinks: [],
     songs: ['', '', ''], cottage: '' };
   if (attending === 'no') return a;
-  a.who = values(form, 'who');
+  a.who = isGroup(g) ? values(form, 'who') : [...g.participants];
   if (a.who.includes(PLUS_ONE_LABEL)) a.plusOneName = value(form, 'plusOneName');
-  if (g.kids) {
-    const n = value(form, 'kidsCount');
-    a.kidsCount = n === '' || !Number.isFinite(Number(n)) ? null : Number(n);
-    a.kidsAges = value(form, 'kidsAges');
-  }
+  if (g.kids) a.kidsCount = Number(value(form, 'kidsCount')) || 0;
   a.transfer = value(form, 'transfer') as Answer['transfer'];
   a.drinks = values(form, 'drinks');
   a.songs = [value(form, 'song1'), value(form, 'song2'), value(form, 'song3')];
-  if (g.stay) a.cottage = value(form, 'cottage') as Answer['cottage'];
   return a;
 }
 
+function setKids(form: HTMLFormElement, n: number) {
+  const input = form.querySelector<HTMLInputElement>('input[name="kidsCount"]');
+  const shown = form.querySelector<HTMLElement>('[data-kids-value]');
+  if (!input || !shown) return;
+  const k = Math.max(0, Math.min(KIDS_MAX, Math.round(n) || 0));
+  input.value = String(k);
+  shown.textContent = String(k);
+}
+
 function syncVisibility(form: HTMLFormElement) {
+  form.querySelectorAll<HTMLInputElement>('.opt input').forEach((i) => i.closest('.opt')!.classList.toggle('on', i.checked));
   const yesOnly = form.querySelector<HTMLElement>('.if-yes');
   if (yesOnly) yesOnly.hidden = value(form, 'attending') === 'no';
   const plusOne = form.querySelector<HTMLElement>('.plus-one');
@@ -99,37 +96,35 @@ function syncVisibility(form: HTMLFormElement) {
 }
 
 export function fillForm(form: HTMLFormElement, a: Answer): void {
-  const check = (name: string, chosen: string[]) =>
+  const tick = (name: string, chosen: string[]) =>
     form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`).forEach((i) => { i.checked = chosen.includes(i.value); });
   const set = (name: string, v: string) => {
     const el = form.elements.namedItem(name) as HTMLInputElement | null;
     if (el && !(el instanceof RadioNodeList)) el.value = v;
   };
-  check('attending', [a.attending]);
-  check('who', a.who);
+  tick('attending', [a.attending]);
+  tick('who', a.who);
   set('plusOneName', a.plusOneName);
-  set('kidsCount', a.kidsCount == null ? '' : String(a.kidsCount));
-  set('kidsAges', a.kidsAges);
-  check('transfer', [a.transfer]);
-  check('drinks', a.drinks);
+  setKids(form, a.kidsCount ?? 0);
+  tick('transfer', [a.transfer]);
+  tick('drinks', a.drinks);
   a.songs.forEach((s, i) => set(`song${i + 1}`, s));
-  check('cottage', [a.cottage]);
   syncVisibility(form);
 }
 
-export function validateAnswer(a: Answer): string | null {
+export function validateAnswer(a: Answer, g: Guest): string | null {
   if (a.attending !== 'yes' && a.attending !== 'no') return MSG_ATTENDING;
-  if (a.attending === 'yes' && a.who.length === 0) return MSG_WHO;
+  if (a.attending === 'yes' && isGroup(g) && a.who.length === 0) return MSG_WHO;
   return null;
 }
 
 export function mountForm(root: HTMLElement, g: Guest, c: Content, initial: Answer | null,
   submit: (a: Answer) => Promise<SubmitResult>): void {
   root.innerHTML = renderForm(g, c) + `
-<div class="rsvp-thanks card center" hidden>
-  <p class="thanks-title">Дякуємо!</p>
-  <p class="body">Вашу відповідь збережено. Змінити її можна будь-коли за цим самим посиланням.</p>
-  <button type="button" class="btn btn-outline" data-edit>Змінити відповідь</button>
+<div class="rsvp-thanks" hidden>
+<p class="script thanks-title">Дякуємо!</p>
+<p>Вашу відповідь збережено. Змінити її можна будь-коли за цим самим посиланням.</p>
+<button type="button" class="btn-o" data-edit>Змінити відповідь</button>
 </div>`;
   const form = root.querySelector('form')!;
   const thanks = root.querySelector<HTMLElement>('.rsvp-thanks')!;
@@ -145,12 +140,15 @@ export function mountForm(root: HTMLElement, g: Guest, c: Content, initial: Answ
   if (initial) fillForm(form, initial);
   else syncVisibility(form);
   form.addEventListener('change', () => syncVisibility(form));
+  form.querySelectorAll<HTMLButtonElement>('[data-kids]').forEach((b) => b.addEventListener('click', () => {
+    setKids(form, Number(value(form, 'kidsCount')) + Number(b.dataset.kids));
+  }));
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (pending) return;
     const a = readForm(form, g);
-    const invalid = validateAnswer(a);
+    const invalid = validateAnswer(a, g);
     if (invalid) {
       showError(invalid);
       return;

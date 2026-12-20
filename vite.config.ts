@@ -5,7 +5,7 @@ import { CONTENT } from './src/content.ts';
 /** Sample guest for `npm run dev` with VITE_API_URL=/__mock (made-up data, not a real guest). */
 const MOCK_GUEST = {
   guest: { envelopeName: 'Олега та Марії', salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
-    plusOne: true, kids: true, stay: true, task: 'Будемо раді, якщо ви скажете тост на початку вечері' },
+    plusOne: true, kids: true, stay: true, afterparty: true, task: '' },
   answer: null,
   contact: { name: 'Олена', phone: '+380000000000', jarUrl: 'https://send.monobank.ua/jar/', armyUrl: '', albumOpen: '' },
 };

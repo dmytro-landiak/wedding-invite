@@ -1,7 +1,8 @@
 // Sheet schema and row helpers. Top-level constants use `var` so the test harness can read them.
 
 var SHEETS_ = { guests: 'Гості', answers: 'Відповіді', playlist: 'Плейлист', photos: 'Фото', settings: 'Налаштування' };
-var GUEST_HEADERS_ = ['token', 'для конверта', 'звертання', "ім'я", 'учасники', 'діти', 'житло', 'прохання', 'посилання'];
+// 'афтепаті' came later: setup() adds it to the end of an older sheet.
+var GUEST_HEADERS_ = ['token', 'для конверта', 'звертання', "ім'я", 'учасники', 'діти', 'житло', 'прохання', 'посилання', 'афтепаті'];
 var ANSWER_HEADERS_ = ['token', "ім'я", 'будуть', 'хто прийде', "ім'я супутника", 'кількість дітей', 'вік дітей', 'трансфер',
   'напої', 'харчування', 'пісня 1', 'пісня 2', 'пісня 3', 'будиночок', 'побажання', 'оновлено'];
 var PHOTO_HEADERS_ = ['час', 'token', "ім'я гостя", 'назва файла', 'id файла', 'w', 'h'];
@@ -90,6 +91,7 @@ function parseGuestRow_(row, idx) {
     plusOne: parts.some(isPlusOne_),
     kids: isYes_(cell_(row, idx, 'діти')),
     stay: isYes_(cell_(row, idx, 'житло')),
+    afterparty: isYes_(cell_(row, idx, 'афтепаті')),
     task: str_(cell_(row, idx, 'прохання')),
   };
 }

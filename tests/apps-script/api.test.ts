@@ -25,6 +25,14 @@ const post = (body: unknown) => out(gas.ctx.doPost({ postData: { contents: typeo
 const answerRows = () => gas.ss.sheet('Відповіді').data.slice(1);
 
 describe('GET', () => {
+  test('the afterparty column, added at the end of an older sheet, marks the guest', () => {
+    const guests = gas.ss.sheet('Гості').data;
+    guests[0].push('афтепаті');
+    guests[3][9] = 'так';
+    expect(get('Zz9Yy8Xx').guest.afterparty).toBe(true);
+    expect(get('k7Qx9pLm').guest.afterparty).toBe(false);
+  });
+
   test('unknown, short and empty token → not_found', () => {
     for (const g of ['zzzzzzzz', 'abc', '']) expect(get(g)).toEqual({ error: 'not_found' });
     expect(out(gas.ctx.doGet({ parameter: {} }))).toEqual({ error: 'not_found' });
@@ -35,7 +43,7 @@ describe('GET', () => {
     expect(res.mime).toBe('JSON');
     const body = JSON.parse(res.content);
     expect(body.guest).toEqual({ envelopeName: 'Олега та Марії', salutation: 'Любі', name: 'Олег та Марія',
-      participants: ['Олег', 'Марія'], plusOne: false, kids: false, stay: false, task: 'Скажіть тост' });
+      participants: ['Олег', 'Марія'], plusOne: false, kids: false, stay: false, afterparty: false, task: 'Скажіть тост' });
     expect(body.answer).toBeNull();
     expect(body.contact).toEqual({ name: 'Олена', phone: '+380000000001', jarUrl: 'https://send.monobank.ua/jar/abc',
       armyUrl: 'https://send.monobank.ua/jar/army', albumOpen: '' });

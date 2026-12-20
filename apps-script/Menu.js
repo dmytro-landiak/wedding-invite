@@ -31,7 +31,13 @@ function ensureSheet_(name, headers) {
   if (sheet.getLastRow() === 0) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
     sheet.setFrozenRows(1);
+    return sheet;
   }
+  // Columns added in a later version go to the end, so the couple's own columns and rows stay where they are.
+  var width = sheet.getLastColumn();
+  var have = sheet.getRange(1, 1, 1, width).getValues()[0].map(normHeader_);
+  var missing = headers.filter(function (h) { return have.indexOf(normHeader_(h)) < 0; });
+  if (missing.length) sheet.getRange(1, width + 1, 1, missing.length).setValues([missing]).setFontWeight('bold');
   return sheet;
 }
 
@@ -89,7 +95,7 @@ function setup() {
   ensureSheet_(SHEETS_.photos, PHOTO_HEADERS_);
   ensureSettings_(ensureSheet_(SHEETS_.settings, ['Параметр', 'Значення']));
   if (guests.getLastRow() < 2) {
-    guests.appendRow(['', 'Тестового гостя', 'Любий', 'Тестовий гість', 'Тест, +1', 'так', 'так', '', '']);
+    guests.appendRow(['', 'Тестового гостя', 'Любий', 'Тестовий гість', 'Тест, +1', 'так', 'так', '', '', 'так']);
   }
   fillLinks_();
   // Creating the album folder and touching Mail makes Google ask for every permission now, not on a guest's request.

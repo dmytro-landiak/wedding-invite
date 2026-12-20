@@ -4,7 +4,8 @@ import { loadGas, type Gas } from './harness';
 let gas: Gas;
 beforeEach(() => { gas = loadGas(); });
 
-const GUEST_HEADERS = ['token', 'для конверта', 'звертання', "ім'я", 'учасники', 'діти', 'житло', 'прохання', 'посилання'];
+const OLD_GUEST_HEADERS = ['token', 'для конверта', 'звертання', "ім'я", 'учасники', 'діти', 'житло', 'прохання', 'посилання'];
+const GUEST_HEADERS = [...OLD_GUEST_HEADERS, 'афтепаті'];
 const SITE = 'https://dmytro-landiak.github.io/wedding-invite/';
 
 test('setup creates five sheets with exact headers', () => {
@@ -15,6 +16,15 @@ test('setup creates five sheets with exact headers', () => {
   expect(gas.ss.sheet('Плейлист').data[0]).toEqual(['Пісня']);
   expect(gas.ss.sheet('Налаштування').data[0]).toEqual(['Параметр', 'Значення']);
   for (const name of ['Гості', 'Відповіді', 'Фото', 'Плейлист', 'Налаштування']) expect(gas.ss.sheet(name).frozenRows).toBe(1);
+});
+
+test('setup adds the afterparty column to an older guest sheet and keeps its rows', () => {
+  gas.ss.seed('Гості', [OLD_GUEST_HEADERS, ['Keep1234', 'Андрія', 'Любий', 'Андрій', 'Андрій', 'ні', 'так', '', 'x']]);
+  gas.ctx.setup();
+  const data = gas.ss.sheet('Гості').data;
+  expect(data[0]).toEqual(GUEST_HEADERS);
+  expect(data[1].slice(0, 7)).toEqual(['Keep1234', 'Андрія', 'Любий', 'Андрій', 'Андрій', 'ні', 'так']);
+  expect(data).toHaveLength(2);
 });
 
 test('setup adds a test guest with a link', () => {

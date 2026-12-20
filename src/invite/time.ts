@@ -28,8 +28,30 @@ export function countdownParts(target: Date, now: Date): CountdownParts | null {
   return { days, hours, minutes, seconds: left - minutes * 60 };
 }
 
+const WEEKDAYS_FROM_SUNDAY = ['Неділя', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота'];
+const MONTHS_OF = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+const kyivTime = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+const two = (n: number) => String(n).padStart(2, '0');
+const ymd = (iso: string) => kyivDate(new Date(iso)).split('-').map(Number);
+
+/** «Неділя, 13 червня, 13:00» in Kyiv time. */
+export function dateLine(iso: string): string {
+  const [y, m, d] = ymd(iso);
+  const weekday = WEEKDAYS_FROM_SUNDAY[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `${weekday}, ${d} ${MONTHS_OF[m - 1]}, ${kyivTime.format(new Date(iso))}`;
+}
+
+/** The Kyiv date as day, month and year joined by `sep`: «13.06.2027», «13 · 06 · 2027». */
+export function numericDate(iso: string, sep = '.'): string {
+  const [y, m, d] = ymd(iso);
+  return [two(d), two(m), String(y)].join(sep);
+}
+
 export interface CalendarMonth {
   title: string;
+  month: string;
+  year: number;
   weekdays: string[];
   /** Day numbers in weeks from Monday; null pads the first and last week. */
   cells: (number | null)[];
@@ -43,10 +65,13 @@ export function calendarMonth(start: string): CalendarMonth {
   const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const cells: (number | null)[] = [...Array<null>(lead).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
   while (cells.length % 7) cells.push(null);
-  return { title: `${MONTHS[m - 1]} ${y}`, weekdays: WEEKDAYS_FROM_MONDAY, cells, day: d };
+  return { title: `${MONTHS[m - 1]} ${y}`, month: MONTHS[m - 1], year: y, weekdays: WEEKDAYS_FROM_MONDAY, cells, day: d };
 }
 
-const two = (n: number) => String(n).padStart(2, '0');
+/** Countdown numbers as shown: days as is, hours, minutes and seconds with two digits. */
+export function countdownText(p: CountdownParts): { d: string; h: string; m: string; s: string } {
+  return { d: String(p.days), h: two(p.hours), m: two(p.minutes), s: two(p.seconds) };
+}
 
 /** Fills [data-cd="d|h|m|s"] inside root; with reduced motion it updates once a minute. Returns a stop function. */
 export function startCountdown(root: HTMLElement, target: Date, reducedMotion: boolean): () => void {
@@ -63,10 +88,11 @@ export function startCountdown(root: HTMLElement, target: Date, reducedMotion: b
       if (timer) clearInterval(timer);
       return false;
     }
-    set('d', String(parts.days));
-    set('h', two(parts.hours));
-    set('m', two(parts.minutes));
-    set('s', two(parts.seconds));
+    const t = countdownText(parts);
+    set('d', t.d);
+    set('h', t.h);
+    set('m', t.m);
+    set('s', t.s);
     return true;
   };
   if (tick()) timer = setInterval(tick, reducedMotion ? 60000 : 1000);

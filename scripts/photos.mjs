@@ -1,26 +1,29 @@
-// Makes the couple photo files: two WebP widths under 300 KB in the source's own proportions.
-//   hero:  public/img/hero-800/1333.webp, plus a 1200×630 JPEG for link previews (og.jpg)
-//   closing: public/img/closing-800/1333.webp, for the closing block
-// Usage: node scripts/photos.mjs hero <input image> [preview centre, 0..1 of the height; default: sharp's attention crop]
-//        node scripts/photos.mjs closing <input image>
+// Makes the couple photos for the invitation page.
+//   node scripts/photos.mjs <role> <input image>
+//     one WebP in public/img/couple/<role>.webp, at most 1600 px on the long side and under 300 KB;
+//     roles: hero, sunset, grass, close, kiss, hands (where each is used: src/invite/render.ts)
+//   node scripts/photos.mjs og <input image> [preview centre, 0..1 of the height; default: sharp's attention crop]
+//     the 1200×630 JPEG for link previews, public/img/og.jpg
 import sharp from 'sharp';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 
+const ROLES = ['hero', 'sunset', 'grass', 'close', 'kiss', 'hands'];
 const MAX_BYTES = 300 * 1024;
-const [kind, input, centreArg] = process.argv.slice(2);
+const [role, input, centreArg] = process.argv.slice(2);
 const ogCenter = centreArg === undefined ? null : Number(centreArg);
-if (!['hero', 'closing'].includes(kind) || !input || (ogCenter !== null && !(ogCenter >= 0 && ogCenter <= 1))) {
-  console.error('Usage: node scripts/photos.mjs hero|closing <input image> [preview centre 0..1]');
+if (!input || ![...ROLES, 'og'].includes(role) || (ogCenter !== null && !(ogCenter >= 0 && ogCenter <= 1))) {
+  console.error(`Usage: node scripts/photos.mjs ${ROLES.join('|')} <input image>\n       node scripts/photos.mjs og <input image> [centre 0..1]`);
   process.exit(1);
 }
-mkdirSync('public/img', { recursive: true });
 
-async function webp(width, out) {
+async function webp(out) {
   for (let quality = 80; quality >= 30; quality -= 5) {
-    const buf = await sharp(input).rotate().resize({ width, withoutEnlargement: true }).webp({ quality }).toBuffer();
+    const buf = await sharp(input).rotate()
+      .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true }).webp({ quality }).toBuffer();
     if (buf.length <= MAX_BYTES) {
       await sharp(buf).toFile(out);
-      console.log(`${out}: ${Math.round(buf.length / 1024)} KB, quality ${quality}`);
+      const { width, height } = await sharp(buf).metadata();
+      console.log(`${out}: ${width}×${height}, ${Math.round(buf.length / 1024)} KB, quality ${quality}`);
       return;
     }
   }
@@ -40,11 +43,9 @@ async function preview() {
   console.log('public/img/og.jpg');
 }
 
-await webp(800, `public/img/${kind}-800.webp`);
-await webp(1333, `public/img/${kind}-1333.webp`);
-if (kind === 'hero') {
+if (role === 'og') {
   await preview();
-  for (const old of [800, 1333]) rmSync(`public/img/couple-${old}.webp`, { force: true });
 } else {
-  for (const old of [800, 1333]) rmSync(`public/img/final-${old}.webp`, { force: true });
+  mkdirSync('public/img/couple', { recursive: true });
+  await webp(`public/img/couple/${role}.webp`);
 }

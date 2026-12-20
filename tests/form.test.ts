@@ -4,10 +4,11 @@ import { fillForm, mountForm, readForm, renderForm, validateAnswer } from '../sr
 import type { Answer, Guest } from '../src/types';
 
 const full: Guest = { envelopeName: 'Олега та Марії', salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
-  plusOne: true, kids: true, stay: true, task: '' };
-const plain: Guest = { ...full, plusOne: false, kids: false, stay: false };
-const answer: Answer = { attending: 'yes', who: ['Марія', 'Супутник(ця)'], plusOneName: 'Іра', kidsCount: 2, kidsAges: '3 і 5',
-  transfer: 'no', drinks: ['Ігристе', 'Віскі', 'Безалкогольне'], songs: ['Без бою', '', 'Dancing Queen'], cottage: 'booked' };
+  plusOne: true, kids: true, stay: true, afterparty: false, task: '' };
+const couple: Guest = { ...full, plusOne: false, kids: false, stay: false };
+const single: Guest = { ...couple, envelopeName: 'Олега', salutation: 'Любий', name: 'Олег', participants: ['Олег'] };
+const answer: Answer = { attending: 'yes', who: ['Марія', 'Супутник(ця)'], plusOneName: 'Іра', kidsCount: 2, kidsAges: '',
+  transfer: 'no', drinks: ['Ігристе', 'Віскі', 'Безалкогольне'], songs: ['Без бою', '', 'Dancing Queen'], cottage: '' };
 
 function form(g: Guest) {
   const root = document.createElement('div');
@@ -15,51 +16,70 @@ function form(g: Guest) {
   document.body.append(root);
   return root.querySelector('form')!;
 }
+const choose = (f: HTMLFormElement, value: 'yes' | 'no') => {
+  const input = f.querySelector<HTMLInputElement>(`input[name="attending"][value="${value}"]`)!;
+  input.checked = true;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+};
+const options = (f: HTMLFormElement) => [...f.querySelectorAll('.opt')].map((o) => o.textContent);
 
 beforeEach(() => { document.body.innerHTML = ''; });
 
 describe('renderForm', () => {
-  test('guest without kids and stay has no such fields', () => {
-    const f = form(plain);
-    expect(f.querySelector('[name="kidsCount"]')).toBeNull();
-    expect(f.querySelector('[name="cottage"]')).toBeNull();
-    expect(f.querySelector('[name="plusOneName"]')).toBeNull();
+  test('two answer buttons, worded for a group or for one person', () => {
+    expect(options(form(couple))).toEqual(['Так, будемо', 'На жаль, ні']);
+    expect(options(form(single))).toEqual(['Так, буду', 'На жаль, ні']);
+    expect(options(form({ ...single, plusOne: true }))).toEqual(['Так, будемо', 'На жаль, ні']);
   });
 
-  test('guest with +1, kids and stay has them', () => {
-    const f = form(full);
-    expect(f.querySelector('input[name="who"][value="Супутник(ця)"]')).not.toBeNull();
-    expect(f.querySelector('[name="plusOneName"]')).not.toBeNull();
-    expect(f.querySelector('[name="kidsCount"]')).not.toBeNull();
-    expect([...f.querySelectorAll<HTMLInputElement>('[name="cottage"]')].map((i) => i.value)).toEqual(['yes', 'booked', 'no']);
-    expect([...f.querySelectorAll<HTMLInputElement>('[name="who"]')].map((i) => i.value)).toEqual(['Олег', 'Марія', 'Супутник(ця)']);
+  test('«Хто прийде» only for a group', () => {
+    expect(form(single).querySelector('[name="who"]')).toBeNull();
+    expect([...form(couple).querySelectorAll<HTMLInputElement>('[name="who"]')].map((i) => i.value)).toEqual(['Олег', 'Марія']);
+    expect([...form(full).querySelectorAll<HTMLInputElement>('[name="who"]')].map((i) => i.value)).toEqual(['Олег', 'Марія', 'Супутник(ця)']);
+    expect(form(full).querySelector('[name="plusOneName"]')).not.toBeNull();
+    expect(form(couple).querySelector('[name="plusOneName"]')).toBeNull();
   });
 
-  test('drinks with the strong ones by name, and the spec labels', () => {
+  test('a children counter only with the kids flag, and no ages or cottage question', () => {
+    expect(form(couple).querySelector('[name="kidsCount"]')).toBeNull();
     const f = form(full);
+    expect(f.querySelector<HTMLInputElement>('[name="kidsCount"]')!.value).toBe('0');
+    expect(f.textContent).toContain('Кількість дітей');
+    expect(f.querySelector('[name="kidsAges"], [name="cottage"]')).toBeNull();
+    expect(f.textContent).not.toContain('будиночок');
+  });
+
+  test('the counter stays between 0 and 20', () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    mountForm(root, full, CONTENT, null, vi.fn());
+    const f = root.querySelector('form')!;
+    const minus = f.querySelector<HTMLButtonElement>('[data-kids="-1"]')!;
+    const plus = f.querySelector<HTMLButtonElement>('[data-kids="1"]')!;
+    minus.click();
+    expect(f.querySelector('[data-kids-value]')!.textContent).toBe('0');
+    plus.click();
+    plus.click();
+    expect(f.querySelector<HTMLInputElement>('[name="kidsCount"]')!.value).toBe('2');
+    for (let i = 0; i < 30; i++) plus.click();
+    expect(f.querySelector('[data-kids-value]')!.textContent).toBe('20');
+  });
+
+  test('transfer, eight drinks and three songs; the deadline under the button', () => {
+    const f = form(full);
+    expect([...f.querySelectorAll<HTMLInputElement>('[name="transfer"]')].map((i) => i.value)).toEqual(['yes', 'no']);
+    expect(f.textContent).toContain('Ні, доберемось самі');
     expect([...f.querySelectorAll<HTMLInputElement>('[name="drinks"]')].map((i) => i.value))
       .toEqual(['Біле вино', 'Червоне вино', 'Ігристе', 'Віскі', 'Ром', 'Джин', 'Горілка', 'Безалкогольне']);
-    for (const t of ['Будете на святі?', 'Хто прийде', 'Діти: скільки й вік', 'Потрібен трансфер?', "Що ви п'єте?",
-      'Ваші треки для танцполу', 'Плануєте бронювати будиночок?', 'Ні, доберемось самі', 'Вже забронювали']) {
-      expect(f.textContent).toContain(t);
-    }
-    expect(f.textContent).not.toContain('харчуванні');
-    expect(f.textContent).not.toContain('Побажання');
-    expect(f.querySelector('[name="food"], [name="wishes"]')).toBeNull();
+    expect(f.querySelectorAll('input[name^="song"]')).toHaveLength(3);
     expect(f.querySelector('button[type="submit"]')!.textContent).toBe('Підтвердити');
-  });
-
-  test('the cottage question says it is for the couple, booking goes through the base', () => {
-    const f = form(full);
-    const group = f.querySelector('[name="cottage"]')!.closest('fieldset')!;
-    expect(group.querySelector('.hint')!.textContent).toBe(
-      'Це для нас, щоб знати, хто залишиться на ніч. Забронювати будиночок можна за телефоном бази в блоці вище.');
+    expect(f.querySelector('.deadline')!.textContent).toBe(`Відповідь чекаємо до ${CONTENT.rsvp.deadline}`);
   });
 
   test('every field has a label', () => {
     const f = form(full);
-    for (const el of f.querySelectorAll<HTMLElement>('input, textarea, select')) {
-      const labelled = el.closest('label') || f.querySelector(`label[for="${el.id}"]`);
+    for (const el of f.querySelectorAll<HTMLInputElement>('input:not([type="hidden"]), textarea, select')) {
+      const labelled = el.closest('label') || f.querySelector(`label[for="${el.id}"]`) || el.getAttribute('aria-label');
       expect(labelled, el.getAttribute('name') ?? '').toBeTruthy();
     }
   });
@@ -70,29 +90,61 @@ describe('read and fill', () => {
     const f = form(full);
     fillForm(f, answer);
     expect(readForm(f, full)).toEqual(answer);
+    expect(f.querySelector('.opt.on')!.textContent).toBe('Так, будемо');
+  });
+
+  test('a single guest answers for themself', () => {
+    const f = form(single);
+    choose(f, 'yes');
+    expect(readForm(f, single).who).toEqual(['Олег']);
+    expect(readForm(f, single).kidsCount).toBeNull();
   });
 
   test('fillForm skips names the form does not have', () => {
-    const f = form(plain);
+    const f = form(couple);
     expect(() => fillForm(f, { ...answer, who: ['Олег', 'Видалений'] })).not.toThrow();
     const checked = [...f.querySelectorAll<HTMLInputElement>('[name="who"]:checked')].map((i) => i.value);
     expect(checked).toEqual(['Олег']);
   });
 
-  test('"no" hides the yes-only fields and reads them empty', () => {
+  test('an old answer with kids ages and a cottage choice fills without them', () => {
     const f = form(full);
-    fillForm(f, { ...answer, attending: 'no' });
+    fillForm(f, { ...answer, kidsAges: '3 і 5', cottage: 'booked' });
+    expect(readForm(f, full)).toEqual(answer);
+  });
+
+  test('«На жаль, ні» hides everything else and reads it empty', () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    mountForm(root, full, CONTENT, answer, vi.fn());
+    const f = root.querySelector('form')!;
+    choose(f, 'no');
     expect(f.querySelector<HTMLElement>('.if-yes')!.hidden).toBe(true);
+    expect(f.querySelector('.opt.on')!.textContent).toBe('На жаль, ні');
     expect(readForm(f, full)).toEqual({ attending: 'no', who: [], plusOneName: '', kidsCount: null, kidsAges: '', transfer: '',
       drinks: [], songs: ['', '', ''], cottage: '' });
+  });
+
+  test('the companion name field shows once the companion is ticked', () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    mountForm(root, full, CONTENT, null, vi.fn());
+    const f = root.querySelector('form')!;
+    const field = f.querySelector<HTMLElement>('.plus-one')!;
+    expect(field.hidden).toBe(true);
+    const box = f.querySelector<HTMLInputElement>('input[name="who"][value="Супутник(ця)"]')!;
+    box.checked = true;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(field.hidden).toBe(false);
   });
 });
 
 test('validateAnswer', () => {
-  expect(validateAnswer({ ...answer, attending: '' })).toBe('Оберіть, будь ласка, «Так» чи «Ні»');
-  expect(validateAnswer({ ...answer, who: [] })).toBe('Позначте, хто прийде');
-  expect(validateAnswer({ ...answer, attending: 'no', who: [] })).toBeNull();
-  expect(validateAnswer(answer)).toBeNull();
+  expect(validateAnswer({ ...answer, attending: '' }, full)).toBe('Оберіть, будь ласка, «Так» чи «Ні»');
+  expect(validateAnswer({ ...answer, who: [] }, full)).toBe('Позначте, хто прийде');
+  expect(validateAnswer({ ...answer, attending: 'no', who: [] }, full)).toBeNull();
+  expect(validateAnswer({ ...answer, who: ['Олег'] }, single)).toBeNull();
+  expect(validateAnswer(answer, full)).toBeNull();
 });
 
 describe('mountForm', () => {
