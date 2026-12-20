@@ -31,3 +31,11 @@ test('it comes before the font stylesheet, which would hold it back', () => {
 test('without a guest code it asks nothing', () => {
   for (const search of ['', '?g=abc', '?x=k7Qx9pLm']) expect(run(search).fetchFn).not.toHaveBeenCalled();
 });
+
+test('the script font is never drawn in a stand-in font first, so the seal letters do not change while it loads', () => {
+  const links = [...html.matchAll(/href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"/g)].map((m) => m[1].replaceAll('&amp;', '&'));
+  const vibes = links.filter((l) => l.includes('Great+Vibes'));
+  expect(vibes).toHaveLength(1);
+  expect(vibes[0]).toContain('display=block');
+  expect(links.filter((l) => !l.includes('Great+Vibes')).every((l) => l.includes('display=swap'))).toBe(true);
+});
