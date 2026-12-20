@@ -123,7 +123,6 @@ body { margin: 0; background: #15110E; }
 /* ---- Answer form ---- */
 .lv section.rsvp{padding:72px 28px 40px;text-align:left}
 .rsvp h2{font-size:43px;line-height:1.08}
-.rsvp .sub{margin-top:12px;color:var(--soft);font-size:18.5px;line-height:1.45}
 .rsvp fieldset{min-width:0;margin:0;padding:0;border:0}
 .rsvp legend{padding:0}
 .rsvp .q{margin-top:30px}

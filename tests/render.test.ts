@@ -27,6 +27,13 @@ test('sections follow the approved mockup', () => {
   expect(root.querySelector('#rsvp')).not.toBeNull();
 });
 
+test('the RSVP block goes from its title straight to the questions', () => {
+  const rsvp = render().querySelector('[data-block="rsvp"]')!;
+  expect(text(rsvp, 'h2')).toBe('Підтвердіть присутність');
+  expect(rsvp.querySelector('.sub')).toBeNull();
+  expect(rsvp.textContent).not.toContain('заповніть анкету');
+});
+
 test('first screen: the couple, the date and the music player', () => {
   const hero = render().querySelector('[data-block="hero"]')!;
   expect(text(hero, '.h-names')).toBe('Дмитро & Олена');

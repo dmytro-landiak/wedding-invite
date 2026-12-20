@@ -73,7 +73,7 @@ describe('renderForm', () => {
       .toEqual(['Біле вино', 'Червоне вино', 'Ігристе', 'Віскі', 'Ром', 'Джин', 'Горілка', 'Безалкогольне']);
     expect(f.querySelectorAll('input[name^="song"]')).toHaveLength(3);
     expect(f.querySelector('button[type="submit"]')!.textContent).toBe('Підтвердити');
-    expect(f.querySelector('.deadline')!.textContent).toBe(`Відповідь чекаємо до ${CONTENT.rsvp.deadline}`);
+    expect(f.querySelector('.deadline')!.textContent).toBe('Відповідь чекаємо до 1 березня');
   });
 
   test('every field has a label', () => {

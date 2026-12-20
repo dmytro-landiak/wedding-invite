@@ -132,7 +132,6 @@ ${jar ? `<a class="btn-o jar" href="${esc(jar)}" target="_blank" rel="noopener">
 function rsvp(c: Content): string {
   return `<section class="satin rsvp" data-block="rsvp">
 <h2 class="script">${esc(c.rsvp.title)}</h2>
-<p class="sub">${esc(c.rsvp.text)}</p>
 <div id="rsvp"></div>
 </section>`;
 }

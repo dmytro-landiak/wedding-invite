@@ -69,7 +69,7 @@ export interface Content {
   dressCode: { kicker: string; title: string; text: string };
   stay: { title: string; text: string; button: string; url: string };
   ukraine: { title: string; text: string; button: string };
-  rsvp: { title: string; text: string; deadline: string };
+  rsvp: { title: string; deadline: string };
   album: { title: string; text: string };
   countdown: { kicker: string; title: string };
   closing: { title: string; text: string; wait: string };
