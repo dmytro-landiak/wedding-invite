@@ -22,7 +22,7 @@ html.env-up,html.env-up body{overflow:hidden}
 .e-top-shape{position:absolute;inset:0;background:var(--paper),linear-gradient(180deg,#FFFFFF 0%,#F0EFEB 100%);clip-path:polygon(0 0,100% 0,50% var(--tip))}
 .sprig{position:absolute;width:calc(150 * var(--u));height:calc(171 * var(--u))}
 /* The sprigs grow in first, while the guest's name is on its way: the stem draws from its base, then the leaves and the
-   two flowers come out; the top pair a little later. src/envelope.ts holds the writing back until SPRIGS_MS. */
+   two flowers come out; the top pair a little later. src/envelope.ts brings the seal in after SPRIGS_MS. */
 .sp-stem{stroke-dasharray:1;animation:spStem .9s cubic-bezier(.4,0,.2,1) both}
 .sprig g>path:not(.sp-stem){animation:spBud .8s ease .35s both}
 .sprig circle{animation:spBud .6s ease .6s both}
@@ -48,9 +48,11 @@ html[data-layout="split"] .sp-tr{left:100%;transform:translate(calc(-70 * var(--
 .e-seal{position:absolute;left:50%;top:var(--tip);width:calc(180 * var(--u));height:calc(180 * var(--u));margin:calc(-90 * var(--u)) 0 0 calc(-90 * var(--u));transition:transform .55s cubic-bezier(.3,1.7,.5,1)}
 .e-seal .seal-svg{position:relative;display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 10px rgba(62,56,46,.26)) drop-shadow(0 2px 2px rgba(62,56,46,.3))}
 .e-text{position:absolute;left:0;right:0;text-align:center;transition:opacity .6s ease}
-/* Blank until the guest's name and the fonts are in (src/envelope.ts), so nothing pops in while the page loads. */
-.e-kicker,.seal-svg{transition:opacity .6s ease}
-.envelope.is-blank :is(.e-kicker,.e-text,.seal-svg){opacity:0}
+/* The envelope fills in steps (src/envelope.ts): the seal after the sprigs, the writing once the guest's name is in. */
+.e-kicker{transition:opacity .6s ease}
+.seal-svg{transition:opacity .7s ease}
+.envelope.no-seal .seal-svg{opacity:0}
+.envelope.is-blank :is(.e-kicker,.e-text){opacity:0}
 .e-for{top:calc(var(--tip) + 114 * var(--u));padding-left:.3em;font:400 max(11px,calc(12.5 * var(--u)))/1 'Jost',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#5F5B55}
 .e-name{top:calc(var(--tip) + 136 * var(--u));padding:0 12px;font:400 calc(48 * var(--u))/1.2 'Great Vibes',cursive}
 .e-msg{top:calc(var(--tip) + 118 * var(--u));padding:0 32px;font:500 max(17px,calc(20 * var(--u)))/1.4 'Cormorant Garamond',Georgia,serif}

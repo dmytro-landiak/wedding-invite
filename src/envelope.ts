@@ -34,11 +34,12 @@ export const STAGES: [string, number][] = [['n1', 0], ['n2', 550], ['n3', 1250],
 export const OPEN_AT = 4200;
 /** How long the fade takes before the envelope is hidden. */
 export const FADE_MS = 700;
-/** The writing and the seal wait for the guest's name and its fonts, then fade in together; after this long they show
- *  anyway, with a shimmer where the name will be. */
+/** The envelope fills in three steps: the corner sprigs grow (src/styles/envelope.css), the seal fades in after
+ *  SPRIGS_MS once its letters' font is in, and the writing at least SEAL_MS later, once the guest's name and its fonts are
+ *  in. After REVEAL_MAX_MS everything shows anyway, with a shimmer where the name will be. */
+export const SPRIGS_MS = 1100;
+export const SEAL_MS = 700;
 export const REVEAL_MAX_MS = 4000;
-/** The corner sprigs grow first (src/styles/envelope.css); the writing never comes before this. */
-export const SPRIGS_MS = 1300;
 /** The mockup's envelope is 390 px wide and needs about 700 px of height for its texts. */
 const DESIGN_W = 390;
 const DESIGN_H = 700;
@@ -66,7 +67,7 @@ function documentFonts(doc: Document) {
     const fonts = doc.fonts as FontFaceSet | undefined;
     if (!fonts) return Promise.resolve();
     return Promise.all([
-      fonts.load("400 48px 'Great Vibes'", `ДО${text}`),
+      fonts.load("400 48px 'Great Vibes'", `D&O${text}`),
       fonts.load("400 12px 'Jost'", 'ЗАПРОШЕННЯ НА ВЕСІЛЛЯ ДЛЯ'),
       fonts.load("500 20px 'Cormorant Garamond'", text),
     ]);
@@ -101,7 +102,7 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
   // The page is drawn under the envelope as soon as its data comes; it must not scroll until the envelope is gone.
   const html = root.ownerDocument.documentElement;
   html.classList.add('env-up');
-  root.classList.add('envelope', 'is-loading', 'is-blank');
+  root.classList.add('envelope', 'is-loading', 'is-blank', 'no-seal');
   root.innerHTML = template();
   const stage = root.querySelector<HTMLElement>('.e')!;
   const button = root.querySelector<HTMLButtonElement>('.e-tap')!;
@@ -119,19 +120,23 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
   window.addEventListener('resize', fit);
 
   // On a first visit the name takes a couple of seconds, and the script font may come later still: rather than let
-  // the seal letters and the name pop in one by one, everything written on the envelope appears at once.
+  // the seal letters and the name pop in, the envelope fills in steps that leave the request time to answer.
   const loadFonts = opts.loadFonts ?? documentFonts(root.ownerDocument);
+  const wait = (ms: number) => new Promise<void>((ok) => {
+    if (opts.reducedMotion) ok();
+    else setTimeout(ok, ms);
+  });
+  const showSeal = () => root.classList.remove('no-seal');
   const reveal = () => {
     clearTimeout(revealCap);
+    showSeal();
     root.classList.remove('is-blank');
   };
   const revealCap = setTimeout(reveal, REVEAL_MAX_MS);
-  const sprigsGrown = new Promise<void>((ok) => {
-    if (opts.reducedMotion) ok();
-    else setTimeout(ok, SPRIGS_MS);
-  });
+  const sealShown = Promise.all([wait(SPRIGS_MS), loadFonts('').catch(() => {})]).then(showSeal);
+  const writingMayCome = sealShown.then(() => wait(SEAL_MS));
   const revealWith = (text: string) => {
-    Promise.all([loadFonts(text).catch(() => {}), sprigsGrown]).then(reveal);
+    Promise.all([loadFonts(text).catch(() => {}), writingMayCome]).then(reveal);
   };
 
   const clearTimers = () => {
