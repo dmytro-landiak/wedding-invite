@@ -191,4 +191,14 @@ body { margin: 0; background: #15110E; }
 .fl{position:absolute;fill:var(--tan);animation:floaty 7s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 
+/* ---- Tablets and computers: src/layout.ts sets data-layout and --z, the scale of the 390 px design ---- */
+html[data-layout="column"] .lv{width:390px;max-width:none;zoom:var(--z)}
+html[data-layout="column"] .lv .hero-art{height:calc(100svh / var(--z))}
+html[data-layout="split"] .lv{width:calc(390px * var(--z));max-width:none;margin:0 0 0 auto}
+html[data-layout="split"] .lv>:not(.hero){zoom:var(--z)}
+html[data-layout="split"] .lv>section.hero{position:fixed;top:0;bottom:0;left:0;right:calc(390px * var(--z))}
+html[data-layout="split"] .lv .hero-art{height:100%;min-height:0}
+html[data-layout="split"] .lv .hero-art>:not(.h-bg):not(.h-shade){zoom:var(--z)}
+html[data-layout="split"] .lv .h-bg{object-position:50% 34%}
+
 @media (prefers-reduced-motion: reduce){.h-scroll i,.h-wave rect,.h-player.on .h-wave rect,.cal-grid .on::after,.fl{animation:none}.opt{transition:none}}

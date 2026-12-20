@@ -25,7 +25,7 @@ export function heroArt(c: Content, interactive: boolean): string {
     ? `<button type="button" class="h-btn" aria-label="Музика" aria-pressed="false">${PLAY}${PAUSE}</button>`
     : `<span class="h-btn">${PLAY}${PAUSE}</span>`;
   return `<div class="hero-art"${interactive ? '' : ' aria-hidden="true"'}>
-<img class="h-bg" src="${heroPhoto()}" width="1067" height="1600" alt="${interactive ? `${esc(groom)} і ${esc(bride)}` : ''}" decoding="async"${interactive ? '' : ' fetchpriority="high"'}>
+<img class="h-bg" src="${heroPhoto()}" width="1067" height="1600" alt="${interactive ? `${esc(groom)} і ${esc(bride)}` : ''}" fetchpriority="high">
 <div class="h-shade"></div>
 <p class="h-side">${names} · ${date} · Nashe · Охримівці</p>
 <p class="h-names">${names}</p>

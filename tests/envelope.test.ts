@@ -45,6 +45,7 @@ describe('mountEnvelope', () => {
 
   test('one labelled button over the whole envelope and a shimmer until the name arrives', () => {
     mountEnvelope(root, { reducedMotion: false });
+    expect(document.documentElement.classList.contains('env-up')).toBe(true);
     expect(root.querySelectorAll('button')).toHaveLength(1);
     expect(button().getAttribute('aria-label')).toBe('Відкрити запрошення');
     expect(root.classList.contains('is-loading')).toBe(true);
@@ -94,6 +95,9 @@ describe('mountEnvelope', () => {
     env.showGuest('Олега та Марії');
     expect(await settled(env.opened)).toBe(true);
     expect(stage().classList.contains('n5')).toBe(true);
+    // The envelope turns see-through while the card fades, so the page shows under it instead of a dark screen.
+    expect(root.classList.contains('is-open')).toBe(true);
+    expect(document.documentElement.classList.contains('env-up')).toBe(false);
     expect(root.hidden).toBe(false);
     vi.advanceTimersByTime(FADE_MS);
     expect(root.hidden).toBe(true);

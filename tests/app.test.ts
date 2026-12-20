@@ -56,14 +56,16 @@ test('unknown token → not-found text and an empty page', async () => {
   expect(app().innerHTML).toBe('');
 });
 
-test('guest data → the page opens after the tap', async () => {
+test('guest data → the page waits under the envelope and opens after the tap', async () => {
   vi.stubGlobal('fetch', reply(data));
   const done = start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document });
   await named();
-  expect(app().hidden).toBe(true);
+  // Already drawn under the envelope, so its photo is ready when the envelope fades; the page cannot scroll yet.
+  expect(app().hidden).toBe(false);
+  expect(document.documentElement.classList.contains('env-up')).toBe(true);
   tap();
   await done;
-  expect(app().hidden).toBe(false);
+  expect(document.documentElement.classList.contains('env-up')).toBe(false);
   expect(app().querySelector('.greet-name')!.textContent).toBe('Олег та Марія!');
   expect(app().querySelector('#rsvp form')).not.toBeNull();
   expect(app().querySelector('[data-cd="d"]')!.textContent).toMatch(/^\d+$/);

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { PG_H } from '../src/invite/art';
-import { HEART_Y, initHeart, pointAtY, readingY } from '../src/invite/heart';
+import { GLIDE, glide, HEART_Y, initHeart, lengthAtY, readingY } from '../src/invite/heart';
 import { HEART_START } from '../src/invite/render';
 
 describe('readingY', () => {
@@ -14,16 +14,37 @@ describe('readingY', () => {
   });
 });
 
-describe('pointAtY', () => {
-  test('finds the point of a downward path at the given height', () => {
+describe('lengthAtY', () => {
+  test('finds how far along a downward path it reaches the given height', () => {
     // A straight line from (0,0) to (100,200): y = 2x.
+    const total = Math.hypot(100, 200);
     const path = {
-      getTotalLength: () => Math.hypot(100, 200),
-      getPointAtLength: (l: number) => ({ x: (l / Math.hypot(100, 200)) * 100, y: (l / Math.hypot(100, 200)) * 200 }),
+      getTotalLength: () => total,
+      getPointAtLength: (l: number) => ({ x: (l / total) * 100, y: (l / total) * 200 }),
     } as unknown as SVGPathElement;
-    const p = pointAtY(path, 120);
-    expect(p.y).toBeCloseTo(120, 1);
-    expect(p.x).toBeCloseTo(60, 1);
+    expect(lengthAtY(path, 120)).toBeCloseTo(total * 0.6, 1);
+  });
+});
+
+describe('glide', () => {
+  test('moves part of the way towards the target and never past it', () => {
+    const next = glide(0, 100, 16);
+    expect(next).toBeGreaterThan(0);
+    expect(next).toBeLessThan(100);
+    expect(glide(100, 0, 16)).toBeGreaterThan(0);
+  });
+
+  test('ends in the same place for one long frame or two short ones', () => {
+    expect(glide(glide(0, 20, 50), 20, 50)).toBeCloseTo(glide(0, 20, 100), 5);
+  });
+
+  test('never goes faster than the speed limit', () => {
+    expect(glide(0, 5000, 100)).toBeCloseTo(GLIDE.maxSpeed * 100, 5);
+    expect(glide(5000, 0, 100)).toBeCloseTo(5000 - GLIDE.maxSpeed * 100, 5);
+  });
+
+  test('settles on the target once it is close', () => {
+    expect(glide(99.8, 100, 16)).toBe(100);
   });
 });
 

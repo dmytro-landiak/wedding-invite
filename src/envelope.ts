@@ -78,6 +78,9 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
   let resolveOpened!: () => void;
   const opened = new Promise<void>((ok) => { resolveOpened = ok; });
 
+  // The page is drawn under the envelope as soon as its data comes; it must not scroll until the envelope is gone.
+  const html = root.ownerDocument.documentElement;
+  html.classList.add('env-up');
   root.classList.add('envelope', 'is-loading');
   root.innerHTML = template();
   const stage = root.querySelector<HTMLElement>('.e')!;
@@ -115,6 +118,8 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
 
   const finish = () => {
     stage.classList.add('n5');
+    root.classList.add('is-open');
+    html.classList.remove('env-up');
     window.removeEventListener('resize', fit);
     resolveOpened();
     if (opts.reducedMotion) root.hidden = true;

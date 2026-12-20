@@ -1,7 +1,10 @@
 /* Pearl envelope with a wax seal, ported from the approved mockup. Shapes are in % of the screen; texts and the seal in --u,
    one mockup pixel scaled to the screen (set by src/envelope.ts). */
+html.env-up,html.env-up body{overflow:hidden}
 .envelope{position:fixed;inset:0;z-index:50;background:#15110E}
-.e{--u:1px;--tip:55.69%;position:absolute;top:0;bottom:0;left:0;right:0;width:min(100%,430px);margin:0 auto;overflow:hidden;perspective:1100px;
+/* While the card fades, the page (the same first screen) shows through instead of the dark backing. */
+.envelope.is-open{background:transparent;pointer-events:none}
+.e{--u:1px;--tip:55.69%;position:absolute;top:0;bottom:0;left:0;right:0;width:min(100%,var(--ew,430px));margin:0 auto;overflow:hidden;perspective:1100px;
   color:#2E2D2B;font-family:'Cormorant Garamond',Georgia,serif;transition:opacity .6s ease;
   --paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .e p{margin:0}
@@ -36,6 +39,7 @@
 .e-veil{position:absolute;inset:0;z-index:25;background:#15110E;opacity:0;transition:opacity 1.3s ease .55s;pointer-events:none}
 .e-card{position:absolute;inset:0;z-index:30;opacity:0;transform:translateY(46px) scale(.5);transform-origin:50% 40%;transition:opacity .9s ease,transform 1.3s cubic-bezier(.2,.7,.2,1);pointer-events:none;box-shadow:0 18px 40px rgba(20,18,16,.35)}
 .e-card .hero-art{width:100%;height:100%}
+.e-card .hero-art>:not(.h-bg):not(.h-shade){zoom:var(--z,1)}
 .n1 .e-seal{transform:scale(1.16)}
 .n1 .e-seal .seal-svg{animation:none}
 .n1 .e-text{opacity:0}

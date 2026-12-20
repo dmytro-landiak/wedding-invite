@@ -63,7 +63,7 @@ describe('programme', () => {
 
   test('four points, the last one closes the evening', () => {
     expect(items(render())).toEqual([
-      ['13:00', 'Збір гостейі фуршет'], ['14:00', 'Церемонія'], ['15:00', 'Банкет'], ['22:00', 'Завершеннясвяткування'],
+      ['13:00', 'Збір гостейі фуршет'], ['14:00', 'Церемонія'], ['15:30', 'Банкет'], ['22:00', 'Завершеннясвяткування'],
     ]);
     expect(render().querySelectorAll('.pg-l br')).toHaveLength(2);
   });

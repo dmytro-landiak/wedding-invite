@@ -15,7 +15,7 @@ export const CONTENT: Content = {
   program: [
     { time: '13:00', title: 'Збір гостей\nі фуршет' },
     { time: '14:00', title: 'Церемонія' },
-    { time: '15:00', title: 'Банкет' },
+    { time: '15:30', title: 'Банкет' },
   ],
   finale: { time: '22:00', party: 'Афтепаті', close: 'Завершення\nсвяткування' },
   dressCode: {
@@ -37,7 +37,7 @@ export const CONTENT: Content = {
   rsvp: {
     title: 'Підтвердіть присутність',
     text: 'Будь ласка, заповніть анкету, щоб ми все підготували саме для вас.',
-    deadline: '[дата]',
+    deadline: '1 травня',
   },
   album: {
     title: 'Спільний альбом',

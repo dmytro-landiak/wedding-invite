@@ -57,12 +57,13 @@ export async function start({ search, reducedMotion, doc, storage = null, track 
   const d = res.data;
   app.innerHTML = renderInvite(CONTENT, d, token, new Date());
   mountForm(app.querySelector<HTMLElement>('#rsvp')!, d.guest, CONTENT, d.answer, (a) => submitAnswer(token, a));
+  // Shown under the opaque envelope right away, so the first screen's photo is painted before the envelope fades.
+  app.hidden = false;
   song.sync();
   envelope.showGuest(d.guest.envelopeName);
   saveName(storage, token, d.guest.envelopeName);
 
   await envelope.opened;
-  app.hidden = false;
   initHeart(app, { reducedMotion });
   startCountdown(app, new Date(CONTENT.start), reducedMotion);
 }
