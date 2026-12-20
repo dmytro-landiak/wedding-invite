@@ -34,6 +34,9 @@ export const STAGES: [string, number][] = [['n1', 0], ['n2', 550], ['n3', 1250],
 export const OPEN_AT = 4200;
 /** How long the fade takes before the envelope is hidden. */
 export const FADE_MS = 700;
+/** The writing and the seal wait for the guest's name and its fonts, then fade in together; after this long they show
+ *  anyway, with a shimmer where the name will be. */
+export const REVEAL_MAX_MS = 4000;
 /** The mockup's envelope is 390 px wide and needs about 700 px of height for its texts. */
 const DESIGN_W = 390;
 const DESIGN_H = 700;
@@ -51,6 +54,21 @@ export interface EnvelopeOptions {
   reducedMotion: boolean;
   /** Runs inside the tap: the place to start the music, which browsers allow only from a gesture. */
   onTap?: () => void;
+  /** Settles once the envelope's fonts can draw this text; the default asks document.fonts. */
+  loadFonts?: (text: string) => Promise<unknown>;
+}
+
+/** The faces the envelope writes in (src/styles/envelope.css), with the text each has to draw. */
+function documentFonts(doc: Document) {
+  return (text: string): Promise<unknown> => {
+    const fonts = doc.fonts as FontFaceSet | undefined;
+    if (!fonts) return Promise.resolve();
+    return Promise.all([
+      fonts.load("400 48px 'Great Vibes'", `ДО${text}`),
+      fonts.load("400 12px 'Jost'", 'ЗАПРОШЕННЯ НА ВЕСІЛЛЯ ДЛЯ'),
+      fonts.load("500 20px 'Cormorant Garamond'", text),
+    ]);
+  };
 }
 
 function template(): string {
@@ -81,7 +99,7 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
   // The page is drawn under the envelope as soon as its data comes; it must not scroll until the envelope is gone.
   const html = root.ownerDocument.documentElement;
   html.classList.add('env-up');
-  root.classList.add('envelope', 'is-loading');
+  root.classList.add('envelope', 'is-loading', 'is-blank');
   root.innerHTML = template();
   const stage = root.querySelector<HTMLElement>('.e')!;
   const button = root.querySelector<HTMLButtonElement>('.e-tap')!;
@@ -97,6 +115,18 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
   };
   fit();
   window.addEventListener('resize', fit);
+
+  // On a first visit the name takes a couple of seconds, and the script font may come later still: rather than let
+  // the seal letters and the name pop in one by one, everything written on the envelope appears at once.
+  const loadFonts = opts.loadFonts ?? documentFonts(root.ownerDocument);
+  const reveal = () => {
+    clearTimeout(revealCap);
+    root.classList.remove('is-blank');
+  };
+  const revealCap = setTimeout(reveal, REVEAL_MAX_MS);
+  const revealWith = (text: string) => {
+    loadFonts(text).catch(() => {}).then(reveal);
+  };
 
   const clearTimers = () => {
     timers.forEach(clearTimeout);
@@ -165,21 +195,25 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
     forEl.hidden = true;
     nameEl.hidden = true;
     button.setAttribute('aria-disabled', 'true');
+    revealWith(text);
   };
 
   button.addEventListener('click', () => {
     if (state.phase !== 'closed' || (state.data !== 'loading' && state.data !== 'ready')) return;
     opts.onTap?.();
+    reveal();
     dispatch({ type: 'tap' });
   });
 
   return {
     showGuest(envelopeName) {
       nameEl.textContent = envelopeName;
+      revealWith(envelopeName);
       dispatch({ type: 'data', data: 'ready' });
     },
     previewName(envelopeName) {
       nameEl.textContent = envelopeName;
+      revealWith(envelopeName);
     },
     showNotFound(text) {
       showMessage(text);

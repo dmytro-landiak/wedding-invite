@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { envReducer, FADE_MS, mountEnvelope, OPEN_AT, type EnvData, type EnvEvent, type EnvPhase } from '../src/envelope';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { envReducer, FADE_MS, mountEnvelope, OPEN_AT, REVEAL_MAX_MS, type EnvData, type EnvEvent, type EnvPhase } from '../src/envelope';
 
 describe('envReducer', () => {
   test.each<[EnvPhase, EnvData, EnvEvent, EnvPhase, EnvData]>([
@@ -66,6 +68,69 @@ describe('mountEnvelope', () => {
     expect(card.getAttribute('aria-hidden')).toBe('true');
     expect(card.querySelector('.h-names')!.textContent).toBe('Дмитро & Олена');
     expect(card.querySelector('button')).toBeNull();
+  });
+
+  describe('the writing and the seal appear together, once the name and its fonts are in', () => {
+    const blank = () => root.classList.contains('is-blank');
+    const flush = () => vi.advanceTimersByTimeAsync(0);
+
+    test('hidden while the name or the fonts are still coming, then shown at once', async () => {
+      let fontsIn!: () => void;
+      const loadFonts = vi.fn(() => new Promise<void>((ok) => { fontsIn = ok; }));
+      const env = mountEnvelope(root, { reducedMotion: false, loadFonts });
+      expect(blank()).toBe(true);
+      await flush();
+      expect(blank()).toBe(true);
+      env.showGuest('Олега та Марії');
+      expect(loadFonts).toHaveBeenCalledWith('Олега та Марії');
+      await flush();
+      expect(blank()).toBe(true);
+      fontsIn();
+      await flush();
+      expect(blank()).toBe(false);
+    });
+
+    test('a name saved from an earlier visit shows them straight away', async () => {
+      const env = mountEnvelope(root, { reducedMotion: false });
+      env.previewName('Олега та Марії');
+      await flush();
+      expect(blank()).toBe(false);
+    });
+
+    test('so does the not-found message', async () => {
+      const env = mountEnvelope(root, { reducedMotion: false });
+      env.showNotFound('Посилання не знайдено');
+      await flush();
+      expect(blank()).toBe(false);
+    });
+
+    test('fonts that fail to load do not keep them hidden', async () => {
+      const env = mountEnvelope(root, { reducedMotion: false, loadFonts: () => Promise.reject(new Error('offline')) });
+      env.showGuest('Олега та Марії');
+      await flush();
+      expect(blank()).toBe(false);
+    });
+
+    test('a slow answer shows them anyway, with the shimmer in place of the name', async () => {
+      mountEnvelope(root, { reducedMotion: false });
+      await vi.advanceTimersByTimeAsync(REVEAL_MAX_MS - 1);
+      expect(blank()).toBe(true);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(blank()).toBe(false);
+      expect(root.classList.contains('is-loading')).toBe(true);
+    });
+
+    test('a tap shows them at once', () => {
+      mountEnvelope(root, { reducedMotion: false });
+      button().click();
+      expect(blank()).toBe(false);
+    });
+
+    test('envelope.css hides the kicker, the seal and the texts while blank', () => {
+      const css = readFileSync(join(__dirname, '../src/styles/envelope.css'), 'utf8');
+      const rule = /\.envelope\.is-blank\s*:is\(([^)]*)\)\{opacity:0/.exec(css);
+      expect(rule?.[1].split(',').sort()).toEqual(['.e-kicker', '.e-text', '.seal-svg']);
+    });
   });
 
   test('showGuest writes the name under «Для» and removes is-loading', () => {
