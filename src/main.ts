@@ -2,7 +2,6 @@ import './styles/envelope.css';
 import './styles/page.css';
 import { start } from './app';
 import { watchLayout } from './layout';
-import { localStore } from './nameCache';
 
 /** Loaded only when the guest taps the envelope, so a guest who never opens it downloads no music. */
 const song = new Audio();
@@ -17,6 +16,5 @@ void start({
   search: location.search,
   reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   doc: document,
-  storage: localStore(),
   track: song,
 });

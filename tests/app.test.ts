@@ -37,7 +37,7 @@ const tap = () => document.querySelector<HTMLButtonElement>('.e-tap')!.click();
 const until = async (cond: () => boolean) => {
   for (let i = 0; i < 50 && !cond(); i++) await new Promise((ok) => setTimeout(ok, 0));
 };
-const named = () => until(() => document.querySelector('[data-env-name]')!.textContent === 'Олега та Марії');
+const loaded = () => until(() => !app().hidden);
 
 test('no token → not-found text and an empty page', async () => {
   const fetchMock = reply(data);
@@ -59,7 +59,7 @@ test('unknown token → not-found text and an empty page', async () => {
 test('guest data → the page waits under the envelope and opens after the tap', async () => {
   vi.stubGlobal('fetch', reply(data));
   const done = start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document });
-  await named();
+  await loaded();
   // Already drawn under the envelope, so its photo is ready when the envelope fades; the page cannot scroll yet.
   expect(app().hidden).toBe(false);
   expect(document.documentElement.classList.contains('env-up')).toBe(true);
@@ -75,7 +75,7 @@ test('the tap starts the song and the hero button pauses it', async () => {
   vi.stubGlobal('fetch', reply(data));
   const track = fakeTrack();
   const done = start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document, track });
-  await named();
+  await loaded();
   tap();
   await done;
   expect(track.plays).toBe(1);
@@ -89,47 +89,12 @@ test('the tap starts the song and the hero button pauses it', async () => {
   expect(player.querySelector('button')!.getAttribute('aria-pressed')).toBe('false');
 });
 
-test('a returning guest sees the saved envelope name before the server answers', async () => {
-  localStorage.clear();
+test('the envelope shows no guest name, the page under it does', async () => {
   vi.stubGlobal('fetch', reply(data));
-  const first = start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document, storage: localStorage });
-  await named();
-  tap();
-  await first;
-
-  document.body.innerHTML = '<div id="envelope"></div><main id="app" hidden></main>';
-  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
-  void start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document, storage: localStorage });
-  expect(document.querySelector('[data-env-name]')!.textContent).toBe('Олега та Марії');
-  expect(app().hidden).toBe(true);
-});
-
-test('a saved name belongs to its own link only', async () => {
-  localStorage.clear();
-  localStorage.setItem('wi:env-name:k7Qx9pLm', 'Олега та Марії');
-  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
-  void start({ search: '?g=zzzzzzzz', reducedMotion: true, doc: document, storage: localStorage });
-  expect(document.querySelector('[data-env-name]')!.textContent).toBe('');
-});
-
-test('an unknown link forgets its saved name', async () => {
-  localStorage.clear();
-  localStorage.setItem('wi:env-name:zzzzzzzz', 'Старе ім’я');
-  vi.stubGlobal('fetch', reply({ error: 'not_found' }));
-  await start({ search: '?g=zzzzzzzz', reducedMotion: true, doc: document, storage: localStorage });
-  expect(msg().textContent).toBe(CONTENT.notFound);
-  expect(localStorage.getItem('wi:env-name:zzzzzzzz')).toBeNull();
-});
-
-test('blocked storage does not break the page', async () => {
-  const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); },
-    removeItem: () => { throw new Error('blocked'); } } as unknown as Storage;
-  vi.stubGlobal('fetch', reply(data));
-  const done = start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document, storage: blocked });
-  await named();
-  tap();
-  await done;
-  expect(app().hidden).toBe(false);
+  void start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document });
+  await loaded();
+  expect(document.getElementById('envelope')!.textContent).not.toContain('Олег');
+  expect(app().querySelector('.greet-name')!.textContent).toBe('Олег та Марія!');
 });
 
 test('tapping the envelope starts loading the hero photo', async () => {
@@ -137,7 +102,7 @@ test('tapping the envelope starts loading the hero photo', async () => {
   vi.stubGlobal('Image', class { src = ''; constructor() { made.push(this); } });
   vi.stubGlobal('fetch', reply(data));
   const done = start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document });
-  await named();
+  await loaded();
   tap();
   await done;
   expect(made).toHaveLength(1);

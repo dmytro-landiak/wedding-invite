@@ -34,20 +34,16 @@ export const STAGES: [string, number][] = [['n1', 0], ['n2', 550], ['n3', 1250],
 export const OPEN_AT = 4200;
 /** How long the fade takes before the envelope is hidden. */
 export const FADE_MS = 700;
-/** The envelope fills in three steps: the corner sprigs grow (src/styles/envelope.css), the seal fades in after
- *  SPRIGS_MS once its letters' font is in, and the writing at least SEAL_MS later, once the guest's name and its fonts are
- *  in. After REVEAL_MAX_MS everything shows anyway, with a shimmer where the name will be. */
-export const SPRIGS_MS = 1100;
-export const SEAL_MS = 700;
-export const REVEAL_MAX_MS = 4000;
+/** The envelope shows whole once the fonts of its kicker and its seal letters are in, so nothing on it changes after it
+ *  appears; only the corner sprigs then grow (src/styles/envelope.css). After this long it shows anyway. */
+export const FONT_WAIT_MS = 1500;
 /** The mockup's envelope is 390 px wide and needs about 700 px of height for its texts. */
 const DESIGN_W = 390;
 const DESIGN_H = 700;
 
 export interface EnvelopeController {
-  showGuest(envelopeName: string): void;
-  /** Shows a name saved from an earlier visit; the envelope still waits for fresh data. */
-  previewName(envelopeName: string): void;
+  /** The guest's data is in: a tap now opens the invitation. */
+  ready(): void;
   showNotFound(text: string): void;
   showError(text: string): void;
   opened: Promise<void>;
@@ -57,19 +53,18 @@ export interface EnvelopeOptions {
   reducedMotion: boolean;
   /** Runs inside the tap: the place to start the music, which browsers allow only from a gesture. */
   onTap?: () => void;
-  /** Settles once the envelope's fonts can draw this text; the default asks document.fonts. */
-  loadFonts?: (text: string) => Promise<unknown>;
+  /** Settles once the envelope's fonts are in; the default asks document.fonts. */
+  loadFonts?: () => Promise<unknown>;
 }
 
-/** The faces the envelope writes in (src/styles/envelope.css), with the text each has to draw. */
+/** The faces the envelope writes in (src/styles/envelope.css): the seal letters and the kicker. */
 function documentFonts(doc: Document) {
-  return (text: string): Promise<unknown> => {
+  return (): Promise<unknown> => {
     const fonts = doc.fonts as FontFaceSet | undefined;
     if (!fonts) return Promise.resolve();
     return Promise.all([
-      fonts.load("400 48px 'Great Vibes'", `D&O${text}`),
-      fonts.load("400 12px 'Jost'", 'ЗАПРОШЕННЯ НА ВЕСІЛЛЯ ДЛЯ'),
-      fonts.load("500 20px 'Cormorant Garamond'", text),
+      fonts.load("400 48px 'Great Vibes'", 'D&O'),
+      fonts.load("400 12px 'Jost'", 'ЗАПРОШЕННЯ НА ВЕСІЛЛЯ'),
     ]);
   };
 }
@@ -84,8 +79,6 @@ function template(): string {
   <div class="e-side e-side-r"><i></i></div>
   <div class="e-bottom"><div class="e-bottom-shape" style="clip-path:${ENVELOPE_BOTTOM};-webkit-clip-path:${ENVELOPE_BOTTOM}">${SPRIGS}</div></div>
   <div class="e-top"><div class="e-top-shape">${SPRIGS_TOP}<p class="e-kicker">Запрошення на весілля</p></div><div class="e-seal">${SEAL}</div></div>
-  <p class="e-text e-for">Для</p>
-  <p class="e-text e-name" data-env-name></p>
   <p class="e-text e-msg" data-env-msg role="status" hidden></p>
   <div class="e-veil"></div>
   <div class="e-card">${heroArt(CONTENT, false)}</div>
@@ -102,12 +95,10 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
   // The page is drawn under the envelope as soon as its data comes; it must not scroll until the envelope is gone.
   const html = root.ownerDocument.documentElement;
   html.classList.add('env-up');
-  root.classList.add('envelope', 'is-loading', 'is-blank', 'no-seal');
+  root.classList.add('envelope', 'is-loading', 'is-blank');
   root.innerHTML = template();
   const stage = root.querySelector<HTMLElement>('.e')!;
   const button = root.querySelector<HTMLButtonElement>('.e-tap')!;
-  const nameEl = root.querySelector<HTMLElement>('[data-env-name]')!;
-  const forEl = root.querySelector<HTMLElement>('.e-for')!;
   const msgEl = root.querySelector<HTMLElement>('[data-env-msg]')!;
 
   // Texts and the seal scale with the screen, so a short phone still sees the whole envelope.
@@ -119,25 +110,14 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
   fit();
   window.addEventListener('resize', fit);
 
-  // On a first visit the name takes a couple of seconds, and the script font may come later still: rather than let
-  // the seal letters and the name pop in, the envelope fills in steps that leave the request time to answer.
-  const loadFonts = opts.loadFonts ?? documentFonts(root.ownerDocument);
-  const wait = (ms: number) => new Promise<void>((ok) => {
-    if (opts.reducedMotion) ok();
-    else setTimeout(ok, ms);
-  });
-  const showSeal = () => root.classList.remove('no-seal');
-  const reveal = () => {
-    clearTimeout(revealCap);
-    showSeal();
+  // The seal letters and the kicker would pop in when their fonts arrive, so the envelope waits for them and appears
+  // whole; the sprigs hold still until then.
+  const show = () => {
+    clearTimeout(fontWait);
     root.classList.remove('is-blank');
   };
-  const revealCap = setTimeout(reveal, REVEAL_MAX_MS);
-  const sealShown = Promise.all([wait(SPRIGS_MS), loadFonts('').catch(() => {})]).then(showSeal);
-  const writingMayCome = sealShown.then(() => wait(SEAL_MS));
-  const revealWith = (text: string) => {
-    Promise.all([loadFonts(text).catch(() => {}), writingMayCome]).then(reveal);
-  };
+  const fontWait = setTimeout(show, FONT_WAIT_MS);
+  (opts.loadFonts ?? documentFonts(root.ownerDocument))().catch(() => {}).then(show);
 
   const clearTimers = () => {
     timers.forEach(clearTimeout);
@@ -203,28 +183,18 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
   const showMessage = (text: string) => {
     msgEl.textContent = text;
     msgEl.hidden = false;
-    forEl.hidden = true;
-    nameEl.hidden = true;
     button.setAttribute('aria-disabled', 'true');
-    revealWith(text);
   };
 
   button.addEventListener('click', () => {
     if (state.phase !== 'closed' || (state.data !== 'loading' && state.data !== 'ready')) return;
     opts.onTap?.();
-    reveal();
     dispatch({ type: 'tap' });
   });
 
   return {
-    showGuest(envelopeName) {
-      nameEl.textContent = envelopeName;
-      revealWith(envelopeName);
+    ready() {
       dispatch({ type: 'data', data: 'ready' });
-    },
-    previewName(envelopeName) {
-      nameEl.textContent = envelopeName;
-      revealWith(envelopeName);
     },
     showNotFound(text) {
       showMessage(text);

@@ -7,13 +7,11 @@ import { heroPhoto } from './invite/hero';
 import { music, type Track } from './invite/music';
 import { renderInvite } from './invite/render';
 import { startCountdown } from './invite/time';
-import { forgetName, readName, saveName } from './nameCache';
 
 export interface StartEnv {
   search: string;
   reducedMotion: boolean;
   doc: Document;
-  storage?: Storage | null;
   /** The background song; null plays nothing. */
   track?: Track | null;
 }
@@ -24,7 +22,7 @@ function preloadHero() {
   img.src = heroPhoto();
 }
 
-export async function start({ search, reducedMotion, doc, storage = null, track = null }: StartEnv): Promise<void> {
+export async function start({ search, reducedMotion, doc, track = null }: StartEnv): Promise<void> {
   doc.documentElement.classList.add('js');
   const app = doc.getElementById('app')!;
   const song = music(track, doc);
@@ -41,11 +39,8 @@ export async function start({ search, reducedMotion, doc, storage = null, track 
     envelope.showNotFound(CONTENT.notFound);
     return;
   }
-  const saved = readName(storage, token);
-  if (saved) envelope.previewName(saved);
   const res = await fetchGuest(token);
   if (res.status === 'not_found') {
-    forgetName(storage, token);
     envelope.showNotFound(CONTENT.notFound);
     return;
   }
@@ -60,8 +55,7 @@ export async function start({ search, reducedMotion, doc, storage = null, track 
   // Shown under the opaque envelope right away, so the first screen's photo is painted before the envelope fades.
   app.hidden = false;
   song.sync();
-  envelope.showGuest(d.guest.envelopeName);
-  saveName(storage, token, d.guest.envelopeName);
+  envelope.ready();
 
   await envelope.opened;
   initHeart(app, { reducedMotion });

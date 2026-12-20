@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=390, viewport-fit=cover">
 <!-- Phones keep the 390 px design edge to edge; tablets and computers use their own width (src/layout.ts scales the page). -->
 <script>if (Math.min(screen.width, screen.height) > 500) document.querySelector('meta[name="viewport"]').content = 'width=device-width, initial-scale=1, viewport-fit=cover';</script>
-<!-- The envelope waits for the guest's name and the backend takes a couple of seconds, so the request starts here,
-     before the fonts and scripts load; src/api.ts picks it up. -->
+<!-- The page under the envelope needs the guest's data and the backend takes a couple of seconds, so the request starts
+     here, before the fonts and scripts load; src/api.ts picks it up. -->
 <script>
 (function () {
   var m = /[?&]g=([A-Za-z0-9]{8,})/.exec(location.search);

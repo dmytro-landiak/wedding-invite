@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { envReducer, FADE_MS, mountEnvelope, OPEN_AT, REVEAL_MAX_MS, SEAL_MS, SPRIGS_MS, type EnvData, type EnvEvent, type EnvPhase } from '../src/envelope';
+import { envReducer, FADE_MS, FONT_WAIT_MS, mountEnvelope, OPEN_AT, type EnvData, type EnvEvent, type EnvPhase } from '../src/envelope';
 
 describe('envReducer', () => {
   test.each<[EnvPhase, EnvData, EnvEvent, EnvPhase, EnvData]>([
@@ -45,7 +45,7 @@ describe('mountEnvelope', () => {
     return done;
   };
 
-  test('one labelled button over the whole envelope and a shimmer until the name arrives', () => {
+  test('one labelled button over the whole envelope, the kicker, and no «Для» or guest name', () => {
     mountEnvelope(root, { reducedMotion: false });
     expect(document.documentElement.classList.contains('env-up')).toBe(true);
     expect(root.querySelectorAll('button')).toHaveLength(1);
@@ -53,6 +53,8 @@ describe('mountEnvelope', () => {
     expect(root.classList.contains('is-loading')).toBe(true);
     expect(root.textContent).toContain('Запрошення на весілля');
     expect(root.textContent).not.toContain('Торкніться');
+    expect(root.textContent).not.toContain('Для');
+    expect(root.querySelector('[data-env-name]')).toBeNull();
   });
 
   test('the seal carries the couple\'s script initials and two twigs', () => {
@@ -71,100 +73,48 @@ describe('mountEnvelope', () => {
     expect(card.querySelector('button')).toBeNull();
   });
 
-  describe('the envelope fills in three steps: the sprigs, the seal, then the writing once the name is in', () => {
+  describe('the envelope shows whole once its fonts are in; only the sprigs grow', () => {
     const blank = () => root.classList.contains('is-blank');
-    const noSeal = () => root.classList.contains('no-seal');
     const flush = () => vi.advanceTimersByTimeAsync(0);
 
-    test('the seal after the sprigs, the writing after the seal', async () => {
-      const env = mountEnvelope(root, { reducedMotion: false });
-      env.showGuest('Олега та Марії');
-      expect(noSeal()).toBe(true);
+    test('hidden until the kicker\'s and the seal\'s fonts are in, then shown at once', async () => {
+      let fontsIn!: () => void;
+      const loadFonts = vi.fn(() => new Promise<void>((ok) => { fontsIn = ok; }));
+      mountEnvelope(root, { reducedMotion: false, loadFonts });
       expect(blank()).toBe(true);
-      await vi.advanceTimersByTimeAsync(SPRIGS_MS - 1);
-      expect(noSeal()).toBe(true);
-      await vi.advanceTimersByTimeAsync(1);
-      expect(noSeal()).toBe(false);
+      await flush();
       expect(blank()).toBe(true);
-      await vi.advanceTimersByTimeAsync(SEAL_MS - 1);
-      expect(blank()).toBe(true);
-      await vi.advanceTimersByTimeAsync(1);
-      expect(blank()).toBe(false);
-    });
-
-    test('a name that comes later shows as soon as it is in', async () => {
-      const env = mountEnvelope(root, { reducedMotion: false });
-      await vi.advanceTimersByTimeAsync(SPRIGS_MS + SEAL_MS + 500);
-      expect(noSeal()).toBe(false);
-      expect(blank()).toBe(true);
-      env.showGuest('Олега та Марії');
+      fontsIn();
       await flush();
       expect(blank()).toBe(false);
     });
 
-    test('the seal waits for its letters\' font, the writing for the name\'s', async () => {
-      const pending = new Map<string, () => void>();
-      const loadFonts = vi.fn((text: string) => new Promise<void>((ok) => { pending.set(text, ok); }));
-      const env = mountEnvelope(root, { reducedMotion: false, loadFonts });
-      env.showGuest('Олега та Марії');
-      await vi.advanceTimersByTimeAsync(SPRIGS_MS + SEAL_MS);
-      expect(noSeal()).toBe(true);
-      pending.get('')!();
+    test('it does not wait for the guest data', async () => {
+      mountEnvelope(root, { reducedMotion: false });
       await flush();
-      expect(noSeal()).toBe(false);
-      await vi.advanceTimersByTimeAsync(SEAL_MS);
-      expect(blank()).toBe(true);
-      pending.get('Олега та Марії')!();
-      await flush();
-      expect(blank()).toBe(false);
-    });
-
-    test('without motion nothing grows, so a known name shows everything straight away', async () => {
-      const env = mountEnvelope(root, { reducedMotion: true });
-      env.previewName('Олега та Марії');
-      await flush();
-      expect(noSeal()).toBe(false);
-      expect(blank()).toBe(false);
-    });
-
-    test('the not-found message comes the same way', async () => {
-      const env = mountEnvelope(root, { reducedMotion: false });
-      env.showNotFound('Посилання не знайдено');
-      await vi.advanceTimersByTimeAsync(SPRIGS_MS + SEAL_MS);
-      expect(blank()).toBe(false);
-    });
-
-    test('fonts that fail to load do not keep anything hidden', async () => {
-      const env = mountEnvelope(root, { reducedMotion: false, loadFonts: () => Promise.reject(new Error('offline')) });
-      env.showGuest('Олега та Марії');
-      await vi.advanceTimersByTimeAsync(SPRIGS_MS + SEAL_MS);
-      expect(noSeal()).toBe(false);
-      expect(blank()).toBe(false);
-    });
-
-    test('a slow answer shows the writing anyway, with the shimmer in place of the name', async () => {
-      mountEnvelope(root, { reducedMotion: false, loadFonts: () => new Promise(() => {}) });
-      await vi.advanceTimersByTimeAsync(REVEAL_MAX_MS - 1);
-      expect(noSeal()).toBe(true);
-      expect(blank()).toBe(true);
-      await vi.advanceTimersByTimeAsync(1);
-      expect(noSeal()).toBe(false);
       expect(blank()).toBe(false);
       expect(root.classList.contains('is-loading')).toBe(true);
     });
 
-    test('a tap shows everything at once', () => {
-      mountEnvelope(root, { reducedMotion: false });
-      button().click();
-      expect(noSeal()).toBe(false);
+    test('fonts that fail to load do not keep it hidden', async () => {
+      mountEnvelope(root, { reducedMotion: false, loadFonts: () => Promise.reject(new Error('offline')) });
+      await flush();
       expect(blank()).toBe(false);
     });
 
-    test('envelope.css hides the seal and, separately, the kicker and the texts', () => {
+    test('slow fonts: it shows after FONT_WAIT_MS anyway', async () => {
+      mountEnvelope(root, { reducedMotion: false, loadFonts: () => new Promise(() => {}) });
+      await vi.advanceTimersByTimeAsync(FONT_WAIT_MS - 1);
+      expect(blank()).toBe(true);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(blank()).toBe(false);
+    });
+
+    test('envelope.css hides it while blank and holds the sprigs until then; nothing else fades in', () => {
       const css = readFileSync(join(__dirname, '../src/styles/envelope.css'), 'utf8');
-      const rule = /\.envelope\.is-blank\s*:is\(([^)]*)\)\{opacity:0/.exec(css);
-      expect(rule?.[1].split(',').sort()).toEqual(['.e-kicker', '.e-text']);
-      expect(css).toMatch(/\.envelope\.no-seal \.seal-svg\{opacity:0/);
+      expect(css).toMatch(/\.envelope\.is-blank \.e\{visibility:hidden\}/);
+      expect(css).toMatch(/\.envelope\.is-blank \.sprig \*\{animation-play-state:paused\}/);
+      expect(css).not.toMatch(/no-seal|\.is-blank :is\(|\.e-name|\.e-for/);
     });
 
     test('on a wide screen every sprig is bigger and lies along its edge', () => {
@@ -191,11 +141,9 @@ describe('mountEnvelope', () => {
     });
   });
 
-  test('showGuest writes the name under «Для» and removes is-loading', () => {
+  test('ready() ends the loading state', () => {
     const env = mountEnvelope(root, { reducedMotion: false });
-    env.showGuest('Олега та Марії');
-    expect(root.querySelector('[data-env-name]')!.textContent).toBe('Олега та Марії');
-    expect(root.querySelector('.e-for')!.textContent).toBe('Для');
+    env.ready();
     expect(root.classList.contains('is-loading')).toBe(false);
   });
 
@@ -215,7 +163,7 @@ describe('mountEnvelope', () => {
     vi.advanceTimersByTime(OPEN_AT);
     expect(root.classList.contains('is-waiting')).toBe(true);
     expect(await settled(env.opened)).toBe(false);
-    env.showGuest('Олега та Марії');
+    env.ready();
     expect(await settled(env.opened)).toBe(true);
     expect(stage().classList.contains('n5')).toBe(true);
     // The envelope turns see-through while the card fades, so the page shows under it instead of a dark screen.
@@ -240,7 +188,7 @@ describe('mountEnvelope', () => {
 
   test('with the data already in, the page opens when the card has risen', async () => {
     const env = mountEnvelope(root, { reducedMotion: false });
-    env.showGuest('Олега та Марії');
+    env.ready();
     button().click();
     vi.advanceTimersByTime(OPEN_AT - 1);
     expect(await settled(env.opened)).toBe(false);
@@ -250,7 +198,7 @@ describe('mountEnvelope', () => {
 
   test('reduced motion opens right after the tap and hides the envelope at once', async () => {
     const env = mountEnvelope(root, { reducedMotion: true });
-    env.showGuest('Олега та Марії');
+    env.ready();
     button().click();
     expect(await settled(env.opened)).toBe(true);
     expect(root.hidden).toBe(true);
@@ -260,7 +208,7 @@ describe('mountEnvelope', () => {
     document.documentElement.dataset.layout = 'split';
     try {
       const env = mountEnvelope(root, { reducedMotion: false });
-      env.showGuest('Олега та Марії');
+      env.ready();
       button().click();
       // The opening is drawn for a phone: on a computer the narrow card would grow into the wide page late.
       expect(['n2', 'n3', 'n4'].some((c) => stage().classList.contains(c))).toBe(false);
@@ -284,22 +232,20 @@ describe('mountEnvelope', () => {
       vi.advanceTimersByTime(OPEN_AT);
       expect(await settled(env.opened)).toBe(false);
       expect(stage().classList.contains('n4')).toBe(false);
-      env.showGuest('Олега та Марії');
+      env.ready();
       expect(await settled(env.opened)).toBe(true);
     } finally {
       delete document.documentElement.dataset.layout;
     }
   });
 
-  test('showNotFound shows the text, hides «Для» and the name, ignores taps', async () => {
+  test('showNotFound shows the text and ignores taps', async () => {
     const onTap = vi.fn();
     const env = mountEnvelope(root, { reducedMotion: true, onTap });
     env.showNotFound('Запрошення не знайдено.');
     const msg = root.querySelector<HTMLElement>('[data-env-msg]')!;
     expect(msg.textContent).toBe('Запрошення не знайдено.');
     expect(msg.hidden).toBe(false);
-    expect(root.querySelector<HTMLElement>('.e-for')!.hidden).toBe(true);
-    expect(root.querySelector<HTMLElement>('[data-env-name]')!.hidden).toBe(true);
     button().click();
     expect(onTap).not.toHaveBeenCalled();
     expect(await settled(env.opened)).toBe(false);
