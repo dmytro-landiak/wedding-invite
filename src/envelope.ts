@@ -103,10 +103,18 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
     timers = [];
   };
   const setStage = (n: number) => STAGES.forEach(([cls], i) => stage.classList.toggle(cls, i < n));
+  // The opening is drawn for a phone-sized envelope. On a wide screen (src/layout.ts) the narrow card would then have
+  // to grow into the wide page, so there the envelope simply fades into the page.
+  let quick = false;
 
   const play = () => {
     clearTimers();
-    if (opts.reducedMotion) {
+    quick = !opts.reducedMotion && html.dataset.layout === 'split';
+    if (opts.reducedMotion || quick) {
+      if (quick) {
+        dispatch({ type: 'end' });
+        return;
+      }
       setStage(STAGES.length);
       dispatch({ type: 'end' });
       return;
@@ -137,7 +145,7 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
     }
     if (next.phase === 'opening' && prev.phase === 'closed') play();
     if (next.phase === 'open' && prev.phase !== 'open') {
-      setStage(STAGES.length);
+      if (!quick) setStage(STAGES.length);
       finish();
     }
   };

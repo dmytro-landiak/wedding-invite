@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'vitest';
-import { applyLayout, layoutFor } from '../src/layout';
+import { applyLayout, heroHeight, layoutFor } from '../src/layout';
 
 describe('layoutFor', () => {
   test('a phone keeps the 390 px design as it is', () => {
@@ -19,7 +19,8 @@ describe('layoutFor', () => {
     const l = layoutFor(1850, 966);
     expect(l.mode).toBe('split');
     expect(l.zoom).toBeCloseTo(966 / 760, 3);
-    expect(l.envelope).toBe(Math.round(966 * 0.56));
+    // The envelope fills the whole window there, like a real envelope lying flat, instead of a narrow strip.
+    expect(l.envelope).toBe(1850);
   });
 
   test('the invitation column never takes more than half of a wide screen and is never smaller than the design', () => {
@@ -34,6 +35,23 @@ describe('layoutFor', () => {
   });
 });
 
+describe('heroHeight', () => {
+  test('the first screen takes the window height when the page loads', () => {
+    expect(heroHeight(null, { w: 390, h: 664 }, true)).toBe(664);
+  });
+
+  test('on a phone it keeps that height while the browser bars hide and show during scrolling', () => {
+    // Otherwise the photo, which fills the first screen by its height, zooms in and out with every scroll.
+    expect(heroHeight({ w: 390, h: 664 }, { w: 390, h: 745 }, true)).toBe(664);
+    expect(heroHeight({ w: 390, h: 664 }, { w: 390, h: 380 }, true)).toBe(664);
+  });
+
+  test('turning the phone, or resizing a computer window, takes the new height', () => {
+    expect(heroHeight({ w: 390, h: 664 }, { w: 844, h: 340 }, true)).toBe(340);
+    expect(heroHeight({ w: 1280, h: 800 }, { w: 1280, h: 700 }, false)).toBe(700);
+  });
+});
+
 describe('applyLayout', () => {
   afterEach(() => {
     document.documentElement.removeAttribute('data-layout');
@@ -41,9 +59,10 @@ describe('applyLayout', () => {
   });
 
   test('writes the mode and the scale on the page root', () => {
-    applyLayout(document.documentElement, { mode: 'split', zoom: 1.25, envelope: 541 });
+    applyLayout(document.documentElement, { mode: 'split', zoom: 1.25, envelope: 541 }, 812);
     expect(document.documentElement.dataset.layout).toBe('split');
     expect(document.documentElement.style.getPropertyValue('--z')).toBe('1.25');
     expect(document.documentElement.style.getPropertyValue('--ew')).toBe('541px');
+    expect(document.documentElement.style.getPropertyValue('--hero-h')).toBe('812px');
   });
 });

@@ -38,7 +38,8 @@ body { margin: 0; background: #15110E; }
 .lv img{max-width:none}
 .lv section,.lv footer{position:relative}
 .lv :where(h2){font-size:46px;font-weight:400}
-.lv .hero-art{width:100%;height:100vh;height:100svh;min-height:560px}
+/* --hero-h: the window height, fixed on phones while their browser bars hide and show (src/layout.ts). */
+.lv .hero-art{width:100%;height:100vh;height:var(--hero-h,100vh);min-height:560px}
 .script{font-family:'Great Vibes',cursive;font-weight:400;line-height:1.15}
 .lbl{font:400 12px/1.7 'Jost',sans-serif;letter-spacing:.3em;text-transform:uppercase}
 .vert{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
@@ -193,7 +194,7 @@ body { margin: 0; background: #15110E; }
 
 /* ---- Tablets and computers: src/layout.ts sets data-layout and --z, the scale of the 390 px design ---- */
 html[data-layout="column"] .lv{width:390px;max-width:none;zoom:var(--z)}
-html[data-layout="column"] .lv .hero-art{height:calc(100svh / var(--z))}
+html[data-layout="column"] .lv .hero-art{height:calc(var(--hero-h,100vh) / var(--z))}
 html[data-layout="split"] .lv{width:calc(390px * var(--z));max-width:none;margin:0 0 0 auto}
 html[data-layout="split"] .lv>:not(.hero){zoom:var(--z)}
 html[data-layout="split"] .lv>section.hero{position:fixed;top:0;bottom:0;left:0;right:calc(390px * var(--z))}

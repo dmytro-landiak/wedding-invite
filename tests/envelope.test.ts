@@ -129,6 +129,39 @@ describe('mountEnvelope', () => {
     expect(root.hidden).toBe(true);
   });
 
+  test('on a wide screen the envelope skips the opening and fades straight into the page', async () => {
+    document.documentElement.dataset.layout = 'split';
+    try {
+      const env = mountEnvelope(root, { reducedMotion: false });
+      env.showGuest('Олега та Марії');
+      button().click();
+      // The opening is drawn for a phone: on a computer the narrow card would grow into the wide page late.
+      expect(['n2', 'n3', 'n4'].some((c) => stage().classList.contains(c))).toBe(false);
+      expect(await settled(env.opened)).toBe(true);
+      expect(root.classList.contains('is-open')).toBe(true);
+      expect(root.hidden).toBe(false);
+      vi.advanceTimersByTime(FADE_MS);
+      expect(root.hidden).toBe(true);
+    } finally {
+      delete document.documentElement.dataset.layout;
+    }
+  });
+
+  test('on a wide screen a tap before the data waits on the closed envelope, then fades', async () => {
+    document.documentElement.dataset.layout = 'split';
+    try {
+      const env = mountEnvelope(root, { reducedMotion: false });
+      button().click();
+      vi.advanceTimersByTime(OPEN_AT);
+      expect(await settled(env.opened)).toBe(false);
+      expect(stage().classList.contains('n4')).toBe(false);
+      env.showGuest('Олега та Марії');
+      expect(await settled(env.opened)).toBe(true);
+    } finally {
+      delete document.documentElement.dataset.layout;
+    }
+  });
+
   test('showNotFound shows the text, hides «Для» and the name, ignores taps', async () => {
     const onTap = vi.fn();
     const env = mountEnvelope(root, { reducedMotion: true, onTap });
