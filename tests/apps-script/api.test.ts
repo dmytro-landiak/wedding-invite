@@ -81,6 +81,11 @@ describe('GET from the cache', () => {
     expect(get('k7Qx9pLm').answer).toEqual(answer);
   });
 
+  test('a saved answer is written out before the lock is released', () => {
+    post({ action: 'answer', g: 'k7Qx9pLm', answer });
+    expect(gas.flushes).toEqual([0]);
+  });
+
   test('a menu action that rewrites the sheets starts a new cache', () => {
     get('k7Qx9pLm');
     const version = gas.props.get('cacheVersion');

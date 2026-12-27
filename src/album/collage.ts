@@ -71,15 +71,16 @@ export async function drawCollage(photos: Photo[], caption: string,
 
   const boxes = collageBoxes(photos);
   const images = await Promise.all(photos.map((p) => load(p).catch(() => null)));
+  if (images.every((img) => !img)) throw new Error('no photo loaded');
   images.forEach((img, i) => { if (img) drawCover(ctx, img, boxes[i]); });
 
   try {
-    await document.fonts?.load('64px "Noto Serif Display"');
+    await document.fonts?.load('64px "Playfair Display"', caption);
   } catch {
     // The caption falls back to Georgia.
   }
   ctx.fillStyle = INK;
-  ctx.font = '64px "Noto Serif Display", Georgia, serif';
+  ctx.font = '64px "Playfair Display", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(caption, COLLAGE_SIZE / 2, 1990);

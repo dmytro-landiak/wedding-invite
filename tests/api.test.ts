@@ -77,6 +77,14 @@ describe('fetchGuest with the request index.html started early', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  test('an early request that never answers falls back to the usual one', async () => {
+    early('k7Qx9pLm', new Promise(() => {}));
+    const usual = vi.fn(() => Promise.resolve(new Response(JSON.stringify(data))));
+    vi.stubGlobal('fetch', usual);
+    expect((await fetchGuest('k7Qx9pLm', { timeoutMs: 20 })).status).toBe('ok');
+    expect(usual).toHaveBeenCalledTimes(1);
+  });
+
   test('an early not_found is final', async () => {
     early('k7Qx9pLm', Promise.resolve({ error: 'not_found' }));
     expect(await fetchGuest('k7Qx9pLm', { delayMs: 0 })).toEqual({ status: 'not_found' });

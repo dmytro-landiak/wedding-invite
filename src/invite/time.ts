@@ -73,8 +73,8 @@ export function countdownText(p: CountdownParts): { d: string; h: string; m: str
   return { d: String(p.days), h: two(p.hours), m: two(p.minutes), s: two(p.seconds) };
 }
 
-/** Fills [data-cd="d|h|m|s"] inside root; with reduced motion it updates once a minute. Returns a stop function. */
-export function startCountdown(root: HTMLElement, target: Date, reducedMotion: boolean): () => void {
+/** Fills [data-cd="d|h|m|s"] inside root every second. Returns a stop function. */
+export function startCountdown(root: HTMLElement, target: Date): () => void {
   const set = (key: string, value: string) => {
     const el = root.querySelector(`[data-cd="${key}"]`);
     if (el) el.textContent = value;
@@ -85,6 +85,8 @@ export function startCountdown(root: HTMLElement, target: Date, reducedMotion: b
     if (!parts) {
       const wrap = root.querySelector('[data-cd-wrap]');
       if (wrap) wrap.textContent = 'Свято вже почалося!';
+      const title = root.querySelector<HTMLElement>('[data-cd-title]');
+      if (title) title.hidden = true;
       if (timer) clearInterval(timer);
       return false;
     }
@@ -95,6 +97,6 @@ export function startCountdown(root: HTMLElement, target: Date, reducedMotion: b
     set('s', t.s);
     return true;
   };
-  if (tick()) timer = setInterval(tick, reducedMotion ? 60000 : 1000);
+  if (tick()) timer = setInterval(tick, 1000);
   return () => clearInterval(timer);
 }

@@ -25,7 +25,7 @@ html.env-up,html.env-up body{overflow:hidden}
 .e-text{position:absolute;left:0;right:0;text-align:center;transition:opacity .45s ease}
 /* Hidden until the seal's font is in (src/envelope.ts), so it appears whole. */
 .envelope.is-blank .e{visibility:hidden}
-.e-msg{top:calc(var(--tip) + 118 * var(--u));padding:0 32px;font:500 max(17px,calc(20 * var(--u)))/1.4 'Cormorant Garamond',Georgia,serif}
+.e-msg{text-wrap:balance;top:calc(var(--tip) + 118 * var(--u));padding:0 32px;font:500 max(17px,calc(20 * var(--u)))/1.4 'Cormorant Garamond',Georgia,serif}
 .e-tap{position:absolute;inset:0;z-index:40;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
 .e-tap[aria-disabled="true"]{cursor:default}
 .e-veil{position:absolute;inset:0;z-index:25;background:#15110E;opacity:0;transition:opacity 1.3s ease .55s;pointer-events:none}

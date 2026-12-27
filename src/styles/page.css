@@ -35,6 +35,7 @@ body { margin: 0; background: #15110E; }
   position:relative;width:100%;max-width:430px;margin:0 auto;overflow:hidden;background:#DBDBD9;color:var(--ink);
   font:500 19.5px/1.6 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;text-align:center;-webkit-font-smoothing:antialiased}
 .lv :where(p,h2,h3,figure,ol){margin:0}
+.lv p{text-wrap:pretty}
 .lv img{max-width:none}
 .lv section,.lv footer{position:relative}
 .lv :where(h2){font-size:46px;font-weight:400}
@@ -148,6 +149,7 @@ body { margin: 0; background: #15110E; }
 .submit{display:block;width:100%;min-height:58px;margin-top:38px;padding:0 0 0 .34em;border:0;border-radius:0;background:var(--ink);color:#fff;font:400 13px/1 'Jost',sans-serif;letter-spacing:.34em;text-transform:uppercase;cursor:pointer}
 .submit:disabled{opacity:.6;cursor:default}
 .form-error+.submit{margin-top:16px}
+.q>.form-error{margin:0 0 14px}
 .deadline{margin-top:14px;text-align:center;color:var(--soft);font-size:17px}
 .rsvp-thanks{margin-top:28px;padding:30px 22px 32px;background:rgba(255,255,255,.5);text-align:center}
 .thanks-title{font-size:52px;line-height:1}
@@ -189,8 +191,8 @@ body { margin: 0; background: #15110E; }
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 
 /* ---- Tablets and computers: src/layout.ts sets data-layout and --z, the scale of the 390 px design ---- */
-html[data-layout="column"] .lv{width:390px;max-width:none;zoom:var(--z)}
-html[data-layout="column"] .lv .hero-art{height:calc(var(--hero-h,100vh) / var(--z))}
+html:is([data-layout="column"],[data-layout="turned"]) .lv{width:390px;max-width:none;zoom:var(--z)}
+html:is([data-layout="column"],[data-layout="turned"]) .lv .hero-art{height:calc(var(--hero-h,100vh) / var(--z))}
 html[data-layout="split"] .lv{width:calc(390px * var(--z));max-width:none;margin:0 0 0 auto}
 html[data-layout="split"] .lv>:not(.hero){zoom:var(--z)}
 html[data-layout="split"] .lv>section.hero{position:fixed;top:0;bottom:0;left:0;right:calc(390px * var(--z))}

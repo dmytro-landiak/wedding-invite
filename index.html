@@ -14,6 +14,7 @@
   window.__guest = { token: m[1], reply: fetch('__API_URL__?g=' + m[1]).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) };
 })();
 </script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#15110E">
 <meta name="description" content="Дмитро &amp; Олена запрошують на весілля">
@@ -35,6 +36,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&family=Playfair+Display:wght@400;500&display=swap">
 </head>
 <body>
+<noscript><p style="padding:24px;background:#fff;color:#1D1B19">Щоб відкрити цю сторінку, увімкніть JavaScript або відкрийте посилання в іншому браузері.</p></noscript>
 <div id="envelope"></div>
 <main id="app" hidden></main>
 <script type="module" src="/src/main.ts"></script>

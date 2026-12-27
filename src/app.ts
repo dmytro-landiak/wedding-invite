@@ -14,6 +14,8 @@ export interface StartEnv {
   doc: Document;
   /** The background song; null plays nothing. */
   track?: Track | null;
+  /** Loads the page again after a loading error. */
+  reload?: () => void;
 }
 
 /** Makes sure the couple photo is coming before the envelope card shows it. */
@@ -22,12 +24,13 @@ function preloadHero() {
   img.src = heroPhoto();
 }
 
-export async function start({ search, reducedMotion, doc, track = null }: StartEnv): Promise<void> {
+export async function start({ search, reducedMotion, doc, track = null, reload }: StartEnv): Promise<void> {
   doc.documentElement.classList.add('js');
   const app = doc.getElementById('app')!;
   const song = music(track, doc);
   const envelope = mountEnvelope(doc.getElementById('envelope')!, {
     reducedMotion,
+    onRetry: reload,
     onTap: () => {
       song.play();
       preloadHero();
@@ -36,15 +39,18 @@ export async function start({ search, reducedMotion, doc, track = null }: StartE
 
   const token = parseToken(search);
   if (!token) {
+    song.stop();
     envelope.showNotFound(CONTENT.notFound);
     return;
   }
   const res = await fetchGuest(token);
   if (res.status === 'not_found') {
+    song.stop();
     envelope.showNotFound(CONTENT.notFound);
     return;
   }
   if (res.status === 'error') {
+    song.stop();
     envelope.showError(CONTENT.fallbackError);
     return;
   }
@@ -53,11 +59,14 @@ export async function start({ search, reducedMotion, doc, track = null }: StartE
   app.innerHTML = renderInvite(CONTENT, d, token, new Date());
   mountForm(app.querySelector<HTMLElement>('#rsvp')!, d.guest, CONTENT, d.answer, (a) => submitAnswer(token, a));
   // Shown under the opaque envelope right away, so the first screen's photo is painted before the envelope fades.
+  // Until then the keyboard and screen readers must not reach it.
+  app.setAttribute('inert', '');
   app.hidden = false;
   song.sync();
   envelope.ready();
 
   await envelope.opened;
+  app.removeAttribute('inert');
   initHeart(app, { reducedMotion });
-  startCountdown(app, new Date(CONTENT.start), reducedMotion);
+  startCountdown(app, new Date(CONTENT.start));
 }

@@ -78,6 +78,8 @@ function handleAnswer_(body) {
     } else {
       sheet.appendRow(row);
     }
+    // Writes are buffered: without this another request could read the old row and cache it under the new version.
+    SpreadsheetApp.flush();
     bumpCache_();
   } finally {
     lock.releaseLock();

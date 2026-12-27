@@ -92,6 +92,7 @@ function handlePhoto_(body) {
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     sheet.appendRow([now, access.uploader, access.name, safeCell_(clip_(body.filename)), file.getId(),
       positiveInt_(body.w), positiveInt_(body.h)]);
+    SpreadsheetApp.flush(); // the next upload counts this row, so it must be there before the lock is released
     return { ok: true, left: Math.min(totalLeft, guestLeft) - 1 };
   } finally {
     lock.releaseLock();

@@ -139,7 +139,20 @@ export function mountForm(root: HTMLElement, g: Guest, c: Content, initial: Answ
 
   if (initial) fillForm(form, initial);
   else syncVisibility(form);
-  form.addEventListener('change', () => syncVisibility(form));
+  form.addEventListener('change', () => {
+    error.hidden = true;
+    syncVisibility(form);
+  });
+  // Enter (the phone keyboard's «Go») would send the answer from the middle of the form; it moves to the next field.
+  form.addEventListener('keydown', (e) => {
+    const field = e.target as HTMLElement;
+    if (e.key !== 'Enter' || !field.matches('input[type="text"]')) return;
+    e.preventDefault();
+    const songs = [...form.querySelectorAll<HTMLInputElement>('.songs input')];
+    const next = songs[songs.indexOf(field as HTMLInputElement) + 1];
+    if (next && songs.includes(field as HTMLInputElement)) next.focus();
+    else field.blur();
+  });
   form.querySelectorAll<HTMLButtonElement>('[data-kids]').forEach((b) => b.addEventListener('click', () => {
     setKids(form, Number(value(form, 'kidsCount')) + Number(b.dataset.kids));
   }));
@@ -151,6 +164,11 @@ export function mountForm(root: HTMLElement, g: Guest, c: Content, initial: Answ
     const invalid = validateAnswer(a, g);
     if (invalid) {
       showError(invalid);
+      // The message sits by the button, a long way below the question it is about.
+      const first = form.querySelector<HTMLInputElement>(`input[name="${invalid === MSG_WHO ? 'who' : 'attending'}"]`);
+      first?.closest('.q')?.prepend(error);
+      first?.focus({ preventScroll: true });
+      error.scrollIntoView?.({ block: 'center', behavior: 'auto' });
       return;
     }
     error.hidden = true;
@@ -166,6 +184,7 @@ export function mountForm(root: HTMLElement, g: Guest, c: Content, initial: Answ
       thanks.hidden = false;
       thanks.scrollIntoView?.({ block: 'center' });
     } else {
+      button.before(error);
       showError(MSG_FAILED);
     }
   });

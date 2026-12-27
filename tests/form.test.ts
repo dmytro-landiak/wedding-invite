@@ -170,6 +170,36 @@ describe('mountForm', () => {
     expect(root.querySelector('.form-error')!.textContent).toBe('Оберіть, будь ласка, «Так» чи «Ні»');
   });
 
+  test('the validation message brings its question into view and goes away once it is answered', () => {
+    const root = mount(null, vi.fn());
+    const f = root.querySelector('form')!;
+    btn(root).click();
+    expect((document.activeElement as HTMLInputElement).name).toBe('attending');
+    choose(f, 'yes');
+    f.querySelector('[name="attending"]')!.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(root.querySelector<HTMLElement>('.form-error')!.hidden).toBe(true);
+    btn(root).click();
+    expect((document.activeElement as HTMLInputElement).name).toBe('who');
+  });
+
+  test('Enter in a text field moves on instead of sending the answer', () => {
+    const submit = vi.fn();
+    const root = mount(answer, submit);
+    const song = (i: number) => root.querySelector<HTMLInputElement>(`[name="song${i}"]`)!;
+    const enter = (el: HTMLElement) => {
+      const e = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+      el.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    song(1).focus();
+    expect(enter(song(1))).toBe(true);
+    expect(document.activeElement).toBe(song(2));
+    song(3).focus();
+    expect(enter(song(3))).toBe(true);
+    expect(document.activeElement).not.toBe(song(3));
+    expect(submit).not.toHaveBeenCalled();
+  });
+
   test('a second click while sending does nothing', async () => {
     let finish!: (r: 'ok') => void;
     const submit = vi.fn(() => new Promise<'ok'>((ok) => { finish = ok; }));

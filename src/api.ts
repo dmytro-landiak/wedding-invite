@@ -91,7 +91,9 @@ function takeEarly(token: string): Promise<Reply | null> | null {
 
 export async function fetchGuest(token: string, opts?: RetryOptions): Promise<GuestResult> {
   const early = takeEarly(token);
-  let body = early ? await early : null;
+  // The early request has no time limit of its own; a stalled one must not keep the guest waiting for ever.
+  const limit = new Promise<null>((ok) => { if (early) setTimeout(() => ok(null), opts?.timeoutMs ?? 10000); });
+  let body = early ? await Promise.race([early, limit]) : null;
   if (!body || body.error === 'server') body = await getJson({ g: token }, opts);
   if (!body) return { status: 'error' };
   if (body.error === 'not_found') return { status: 'not_found' };

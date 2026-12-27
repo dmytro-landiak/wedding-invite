@@ -164,6 +164,8 @@ export interface Gas {
   ss: FakeSpreadsheet;
   mail: { to: string; subject: string; body: string }[];
   lock: { waits: number; releases: number };
+  /** For every SpreadsheetApp.flush(): how many locks had been released by then. */
+  flushes: number[];
   props: Map<string, string>;
   ui: { menus: { name: string; items: [string, string][] }[]; alerts: string[] };
   opts: { mailThrows: boolean };
@@ -175,7 +177,7 @@ export interface Gas {
 export function loadGas(opts: { now?: Date } = {}): Gas {
   const ss = new FakeSpreadsheet();
   const gas: Gas = {
-    ctx: null, ss, mail: [], lock: { waits: 0, releases: 0 }, props: new Map(),
+    ctx: null, ss, mail: [], lock: { waits: 0, releases: 0 }, flushes: [], props: new Map(),
     ui: { menus: [], alerts: [] }, opts: { mailThrows: false }, drive: new FakeDrive(), cache: new Map(),
   };
   const blob = (bytes: number[], contentType = '', name = '') => ({
@@ -188,6 +190,7 @@ export function loadGas(opts: { now?: Date } = {}): Gas {
   const sandbox: any = {
     console,
     SpreadsheetApp: {
+      flush() { gas.flushes.push(gas.lock.releases); },
       getActiveSpreadsheet: () => ss,
       getUi: () => ({
         createMenu(name: string) {

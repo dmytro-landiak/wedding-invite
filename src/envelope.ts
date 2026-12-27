@@ -53,6 +53,8 @@ export interface EnvelopeOptions {
   reducedMotion: boolean;
   /** Runs inside the tap: the place to start the music, which browsers allow only from a gesture. */
   onTap?: () => void;
+  /** A tap after a loading error. */
+  onRetry?: () => void;
   /** Settles once the envelope's fonts are in; the default asks document.fonts. */
   loadFonts?: () => Promise<unknown>;
 }
@@ -119,13 +121,13 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
     timers = [];
   };
   const setStage = (n: number) => STAGES.forEach(([cls], i) => stage.classList.toggle(cls, i < n));
-  // The opening is drawn for a phone-sized envelope. On a wide screen (src/layout.ts) the narrow card would then have
-  // to grow into the wide page, so there the envelope simply fades into the page.
+  // The opening is drawn for a phone-sized envelope. On a wide screen or a turned phone (src/layout.ts) the card would then have
+  // to grow into a page of another shape, so there the envelope simply fades into the page.
   let quick = false;
 
   const play = () => {
     clearTimers();
-    quick = !opts.reducedMotion && html.dataset.layout === 'split';
+    quick = !opts.reducedMotion && (html.dataset.layout === 'split' || html.dataset.layout === 'turned');
     if (opts.reducedMotion || quick) {
       if (quick) {
         dispatch({ type: 'end' });
@@ -178,10 +180,13 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
   const showMessage = (text: string) => {
     msgEl.textContent = text;
     msgEl.hidden = false;
-    button.setAttribute('aria-disabled', 'true');
   };
 
   button.addEventListener('click', () => {
+    if (state.data === 'error') {
+      opts.onRetry?.();
+      return;
+    }
     if (state.phase !== 'closed' || (state.data !== 'loading' && state.data !== 'ready')) return;
     opts.onTap?.();
     dispatch({ type: 'tap' });
@@ -193,10 +198,12 @@ export function mountEnvelope(root: HTMLElement, opts: EnvelopeOptions): Envelop
     },
     showNotFound(text) {
       showMessage(text);
+      button.setAttribute('aria-disabled', 'true');
       dispatch({ type: 'data', data: 'not_found' });
     },
     showError(text) {
       showMessage(text);
+      button.setAttribute('aria-label', 'Спробувати ще раз');
       dispatch({ type: 'data', data: 'error' });
     },
     opened,

@@ -89,6 +89,26 @@ test('the tap starts the song and the hero button pauses it', async () => {
   expect(player.querySelector('button')!.getAttribute('aria-pressed')).toBe('false');
 });
 
+test('the page cannot be reached with the keyboard until the envelope opens', async () => {
+  vi.stubGlobal('fetch', reply(data));
+  const done = start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document });
+  await loaded();
+  expect(app().hasAttribute('inert')).toBe(true);
+  tap();
+  await done;
+  expect(app().hasAttribute('inert')).toBe(false);
+});
+
+test('an unknown link stops the song the tap started', async () => {
+  vi.stubGlobal('fetch', reply({ error: 'not_found' }));
+  const track = fakeTrack();
+  const done = start({ search: '?g=zzzzzzzz', reducedMotion: true, doc: document, track });
+  tap();
+  expect(track.paused).toBe(false);
+  await done;
+  expect(track.paused).toBe(true);
+});
+
 test('the envelope shows no guest name, the page under it does', async () => {
   vi.stubGlobal('fetch', reply(data));
   void start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document });

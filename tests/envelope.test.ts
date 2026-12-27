@@ -233,6 +233,18 @@ describe('mountEnvelope', () => {
     expect(await settled(env.opened)).toBe(false);
   });
 
+  test('after a loading error a tap tries again', () => {
+    const onRetry = vi.fn();
+    const onTap = vi.fn();
+    const env = mountEnvelope(root, { reducedMotion: false, onRetry, onTap });
+    env.showError('Не вдалося завантажити.');
+    expect(button().getAttribute('aria-label')).toBe('Спробувати ще раз');
+    expect(button().hasAttribute('aria-disabled')).toBe(false);
+    button().click();
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(onTap).not.toHaveBeenCalled();
+  });
+
   test('an error while the card waits closes the envelope again with the message', async () => {
     const env = mountEnvelope(root, { reducedMotion: false });
     button().click();

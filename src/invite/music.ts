@@ -11,6 +11,7 @@ export interface Track {
 export interface Music {
   /** Starts the song; call it from a tap, the only moment phones allow sound. */
   play(): void;
+  stop(): void;
   toggle(): void;
   /** Redraws every player on the page: the hero's and the copy on the envelope card. */
   sync(): void;
@@ -60,5 +61,5 @@ export function music(track: Track | null, doc: Document): Music {
       play();
     }
   });
-  return { play, toggle, sync };
+  return { play, stop: () => track?.pause(), toggle, sync };
 }

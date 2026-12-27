@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'vitest';
-import { applyLayout, heroHeight, layoutFor } from '../src/layout';
+import { applyLayout, heroHeight, layoutFor, watchLayout } from '../src/layout';
 
 describe('layoutFor', () => {
   test('a phone keeps the 390 px design as it is', () => {
@@ -35,7 +35,20 @@ describe('layoutFor', () => {
   });
 });
 
+test('a phone turned on its side gets a smaller centred column', () => {
+  const l = layoutFor(390, 181, true);
+  expect(l.mode).toBe('turned');
+  expect(l.zoom).toBeLessThan(1);
+  expect(l.envelope).toBe(390);
+  expect(layoutFor(1024, 768, true).mode).toBe('split');
+});
+
 describe('heroHeight', () => {
+  test('turning a phone takes the new height although the page stays 390 px wide', () => {
+    expect(heroHeight({ w: 390, h: 844, turned: false }, { w: 390, h: 181, turned: true }, true)).toBe(181);
+    expect(heroHeight({ w: 390, h: 181, turned: true }, { w: 390, h: 844, turned: false }, true)).toBe(844);
+  });
+
   test('the first screen takes the window height when the page loads', () => {
     expect(heroHeight(null, { w: 390, h: 664 }, true)).toBe(664);
   });
@@ -44,6 +57,10 @@ describe('heroHeight', () => {
     // Otherwise the photo, which fills the first screen by its height, zooms in and out with every scroll.
     expect(heroHeight({ w: 390, h: 664 }, { w: 390, h: 745 }, true)).toBe(664);
     expect(heroHeight({ w: 390, h: 664 }, { w: 390, h: 380 }, true)).toBe(664);
+  });
+
+  test('a height measured before the turn was over is replaced', () => {
+    expect(heroHeight({ w: 390, h: 844, turned: true }, { w: 390, h: 181, turned: true }, true)).toBe(181);
   });
 
   test('turning the phone, or resizing a computer window, takes the new height', () => {
@@ -65,4 +82,19 @@ describe('applyLayout', () => {
     expect(document.documentElement.style.getPropertyValue('--ew')).toBe('541px');
     expect(document.documentElement.style.getPropertyValue('--hero-h')).toBe('812px');
   });
+});
+
+test('an orientation that comes after the resize still sets the layout', () => {
+  const orientation = Object.assign(new EventTarget(), { type: 'landscape-primary' });
+  const win = Object.assign(new EventTarget(), { innerWidth: 390, innerHeight: 181, screen: { orientation }, document,
+    matchMedia: () => ({ matches: true }) });
+  watchLayout(win as unknown as Window);
+  const root = document.documentElement;
+  expect(root.dataset.layout).toBe('turned');
+  win.innerHeight = 844;
+  win.dispatchEvent(new Event('resize'));
+  orientation.type = 'portrait-primary';
+  orientation.dispatchEvent(new Event('change'));
+  expect(root.dataset.layout).toBe('phone');
+  expect(root.style.getPropertyValue('--hero-h')).toBe('844px');
 });

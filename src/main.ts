@@ -17,4 +17,5 @@ void start({
   reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   doc: document,
   track: song,
+  reload: () => location.reload(),
 });

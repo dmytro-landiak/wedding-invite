@@ -4,7 +4,7 @@
 .album [hidden] { display: none !important; }
 
 .album-head .kicker { margin: 0; }
-.album-title { margin: 10px 0 0; font-family: var(--serif); font-weight: 400; font-size: 44px; line-height: 1.1; }
+.album-title { margin: 10px 0 0; font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 9.4vw, 44px); line-height: 1.1; }
 .album-title .amp { font-family: var(--display); font-style: italic; color: var(--accent); font-size: .8em; }
 .album-date { margin: 8px 0 0; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 
@@ -31,7 +31,7 @@
 }
 
 .album-tools { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
-.album-tools .btn { min-height: 44px; padding: 0 18px; }
+.album-tools .btn { margin: 0; min-height: 44px; padding: 0 18px; }
 .album-tools .btn:disabled { opacity: .6; cursor: progress; }
 .album-tools-note { min-height: 20px; margin: 0 0 12px; font-size: 13px; color: var(--muted); }
 .is-selecting .gallery-grid a { cursor: pointer; }

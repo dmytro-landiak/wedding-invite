@@ -159,8 +159,8 @@ function countdown(c: Content, now: Date): string {
   const sep = '<i class="cd-sep" aria-hidden="true">:</i>';
   return `<section class="dark cd" data-block="countdown">
 <img class="bg" src="${photo('hands')}" alt="" loading="lazy" decoding="async" style="object-position:50% 0%"><div class="shade"></div>
-<p class="lbl">${esc(c.countdown.kicker)}</p>
-<h2 class="script">${esc(c.countdown.title)}</h2>
+<div data-cd-title${t ? '' : ' hidden'}><p class="lbl">${esc(c.countdown.kicker)}</p>
+<h2 class="script">${esc(c.countdown.title)}</h2></div>
 <div class="cd-row" data-cd-wrap>${t ? [cell('d', 'Днів'), cell('h', 'Годин'), cell('m', 'Хвилин'), cell('s', 'Секунд')].join(sep) : 'Свято вже почалося!'}</div>
 </section>`;
 }
