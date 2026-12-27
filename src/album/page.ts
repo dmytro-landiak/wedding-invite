@@ -11,6 +11,8 @@ const TEXT = {
   notFound: 'Альбом не знайдено. Перевірте посилання.',
   closed: 'Альбом відкриється в день весілля',
   network: "Немає зв'язку, спробуйте ще раз",
+  loading: 'Завантажуємо альбом…',
+  refreshing: 'Фото надіслано, оновлюємо альбом…',
   empty: 'Тут поки порожньо. Додайте перше фото!',
   collageBusy: 'Збираємо колаж…',
   collageFailed: 'Не вдалося зробити колаж. Спробуйте ще раз.',
@@ -30,6 +32,7 @@ function markup(c = CONTENT): string {
   <h1 class="album-title">${esc(c.couple.groom)} <span class="amp">&amp;</span> ${esc(c.couple.bride)}</h1>
   <p class="album-date">${esc(c.dateLabel)}</p>
 </header>
+<p class="album-loading center" role="status" data-loading hidden><span class="spinner" aria-hidden="true"></span>${TEXT.loading}</p>
 <div class="album-msg center" data-msg-wrap hidden>
   <p class="body" data-msg></p>
   <button type="button" class="btn btn-outline" data-reload hidden>Спробувати ще раз</button>
@@ -39,7 +42,9 @@ function markup(c = CONTENT): string {
   <button type="button" class="btn btn-solid btn-block" data-pick>Додати фото</button>
   <input type="file" accept="image/*" multiple class="visually-hidden" tabindex="-1" aria-hidden="true" data-file>
   <div class="album-progress" data-progress hidden>
-    <p class="album-progress-label" role="status" data-progress-label></p>
+    <p class="album-progress-label" role="status"><span class="spinner" aria-hidden="true"></span><span data-progress-label></span></p>
+    <div class="album-steps" data-steps aria-hidden="true"></div>
+    <p class="album-progress-note">Не закривайте сторінку, доки фото надсилаються.</p>
     <ul class="album-failed" data-failed></ul>
     <button type="button" class="btn btn-outline" data-retry hidden>Спробувати ще раз</button>
   </div>
@@ -61,7 +66,9 @@ export async function startAlbum({ root, search, hash }: AlbumEnv): Promise<void
   const showMode = new URLSearchParams(search).get('show') === '1';
   const early = parseAlbumAuth(search);
   if (showMode && early) {
-    mountSlideshow(root, early, { intervalMs: 5000, refreshMs: 60000 });
+    const guest = parseToken(search);
+    mountSlideshow(root, early, { intervalMs: 5000, refreshMs: 60000, back: guest ? `?g=${guest}` : undefined,
+      messages: { empty: 'Тут поки порожньо', loading: TEXT.loading, closed: TEXT.closed, notFound: TEXT.notFound, network: TEXT.network } });
     return;
   }
   root.innerHTML = markup();
@@ -138,6 +145,7 @@ export async function startAlbum({ root, search, hash }: AlbumEnv): Promise<void
 
   const load = async (): Promise<boolean> => {
     const res = await listPhotos(auth);
+    $('[data-loading]').hidden = true;
     if ('photos' in res) {
       msgWrap.hidden = true;
       $('[data-add]').hidden = false;
@@ -149,7 +157,12 @@ export async function startAlbum({ root, search, hash }: AlbumEnv): Promise<void
     else showMessage(TEXT.network, true);
     return false;
   };
-  $('[data-reload]').addEventListener('click', () => { void load(); });
+  const firstLoad = () => {
+    msgWrap.hidden = true;
+    $('[data-loading]').hidden = false;
+    return load();
+  };
+  $('[data-reload]').addEventListener('click', () => { void firstLoad(); });
 
   const deps: QueueDeps = { prepare: prepareFile, upload: (p) => uploadPhoto(auth, p) };
   const pick = $<HTMLButtonElement>('[data-pick]');
@@ -159,9 +172,13 @@ export async function startAlbum({ root, search, hash }: AlbumEnv): Promise<void
   let lastItems: QueueItem[] = [];
 
   const renderProgress = (items: QueueItem[], running: boolean) => {
-    $('[data-progress]').hidden = false;
+    const box = $('[data-progress]');
+    box.hidden = false;
+    box.classList.toggle('is-busy', running);
+    $('[data-steps]').innerHTML = items.map((i) => `<i class="is-${i.state}"></i>`).join('');
     const done = items.filter((i) => i.state === 'done').length;
-    $('[data-progress-label]').textContent = running ? `Надсилаємо: ${progressLabel(items)}` : `Додано ${done} з ${items.length}`;
+    $('[data-progress-label]').textContent = !running ? `Додано ${done} з ${items.length}`
+      : items.some((i) => i.state === 'waiting' || i.state === 'sending') ? `Надсилаємо фото ${progressLabel(items)}…` : TEXT.refreshing;
     $('[data-failed]').innerHTML = items.filter((i) => i.state === 'failed')
       .map((i) => `<li><span>${esc(i.name)}</span> — ${esc(i.message ?? '')}</li>`).join('');
     retry.hidden = running || !items.some((i) => i.state === 'failed');
@@ -171,9 +188,13 @@ export async function startAlbum({ root, search, hash }: AlbumEnv): Promise<void
     pick.disabled = true;
     retry.hidden = true;
     lastItems = await run();
+    // The new photos appear only after the list is read again, so the page stays busy until then.
+    if (lastItems.some((i) => i.state === 'done')) {
+      renderProgress(lastItems, true);
+      await load();
+    }
     renderProgress(lastItems, false);
     pick.disabled = false;
-    if (lastItems.some((i) => i.state === 'done')) await load();
   };
 
   pick.addEventListener('click', () => input.click());
@@ -188,7 +209,7 @@ export async function startAlbum({ root, search, hash }: AlbumEnv): Promise<void
     void send(() => retryFailed(lastFiles, lastItems, deps, (items) => renderProgress(items, true)));
   });
 
-  if (await load() && hash === '#add') {
+  if (await firstLoad() && hash === '#add') {
     $('[data-add]').scrollIntoView?.({ block: 'start' });
     pick.focus();
   }

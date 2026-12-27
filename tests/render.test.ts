@@ -145,7 +145,7 @@ describe('album block', () => {
   test('open on the day links to the album', () => {
     const root = render({ contact: { albumOpen: '2027-08-21' } }, new Date('2027-08-21T08:00:00+03:00'));
     const hrefs = [...root.querySelectorAll('[data-block="album"] a')].map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['album/?g=k7Qx9pLm#add', 'album/?g=k7Qx9pLm']);
+    expect(hrefs).toEqual(['album/?g=k7Qx9pLm#add', 'album/?g=k7Qx9pLm&show=1']);
   });
 
   test('albumState', () => {

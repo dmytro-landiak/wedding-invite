@@ -1,6 +1,12 @@
 /* Pearl envelope with a wax seal, ported from the approved mockup. Shapes are in % of the screen; texts and the seal in --u,
    one mockup pixel scaled to the screen (set by src/envelope.ts). */
 html.env-up,html.env-up body{overflow:hidden}
+/* iPhone Safari draws the page behind its bottom bar, below where the fixed envelope ends. Until the envelope opens that
+   strip is envelope paper too, not the page's dark backing or, once the guest's data is in, the block under the photo. */
+@media (max-width:500px){
+html.env-up,html.env-up body,html.env-up .envelope{background:#EFEEEA}
+html.env-up #app{height:var(--hero-h,100vh);overflow:hidden}
+}
 .envelope{position:fixed;inset:0;z-index:50;background:#15110E}
 /* While the card fades, the page (the same first screen) shows through instead of the dark backing. */
 .envelope.is-open{background:transparent;pointer-events:none}

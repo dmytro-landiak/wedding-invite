@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { startAlbum } from '../src/album/page';
+import * as upload from '../src/album/upload';
 
 const reply = (body: unknown) => vi.fn(() => Promise.resolve(new Response(JSON.stringify(body))));
 let root: HTMLElement;
@@ -63,4 +64,54 @@ test('&show=1 turns the page into the slideshow', async () => {
   await startAlbum({ root, search: '?a=Tables2027&show=1', hash: '' });
   expect(root.querySelector('[data-show]')).not.toBeNull();
   expect(root.querySelector('[data-add]')).toBeNull();
+});
+
+test('a guest can leave the slideshow for the album; the screen in the tent has no such link', async () => {
+  vi.stubGlobal('fetch', reply({ photos: [] }));
+  await startAlbum({ root, search: '?g=k7Qx9pLm&show=1', hash: '' });
+  expect(root.querySelector<HTMLAnchorElement>('[data-show-back]')!.getAttribute('href')).toBe('?g=k7Qx9pLm');
+  await startAlbum({ root, search: '?a=Tables2027&show=1', hash: '' });
+  expect(root.querySelector('[data-show-back]')).toBeNull();
+});
+
+test('the slideshow says why there is nothing to show', async () => {
+  for (const [body, text] of [[{ photos: [] }, 'Тут поки порожньо'], [{ error: 'closed' }, 'Альбом відкриється в день весілля']] as const) {
+    vi.stubGlobal('fetch', reply(body));
+    await startAlbum({ root, search: '?g=k7Qx9pLm&show=1', hash: '' });
+    await vi.waitFor(() => expect(root.querySelector('[data-show-msg]')!.textContent).toContain(text));
+  }
+});
+
+test('while the photo list loads the page says so', async () => {
+  let answer!: (r: Response) => void;
+  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((ok) => { answer = ok; })));
+  const started = startAlbum({ root, search: '?a=Tables2027', hash: '' });
+  expect(visible('[data-loading]')).toBe(true);
+  answer(new Response(JSON.stringify({ photos: [] })));
+  await started;
+  expect(visible('[data-loading]')).toBe(false);
+});
+
+test('an upload shows which photo is being sent, a mark per photo, and stops moving at the end', async () => {
+  vi.stubGlobal('fetch', reply({ photos: [] }));
+  let next!: () => void;
+  vi.spyOn(upload, 'runQueue').mockImplementation(async (_files, _deps, onUpdate) => {
+    onUpdate([{ name: 'a', state: 'done' }, { name: 'b', state: 'sending' }, { name: 'c', state: 'waiting' }]);
+    await new Promise<void>((ok) => { next = ok; });
+    return [{ name: 'a', state: 'done' }, { name: 'b', state: 'failed', message: 'x' }, { name: 'c', state: 'done' }];
+  });
+  await startAlbum({ root, search: '?a=Tables2027', hash: '' });
+  const input = root.querySelector<HTMLInputElement>('[data-file]')!;
+  Object.defineProperty(input, 'files', { value: ['a', 'b', 'c'].map((n) => new File(['x'], n)) });
+  input.dispatchEvent(new Event('change'));
+  const label = () => root.querySelector('[data-progress-label]')!.textContent;
+  const marks = () => [...root.querySelectorAll('[data-steps] i')].map((i) => i.className);
+  expect(label()).toBe('Надсилаємо фото 2 з 3…');
+  expect(marks()).toEqual(['is-done', 'is-sending', 'is-waiting']);
+  expect(root.querySelector('[data-progress]')!.classList.contains('is-busy')).toBe(true);
+  next();
+  await vi.waitFor(() => expect(label()).toBe('Додано 2 з 3'));
+  expect(marks()).toEqual(['is-done', 'is-failed', 'is-done']);
+  expect(root.querySelector('[data-progress]')!.classList.contains('is-busy')).toBe(false);
+  vi.restoreAllMocks();
 });

@@ -139,7 +139,7 @@ function rsvp(c: Content): string {
 function album(c: Content, albumOpen: string, token: string, now: Date): string {
   const link = `album/?g=${encodeURIComponent(token)}`;
   const actions = albumState(albumOpen, now) === 'open'
-    ? `<div class="album-actions"><a class="btn-f" href="${link}#add">Додати фото</a><a class="btn-o" href="${link}">Дивитися альбом</a></div>`
+    ? `<div class="album-actions"><a class="btn-f" href="${link}#add">Додати фото</a><a class="btn-o" href="${link}&amp;show=1">Дивитися альбом</a></div>`
     : '<p class="lbl album-soon">Альбом відкриється в день весілля</p>';
   return `<section class="satin album" data-block="album" style="background-position:30% 90%">
 <div class="pol-wrap"><div class="pol-back"></div>

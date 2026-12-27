@@ -13,6 +13,9 @@ export function mergeNew(queue: Photo[], latest: Photo[], seen: Set<string>): Ph
 export interface SlideshowOptions {
   intervalMs: number;
   refreshMs: number;
+  /** Where «До альбому» leads; the screen in the tent has no such link. */
+  back?: string;
+  messages: { loading: string; empty: string; closed: string; notFound: string; network: string };
 }
 
 /** Full-screen slideshow for the screen in the tent: one photo every `intervalMs`, new photos fetched every `refreshMs`. */
@@ -20,13 +23,23 @@ export function mountSlideshow(root: HTMLElement, auth: AlbumAuth, opts: Slidesh
   document.body.classList.add('is-slideshow');
   root.innerHTML = `
 <div class="show" data-show tabindex="0" aria-label="Слайдшоу фото гостей. Торкніться, щоб розгорнути на весь екран">
+  <p class="show-msg" role="status" data-show-msg><span class="spinner" aria-hidden="true"></span>${esc(opts.messages.loading)}</p>
   <img class="show-img" alt="" data-a>
   <img class="show-img" alt="" data-b>
   <p class="show-caption">${esc(CONTENT.couple.groom)} &amp; ${esc(CONTENT.couple.bride)} · ${esc(CONTENT.dateLabel)}</p>
   <p class="show-hint" data-hint>Торкніться, щоб розгорнути на весь екран</p>
+  ${opts.back ? `<a class="show-back" href="${esc(opts.back)}" data-show-back>До альбому</a>` : ''}
 </div>`;
   const show = root.querySelector<HTMLElement>('[data-show]')!;
   const layers = [root.querySelector<HTMLImageElement>('[data-a]')!, root.querySelector<HTMLImageElement>('[data-b]')!];
+  // iPhones cannot show a page element full screen, so there is nothing to offer there.
+  if (!show.requestFullscreen) root.querySelector<HTMLElement>('[data-hint]')!.hidden = true;
+  const msg = root.querySelector<HTMLElement>('[data-show-msg]')!;
+  const say = (text: string) => {
+    msg.textContent = text;
+    msg.hidden = !text;
+  };
+  root.querySelector('[data-show-back]')?.addEventListener('click', (e) => e.stopPropagation());
   let front = 0;
   let queue: Photo[] = [];
   let pos = 0;
@@ -34,7 +47,12 @@ export function mountSlideshow(root: HTMLElement, auth: AlbumAuth, opts: Slidesh
 
   const refresh = async () => {
     const res = await listPhotos(auth);
-    if (!('photos' in res)) return;
+    if (!('photos' in res)) {
+      // A picture already on the screen stays; otherwise say what is wrong.
+      if (!queue.length) say(res.error === 'closed' ? opts.messages.closed : res.error === 'not_found' ? opts.messages.notFound : opts.messages.network);
+      return;
+    }
+    if (!res.photos.length) say(opts.messages.empty);
     const fresh = res.photos.filter((p) => !seen.has(p.id)).length;
     const current = queue[pos];
     queue = mergeNew(queue, res.photos, seen);
@@ -48,6 +66,7 @@ export function mountSlideshow(root: HTMLElement, auth: AlbumAuth, opts: Slidesh
     pos = (pos + 1) % queue.length;
     const back = layers[1 - front];
     back.onload = () => {
+      say('');
       back.classList.add('is-front');
       layers[front].classList.remove('is-front');
       front = 1 - front;

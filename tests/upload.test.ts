@@ -60,7 +60,7 @@ test('retryFailed sends only the failed files', async () => {
   expect(out.map((i) => i.state)).toEqual(['done', 'done', 'done']);
 });
 
-test('progressLabel counts finished files', () => {
-  expect(progressLabel([{ name: 'a', state: 'done' }, { name: 'b', state: 'sending' }, { name: 'c', state: 'waiting' }])).toBe('1 з 3');
+test('progressLabel names the photo being sent', () => {
+  expect(progressLabel([{ name: 'a', state: 'done' }, { name: 'b', state: 'sending' }, { name: 'c', state: 'waiting' }])).toBe('2 з 3');
   expect(progressLabel([{ name: 'a', state: 'failed' }, { name: 'b', state: 'done' }])).toBe('2 з 2');
 });

@@ -92,7 +92,8 @@ export function retryFailed(files: File[], previous: QueueItem[], deps: QueueDep
   return work(files, items, indices, deps, onUpdate);
 }
 
+/** Which photo is being sent, counted from 1. */
 export function progressLabel(items: QueueItem[]): string {
   const finished = items.filter((i) => i.state === 'done' || i.state === 'failed').length;
-  return `${finished} з ${items.length}`;
+  return `${Math.min(items.length, finished + 1)} з ${items.length}`;
 }
