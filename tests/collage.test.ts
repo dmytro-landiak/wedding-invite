@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { collageBoxes, COLLAGE_SIZE, pickPhotos } from '../src/album/collage';
+import { collageBoxes, COLLAGE_SIZE, loadDirect, pickPhotos } from '../src/album/collage';
 import { mergeNew } from '../src/album/slideshow';
 import type { Photo } from '../src/types';
 
@@ -44,4 +44,14 @@ test('mergeNew puts photos it has not seen at the front of the queue', () => {
   const latest = [photo(5), photo(4), photo(3), photo(2), photo(1)];
   expect(mergeNew(queue, latest, new Set(['p1', 'p2', 'p3'])).map((p) => p.id)).toEqual(['p5', 'p4', 'p1', 'p2', 'p3']);
   expect(mergeNew(queue, [photo(1), photo(3)], new Set(['p1', 'p2', 'p3'])).map((p) => p.id)).toEqual(['p1', 'p3']);
+});
+
+test('the collage asks for the photo where Google allows reading it, not at the address that only redirects there', () => {
+  const made: HTMLImageElement[] = [];
+  const Real = globalThis.Image;
+  globalThis.Image = function () { const i = new Real(); made.push(i); return i; } as unknown as typeof Image;
+  void loadDirect(photo(1)).catch(() => {});
+  globalThis.Image = Real;
+  expect(made[0].crossOrigin).toBe('anonymous');
+  expect(made[0].src).toBe('https://lh3.googleusercontent.com/d/p1=w1024');
 });

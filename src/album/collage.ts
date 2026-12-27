@@ -1,6 +1,6 @@
 import justifiedLayout from 'justified-layout';
 import type { Photo } from '../types';
-import { thumbUrl, type Box } from './gallery';
+import type { Box } from './gallery';
 
 export const COLLAGE_SIZE = 2048;
 const MARGIN = 48;
@@ -88,13 +88,16 @@ export async function drawCollage(photos: Photo[], caption: string,
   return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('toBlob'))), 'image/jpeg', 0.9));
 }
 
-/** Loads a Drive thumbnail with CORS so the canvas stays exportable. */
+/**
+ * Loads a Drive thumbnail with CORS so the canvas stays exportable. drive.google.com/thumbnail only redirects here, and the
+ * redirect itself carries no CORS header, so the browser refuses the photo when asked through it.
+ */
 export function loadDirect(p: Photo): Promise<CanvasImageSource> {
   return new Promise((ok, fail) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => ok(img);
     img.onerror = () => fail(new Error(`image ${p.id}`));
-    img.src = thumbUrl(p.id, 1024);
+    img.src = `https://lh3.googleusercontent.com/d/${encodeURIComponent(p.id)}=w1024`;
   });
 }
