@@ -10,6 +10,7 @@ import { prepareFile, progressLabel, retryFailed, runQueue, type QueueDeps, type
 const TEXT = {
   notFound: 'Альбом не знайдено. Перевірте посилання.',
   closed: 'Альбом відкриється в день весілля',
+  notAttending: 'Альбом доступний гостям свята. Якщо ви будете з нами, підтвердьте присутність у запрошенні.',
   network: "Немає зв'язку, спробуйте ще раз",
   loading: 'Завантажуємо альбом…',
   refreshing: 'Фото надіслано, оновлюємо альбом…',
@@ -68,7 +69,7 @@ export async function startAlbum({ root, search, hash }: AlbumEnv): Promise<void
   if (showMode && early) {
     const guest = parseToken(search);
     mountSlideshow(root, early, { intervalMs: 5000, refreshMs: 60000, back: guest ? `?g=${guest}` : undefined,
-      messages: { empty: 'Тут поки порожньо', loading: TEXT.loading, closed: TEXT.closed, notFound: TEXT.notFound, network: TEXT.network } });
+      messages: { empty: 'Тут поки порожньо', loading: TEXT.loading, closed: TEXT.closed, notFound: TEXT.notFound, notAttending: TEXT.notAttending, network: TEXT.network } });
     return;
   }
   root.innerHTML = markup();
@@ -153,6 +154,7 @@ export async function startAlbum({ root, search, hash }: AlbumEnv): Promise<void
       return true;
     }
     if (res.error === 'closed') showMessage(TEXT.closed);
+    else if (res.error === 'not_attending') showMessage(TEXT.notAttending);
     else if (res.error === 'not_found') showMessage(TEXT.notFound);
     else showMessage(TEXT.network, true);
     return false;

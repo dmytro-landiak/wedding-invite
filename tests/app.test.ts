@@ -128,3 +128,25 @@ test('tapping the envelope starts loading the hero photo', async () => {
   expect(made).toHaveLength(1);
   expect(made[0].src).toContain('img/couple/hero.webp');
 });
+
+test('answering yes on the day opens the album on the page, answering no shuts it', async () => {
+  const open = { ...data, contact: { ...data.contact, albumOpen: '2000-01-01' } };
+  vi.stubGlobal('fetch', vi.fn((_url: string, init?: RequestInit) =>
+    Promise.resolve(new Response(JSON.stringify(init?.method === 'POST' ? { ok: true } : open)))));
+  const done = start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document });
+  await loaded();
+  tap();
+  await done;
+  const links = () => app().querySelectorAll('[data-block="album"] a').length;
+  const send = (v: string) => {
+    app().querySelector<HTMLInputElement>(`input[name="attending"][value="${v}"]`)!.click();
+    app().querySelectorAll<HTMLInputElement>('input[name="who"]').forEach((i) => { i.checked = true; });
+    app().querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+  };
+  expect(links()).toBe(0);
+  send('yes');
+  await vi.waitFor(() => expect(links()).toBe(2));
+  app().querySelector<HTMLButtonElement>('[data-edit]')!.click();
+  send('no');
+  await vi.waitFor(() => expect(links()).toBe(0));
+});

@@ -15,7 +15,7 @@ export interface SlideshowOptions {
   refreshMs: number;
   /** Where «До альбому» leads; the screen in the tent has no such link. */
   back?: string;
-  messages: { loading: string; empty: string; closed: string; notFound: string; network: string };
+  messages: { loading: string; empty: string; closed: string; notFound: string; notAttending: string; network: string };
 }
 
 /** Full-screen slideshow for the screen in the tent: one photo every `intervalMs`, new photos fetched every `refreshMs`. */
@@ -49,7 +49,9 @@ export function mountSlideshow(root: HTMLElement, auth: AlbumAuth, opts: Slidesh
     const res = await listPhotos(auth);
     if (!('photos' in res)) {
       // A picture already on the screen stays; otherwise say what is wrong.
-      if (!queue.length) say(res.error === 'closed' ? opts.messages.closed : res.error === 'not_found' ? opts.messages.notFound : opts.messages.network);
+      const { closed, notFound, notAttending, network } = opts.messages;
+      const why: Record<string, string> = { closed, not_found: notFound, not_attending: notAttending };
+      if (!queue.length) say(why[res.error] ?? network);
       return;
     }
     if (!res.photos.length) say(opts.messages.empty);

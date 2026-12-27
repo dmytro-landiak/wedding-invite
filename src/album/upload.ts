@@ -12,12 +12,14 @@ export interface QueueDeps {
 
 const MSG_LIMIT = 'Ліміт фото вичерпано';
 const MSG_CLOSED = 'Альбом ще не відкрито';
+const MSG_NOT_ATTENDING = 'Альбом доступний гостям свята';
 const MSG_BAD = 'Це фото не вдалося обробити';
 const MSG_NETWORK = "Немає зв'язку, спробуйте ще раз";
 
 function messageFor(error: string): string {
   if (error === 'limit') return MSG_LIMIT;
   if (error === 'closed') return MSG_CLOSED;
+  if (error === 'not_attending') return MSG_NOT_ATTENDING;
   if (error === 'too_large' || error === 'bad_type') return MSG_BAD;
   return MSG_NETWORK;
 }
@@ -68,7 +70,7 @@ async function work(files: File[], items: QueueItem[], indices: number[], deps: 
     } else {
       const message = messageFor(res.error);
       items[i] = { name, state: 'failed', message };
-      if (res.error === 'limit' || res.error === 'closed') stop = message;
+      if (res.error === 'limit' || res.error === 'closed' || res.error === 'not_attending') stop = message;
     }
     onUpdate([...items]);
   }

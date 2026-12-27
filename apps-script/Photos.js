@@ -47,6 +47,14 @@ function albumClosed_(settings, access) {
   return !opens || Utilities.formatDate(now_(), TZ_, 'yyyy-MM-dd') < opens;
 }
 
+/** Why this visitor may not use the album now, or '' when they may. The QR code lies on the tables, so it needs no answer. */
+function albumRefusal_(settings, access) {
+  if (albumClosed_(settings, access)) return 'closed';
+  if (!access.isGuest) return '';
+  var saved = findAnswer_(access.uploader);
+  return saved && saved.answer.attending === 'yes' ? '' : 'not_attending';
+}
+
 function photosSheet_() {
   var sheet = sheet_(SHEETS_.photos);
   if (!sheet) {
@@ -65,7 +73,8 @@ function handlePhoto_(body) {
   var settings = readSettings_();
   var access = albumAccess_(body, settings);
   if (!access) return { error: 'not_found' };
-  if (albumClosed_(settings, access)) return { error: 'closed' };
+  var refusal = albumRefusal_(settings, access);
+  if (refusal) return { error: refusal };
 
   var data = String(body.data || '').replace(/^data:[^,]*,/, '');
   if (data.length > Math.ceil((MAX_PHOTO_BYTES_ * 4) / 3) + 4) return { error: 'too_large' };
@@ -108,7 +117,8 @@ function handleAlbumList_(p) {
   var settings = readSettings_();
   var access = albumAccess_(p, settings);
   if (!access) return { error: 'not_found' };
-  if (albumClosed_(settings, access)) return { error: 'closed' };
+  var refusal = albumRefusal_(settings, access);
+  if (refusal) return { error: refusal };
 
   var folder = photoFolder_();
   var sheet = sheet_(SHEETS_.photos);

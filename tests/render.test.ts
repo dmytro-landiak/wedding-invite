@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { CONTENT } from '../src/content';
 import { albumState, isGroup, renderInvite } from '../src/invite/render';
-import type { GuestResponse } from '../src/types';
+import type { Answer, GuestResponse } from '../src/types';
 
 const base: GuestResponse = {
   guest: { salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
@@ -11,8 +11,9 @@ const base: GuestResponse = {
 };
 const now = new Date('2027-05-01T12:00:00+03:00');
 
-function render(patch: { guest?: Partial<GuestResponse['guest']>; contact?: Partial<GuestResponse['contact']> } = {}, at = now) {
-  const d = { ...base, guest: { ...base.guest, ...patch.guest }, contact: { ...base.contact, ...patch.contact } };
+function render(patch: { guest?: Partial<GuestResponse['guest']>; contact?: Partial<GuestResponse['contact']>; attending?: 'yes' | 'no' } = {}, at = now) {
+  const d = { ...base, guest: { ...base.guest, ...patch.guest }, contact: { ...base.contact, ...patch.contact },
+    answer: patch.attending ? { attending: patch.attending, who: [], plusOneName: '', kidsCount: null, transfer: '', drinks: [], songs: ['', '', ''] } as Answer : null };
   const root = document.createElement('div');
   root.innerHTML = renderInvite(CONTENT, d, 'k7Qx9pLm', at);
   return root;
@@ -142,8 +143,17 @@ describe('album block', () => {
     expect(render({ contact: { albumOpen: '2027-08-21' } }).querySelector('[data-block="album"] a')).toBeNull();
   });
 
+  test('on the day the album is for those who answered yes', () => {
+    const day = new Date('2027-08-21T08:00:00+03:00');
+    const at = (attending?: 'yes' | 'no') => render({ contact: { albumOpen: '2027-08-21' }, attending }, day);
+    expect(at().querySelector('[data-block="album"] a')).toBeNull();
+    expect(text(at(), '.album-soon')).toBe('Підтвердіть присутність, і альбом відкриється');
+    expect(at('no').querySelector('[data-block="album"] a')).toBeNull();
+    expect(text(at('no'), '.album-soon')).toBe('Альбом доступний гостям свята');
+  });
+
   test('open on the day links to the album', () => {
-    const root = render({ contact: { albumOpen: '2027-08-21' } }, new Date('2027-08-21T08:00:00+03:00'));
+    const root = render({ contact: { albumOpen: '2027-08-21' }, attending: 'yes' }, new Date('2027-08-21T08:00:00+03:00'));
     const hrefs = [...root.querySelectorAll('[data-block="album"] a')].map((a) => a.getAttribute('href'));
     expect(hrefs).toEqual(['album/?g=k7Qx9pLm#add', 'album/?g=k7Qx9pLm&show=1']);
   });

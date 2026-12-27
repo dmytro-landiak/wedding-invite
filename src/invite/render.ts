@@ -1,5 +1,5 @@
 import { esc } from '../html';
-import type { Content, GuestResponse } from '../types';
+import type { Answer, Content, GuestResponse } from '../types';
 import { FLOATING_HEARTS, HEART, ICO_HOUSE, ICO_PIN, ICO_UA, PG_H, PG_PATH, PG_W, SWATCHES } from './art';
 import { heroArt } from './hero';
 import { calendarMonth, countdownParts, countdownText, dateLine, kyivDate, numericDate } from './time';
@@ -136,18 +136,24 @@ function rsvp(c: Content): string {
 </section>`;
 }
 
-function album(c: Content, albumOpen: string, token: string, now: Date): string {
+/** The buttons to the album, or why there are none: it opens on the day, for guests who said they are coming. */
+export function albumActions(albumOpen: string, attending: Answer['attending'], token: string, now: Date): string {
   const link = `album/?g=${encodeURIComponent(token)}`;
-  const actions = albumState(albumOpen, now) === 'open'
-    ? `<div class="album-actions"><a class="btn-f" href="${link}#add">Додати фото</a><a class="btn-o" href="${link}&amp;show=1">Дивитися альбом</a></div>`
-    : '<p class="lbl album-soon">Альбом відкриється в день весілля</p>';
+  const note = attending === 'no' ? 'Альбом доступний гостям свята'
+    : albumState(albumOpen, now) === 'soon' ? 'Альбом відкриється в день весілля'
+    : attending !== 'yes' ? 'Підтвердіть присутність, і альбом відкриється' : '';
+  return note ? `<p class="lbl album-soon">${note}</p>`
+    : `<div class="album-actions"><a class="btn-f" href="${link}#add">Додати фото</a><a class="btn-o" href="${link}&amp;show=1">Дивитися альбом</a></div>`;
+}
+
+function album(c: Content, d: GuestResponse, token: string, now: Date): string {
   return `<section class="satin album" data-block="album" style="background-position:30% 90%">
 <div class="pol-wrap"><div class="pol-back"></div>
 <div class="polaroid">
 <div class="pol-photo"><img src="${photo('kiss')}" alt="${esc(c.couple.groom)} і ${esc(c.couple.bride)}" loading="lazy" decoding="async"></div>
 <h2 class="script">${esc(c.album.title)}</h2>
 <p>${esc(c.album.text)}</p>
-${actions}
+<div data-album-actions>${albumActions(d.contact.albumOpen, d.answer?.attending ?? '', token, now)}</div>
 </div></div>
 </section>`;
 }
@@ -181,6 +187,6 @@ ${FLOATING_HEARTS}
 export function renderInvite(c: Content, d: GuestResponse, token: string, now: Date): string {
   return `<div class="lv">
 <section class="hero" data-block="hero">${heroArt(c, true)}</section>
-${[greeting(c, d), date(c), program(c, d), venue(c), dress(c), details(c, d), rsvp(c), album(c, d.contact.albumOpen, token, now), countdown(c, now), footer(c)].join('\n')}
+${[greeting(c, d), date(c), program(c, d), venue(c), dress(c), details(c, d), rsvp(c), album(c, d, token, now), countdown(c, now), footer(c)].join('\n')}
 </div>`;
 }

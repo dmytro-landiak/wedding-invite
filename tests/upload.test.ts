@@ -44,6 +44,7 @@ describe('runQueue', () => {
     const run = async (error: string) => (await runQueue([file('a.jpg')],
       { prepare: async (f) => prepared(f), upload: async () => ({ error }) }, () => {}))[0].message;
     expect(await run('closed')).toBe('Альбом ще не відкрито');
+    expect(await run('not_attending')).toBe('Альбом доступний гостям свята');
     expect(await run('too_large')).toBe('Це фото не вдалося обробити');
     expect(await run('bad_type')).toBe('Це фото не вдалося обробити');
     expect(await run('network')).toBe("Немає зв'язку, спробуйте ще раз");

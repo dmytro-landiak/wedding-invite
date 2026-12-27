@@ -12,6 +12,7 @@ let gas: Gas;
 function setup(now: string, settings: [string, unknown][] = []) {
   gas = loadGas({ now: new Date(now) });
   gas.ss.seed('Гості', [GUEST_HEADERS, [TOKEN, 'Любі', 'Олег та Марія', 'Олег, Марія', 'ні', 'ні']]);
+  gas.ss.seed('Відповіді', [['token', "ім'я", 'будуть'], [TOKEN, 'Олег та Марія', 'так'], ['Trial12345', 'Тестовий гість', 'так']]);
   gas.ss.seed('Фото', [PHOTO_HEADERS]);
   gas.ss.seed('Налаштування', [['Параметр', 'Значення'], ['Альбом відкривається', '2027-06-13'], ['Код альбому', CODE], ...settings]);
 }
@@ -45,6 +46,20 @@ describe('handlePhoto_', () => {
       expect(upload(who)).toEqual({ error: 'closed' });
       expect(gas.ctx.handleAlbumList_(who)).toEqual({ error: 'closed' });
     }
+  });
+
+  test('only guests who answered yes get in by their link; the QR code on the tables always does', () => {
+    const answer = (v: string) => { gas.ss.sheet('Відповіді').data[1][2] = v; };
+    for (const v of ['ні', '']) {
+      answer(v);
+      expect(upload()).toEqual({ error: 'not_attending' });
+      expect(gas.ctx.handleAlbumList_({ g: TOKEN })).toEqual({ error: 'not_attending' });
+    }
+    gas.ss.sheet('Відповіді').data.splice(1, 1);
+    expect(upload()).toEqual({ error: 'not_attending' });
+    expect(photoRows()).toEqual([]);
+    expect(upload({ g: undefined, album: CODE })).toMatchObject({ ok: true });
+    expect(gas.ctx.handleAlbumList_({ album: CODE }).photos).toHaveLength(1);
   });
 
   test('no opening date means closed', () => {

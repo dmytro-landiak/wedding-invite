@@ -5,7 +5,7 @@ import { mountForm } from './invite/form';
 import { initHeart } from './invite/heart';
 import { heroPhoto } from './invite/hero';
 import { music, type Track } from './invite/music';
-import { renderInvite } from './invite/render';
+import { albumActions, renderInvite } from './invite/render';
 import { startCountdown } from './invite/time';
 
 export interface StartEnv {
@@ -57,7 +57,13 @@ export async function start({ search, reducedMotion, doc, track = null, reload }
 
   const d = res.data;
   app.innerHTML = renderInvite(CONTENT, d, token, new Date());
-  mountForm(app.querySelector<HTMLElement>('#rsvp')!, d.guest, CONTENT, d.answer, (a) => submitAnswer(token, a));
+  mountForm(app.querySelector<HTMLElement>('#rsvp')!, d.guest, CONTENT, d.answer, async (a) => {
+    const result = await submitAnswer(token, a);
+    if (result === 'ok') {
+      app.querySelector('[data-album-actions]')!.innerHTML = albumActions(d.contact.albumOpen, a.attending, token, new Date());
+    }
+    return result;
+  });
   // Shown under the opaque envelope right away, so the first screen's photo is painted before the envelope fades.
   // Until then the keyboard and screen readers must not reach it.
   app.setAttribute('inert', '');

@@ -30,6 +30,17 @@ test('closed album says when it opens', async () => {
   expect(visible('[data-gallery-wrap]')).toBe(false);
 });
 
+test('a guest who has not said yes is told why the album is shut, with a way to the invitation', async () => {
+  vi.stubGlobal('fetch', reply({ error: 'not_attending' }));
+  await startAlbum({ root, search: '?g=k7Qx9pLm', hash: '' });
+  expect(root.querySelector('[data-msg]')!.textContent).toBe('Альбом доступний гостям свята. Якщо ви будете з нами, підтвердьте присутність у запрошенні.');
+  expect(visible('[data-reload]')).toBe(false);
+  expect(visible('[data-add]')).toBe(false);
+  expect(visible('[data-back]')).toBe(true);
+  await startAlbum({ root, search: '?g=k7Qx9pLm&show=1', hash: '' });
+  await vi.waitFor(() => expect(root.querySelector('[data-show-msg]')!.textContent).toContain('Альбом доступний гостям свята'));
+});
+
 test('open album shows the add button first, then the photos; a guest gets a link back', async () => {
   vi.stubGlobal('fetch', reply({ photos: [{ id: 'a', w: 4, h: 3, time: '' }, { id: 'b', w: 3, h: 4, time: '' }] }));
   await startAlbum({ root, search: '?g=k7Qx9pLm', hash: '#add' });
