@@ -39,7 +39,7 @@ function markup(c = CONTENT): string {
   <button type="button" class="btn btn-outline" data-reload hidden>Спробувати ще раз</button>
 </div>
 <section class="album-add card card-soft center" data-add hidden>
-  <p class="body">Смішні, щирі, несподівані: додайте свої фото зі свята. Без реєстрації та застосунків.</p>
+  <p class="body">Смішні, щирі, несподівані: додайте свої фото зі свята.</p>
   <button type="button" class="btn btn-solid btn-block" data-pick>Додати фото</button>
   <input type="file" accept="image/*" multiple class="visually-hidden" tabindex="-1" aria-hidden="true" data-file>
   <div class="album-progress" data-progress hidden>

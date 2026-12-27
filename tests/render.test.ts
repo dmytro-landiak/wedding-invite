@@ -71,13 +71,13 @@ describe('programme', () => {
 
   test('four points, the last one closes the evening', () => {
     expect(items(render())).toEqual([
-      ['13:00', 'Збір гостейі фуршет'], ['14:00', 'Церемонія'], ['15:30', 'Банкет'], ['22:00', 'Завершеннясвяткування'],
+      ['13:00', 'Збір гостейі фуршет'], ['14:00', 'Церемонія'], ['15:30', 'Банкет'], ['23:00', 'Завершеннясвяткування'],
     ]);
     expect(render().querySelectorAll('.pg-l br')).toHaveLength(2);
   });
 
-  test('afterparty guests see «Афтепаті» at 22:00', () => {
-    expect(items(render({ guest: { afterparty: true } }))[3]).toEqual(['22:00', 'Афтепаті']);
+  test('afterparty guests see «Афтепаті» at 23:00', () => {
+    expect(items(render({ guest: { afterparty: true } }))[3]).toEqual(['23:00', 'Афтепаті']);
   });
 
   test('three photos, a dotted path and the heart on it', () => {
@@ -189,4 +189,8 @@ test('a guest answers for a group with more than one place', () => {
   expect(isGroup({ ...base.guest, participants: ['Олег'] })).toBe(false);
   expect(isGroup({ ...base.guest, participants: ['Олег'], plusOne: true })).toBe(true);
   expect(isGroup(base.guest)).toBe(true);
+});
+
+test('the album block does not talk about registration or apps', () => {
+  expect(render().querySelector('[data-block="album"]')!.textContent).not.toMatch(/реєстрац|застосунк/);
 });

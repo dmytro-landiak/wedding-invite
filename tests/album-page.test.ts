@@ -126,3 +126,10 @@ test('an upload shows which photo is being sent, a mark per photo, and stops mov
   expect(root.querySelector('[data-progress]')!.classList.contains('is-busy')).toBe(false);
   vi.restoreAllMocks();
 });
+
+test('the add block does not talk about registration or apps', async () => {
+  vi.stubGlobal('fetch', reply({ photos: [] }));
+  await startAlbum({ root, search: '?a=Tables2027', hash: '' });
+  expect(root.querySelector('[data-add]')!.textContent).toContain('додайте свої фото зі свята.');
+  expect(root.textContent).not.toMatch(/реєстрац|застосунк/);
+});
