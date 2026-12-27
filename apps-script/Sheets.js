@@ -85,12 +85,16 @@ function isPlusOne_(s) {
 
 function parseGuestRow_(row, idx) {
   var parts = str_(cell_(row, idx, 'учасники')).split(',').map(str_).filter(function (p) { return p; });
+  // A number is how many children the form suggests; «так» asks without suggesting.
+  var kidsCell = cell_(row, idx, 'діти');
+  var kidsInvited = Math.max(0, Math.min(20, Math.round(Number(str_(kidsCell))) || 0));
   return {
     salutation: str_(cell_(row, idx, 'звертання')),
     name: str_(cell_(row, idx, "ім'я")),
     participants: parts.filter(function (p) { return !isPlusOne_(p); }),
     plusOne: parts.some(isPlusOne_),
-    kids: isYes_(cell_(row, idx, 'діти')),
+    kids: kidsInvited > 0 || isYes_(kidsCell),
+    kidsInvited: kidsInvited,
     stay: isYes_(cell_(row, idx, 'житло')),
     afterparty: isYes_(cell_(row, idx, 'афтепаті')),
   };

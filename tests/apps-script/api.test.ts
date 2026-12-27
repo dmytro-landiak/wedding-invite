@@ -38,7 +38,7 @@ describe('GET', () => {
     expect(res.mime).toBe('JSON');
     const body = JSON.parse(res.content);
     expect(body.guest).toEqual({ salutation: 'Любі', name: 'Олег та Марія',
-      participants: ['Олег', 'Марія'], plusOne: false, kids: false, stay: false, afterparty: false });
+      participants: ['Олег', 'Марія'], plusOne: false, kids: false, kidsInvited: 0, stay: false, afterparty: false });
     expect(body.answer).toBeNull();
     expect(body.contact).toEqual({ jarUrl: 'https://send.monobank.ua/jar/abc', albumOpen: '' });
     expect(res.content).not.toContain('Влад');

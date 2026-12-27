@@ -4,7 +4,7 @@ import { fillForm, mountForm, readForm, renderForm, validateAnswer } from '../sr
 import type { Answer, Guest } from '../src/types';
 
 const full: Guest = { salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
-  plusOne: true, kids: true, stay: true, afterparty: false };
+  plusOne: true, kids: true, kidsInvited: 0, stay: true, afterparty: false };
 const couple: Guest = { ...full, plusOne: false, kids: false, stay: false };
 const single: Guest = { ...couple, salutation: 'Любий', name: 'Олег', participants: ['Олег'] };
 const answer: Answer = { attending: 'yes', who: ['Марія', 'Супутник(ця)'], plusOneName: 'Іра', kidsCount: 2,
@@ -38,6 +38,22 @@ describe('renderForm', () => {
     expect([...form(full).querySelectorAll<HTMLInputElement>('[name="who"]')].map((i) => i.value)).toEqual(['Олег', 'Марія', 'Супутник(ця)']);
     expect(form(full).querySelector('[name="plusOneName"]')).not.toBeNull();
     expect(form(couple).querySelector('[name="plusOneName"]')).toBeNull();
+  });
+
+  test('the counter starts with the number from the guest row; a saved answer wins, a "no" leaves the number ready', () => {
+    const family = { ...couple, kids: true, kidsInvited: 3 };
+    const start = (a: Answer | null) => {
+      const root = document.createElement('div');
+      mountForm(root, family, CONTENT, a, vi.fn());
+      return [root.querySelector<HTMLInputElement>('[name="kidsCount"]')!.value, root.querySelector('[data-kids-value]')!.textContent];
+    };
+    expect(start(null)).toEqual(['3', '3']);
+    expect(start({ ...answer, kidsCount: 0 })).toEqual(['0', '0']);
+    expect(start({ ...answer, attending: 'no', kidsCount: null })).toEqual(['3', '3']);
+  });
+
+  test('a parent with children answers for several people', () => {
+    expect(options(form({ ...single, kids: true, kidsInvited: 1 }))).toEqual(['Так, будемо', 'На жаль, ні']);
   });
 
   test('a children counter only with the kids flag, and no ages or cottage question', () => {

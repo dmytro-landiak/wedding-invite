@@ -41,7 +41,7 @@ export function renderForm(g: Guest, c: Content): string {
   const attId = uid('att');
   return `<form class="rsvp-form" novalidate>
 <div class="q"><span class="lbl" id="${attId}">Чи будете на святі?</span>
-<div class="opts" role="radiogroup" aria-labelledby="${attId}">${option('attending', 'yes', group ? 'Так, будемо' : 'Так, буду')}${option('attending', 'no', 'На жаль, ні')}</div></div>
+<div class="opts" role="radiogroup" aria-labelledby="${attId}">${option('attending', 'yes', group || g.kids ? 'Так, будемо' : 'Так, буду')}${option('attending', 'no', 'На жаль, ні')}</div></div>
 <div class="if-yes">
 ${who}
 ${kids}
@@ -139,6 +139,7 @@ export function mountForm(root: HTMLElement, g: Guest, c: Content, initial: Answ
 
   if (initial) fillForm(form, initial);
   else syncVisibility(form);
+  if (initial?.kidsCount == null) setKids(form, g.kidsInvited);
   form.addEventListener('change', () => {
     error.hidden = true;
     syncVisibility(form);

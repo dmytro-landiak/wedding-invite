@@ -4,6 +4,8 @@ export interface Guest {
   participants: string[];
   plusOne: boolean;
   kids: boolean;
+  /** How many children the counter starts with. */
+  kidsInvited: number;
   stay: boolean;
   /** Invited to the afterparty: the programme ends with «Афтепаті» instead of «Завершення святкування». */
   afterparty: boolean;
