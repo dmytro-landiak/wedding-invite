@@ -3,12 +3,12 @@ import { CONTENT } from '../src/content';
 import { fillForm, mountForm, readForm, renderForm, validateAnswer } from '../src/invite/form';
 import type { Answer, Guest } from '../src/types';
 
-const full: Guest = { envelopeName: 'Олега та Марії', salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
-  plusOne: true, kids: true, stay: true, afterparty: false, task: '' };
+const full: Guest = { salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
+  plusOne: true, kids: true, stay: true, afterparty: false };
 const couple: Guest = { ...full, plusOne: false, kids: false, stay: false };
-const single: Guest = { ...couple, envelopeName: 'Олега', salutation: 'Любий', name: 'Олег', participants: ['Олег'] };
-const answer: Answer = { attending: 'yes', who: ['Марія', 'Супутник(ця)'], plusOneName: 'Іра', kidsCount: 2, kidsAges: '',
-  transfer: 'no', drinks: ['Ігристе', 'Віскі', 'Безалкогольне'], songs: ['Без бою', '', 'Dancing Queen'], cottage: '' };
+const single: Guest = { ...couple, salutation: 'Любий', name: 'Олег', participants: ['Олег'] };
+const answer: Answer = { attending: 'yes', who: ['Марія', 'Супутник(ця)'], plusOneName: 'Іра', kidsCount: 2,
+  transfer: 'no', drinks: ['Ігристе', 'Віскі', 'Безалкогольне'], songs: ['Без бою', '', 'Dancing Queen'] };
 
 function form(g: Guest) {
   const root = document.createElement('div');
@@ -107,12 +107,6 @@ describe('read and fill', () => {
     expect(checked).toEqual(['Олег']);
   });
 
-  test('an old answer with kids ages and a cottage choice fills without them', () => {
-    const f = form(full);
-    fillForm(f, { ...answer, kidsAges: '3 і 5', cottage: 'booked' });
-    expect(readForm(f, full)).toEqual(answer);
-  });
-
   test('«На жаль, ні» hides everything else and reads it empty', () => {
     const root = document.createElement('div');
     document.body.append(root);
@@ -121,8 +115,8 @@ describe('read and fill', () => {
     choose(f, 'no');
     expect(f.querySelector<HTMLElement>('.if-yes')!.hidden).toBe(true);
     expect(f.querySelector('.opt.on')!.textContent).toBe('На жаль, ні');
-    expect(readForm(f, full)).toEqual({ attending: 'no', who: [], plusOneName: '', kidsCount: null, kidsAges: '', transfer: '',
-      drinks: [], songs: ['', '', ''], cottage: '' });
+    expect(readForm(f, full)).toEqual({ attending: 'no', who: [], plusOneName: '', kidsCount: null, transfer: '',
+      drinks: [], songs: ['', '', ''] });
   });
 
   test('the companion name field shows once the companion is ticked', () => {

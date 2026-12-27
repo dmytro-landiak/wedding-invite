@@ -1,17 +1,16 @@
 // Sheet schema and row helpers. Top-level constants use `var` so the test harness can read them.
 
 var SHEETS_ = { guests: 'Гості', answers: 'Відповіді', playlist: 'Плейлист', photos: 'Фото', settings: 'Налаштування' };
-// 'афтепаті' came later: setup() adds it to the end of an older sheet.
-var GUEST_HEADERS_ = ['token', 'для конверта', 'звертання', "ім'я", 'учасники', 'діти', 'житло', 'прохання', 'посилання', 'афтепаті'];
-var ANSWER_HEADERS_ = ['token', "ім'я", 'будуть', 'хто прийде', "ім'я супутника", 'кількість дітей', 'вік дітей', 'трансфер',
-  'напої', 'харчування', 'пісня 1', 'пісня 2', 'пісня 3', 'будиночок', 'побажання', 'оновлено'];
+var GUEST_HEADERS_ = ['token', 'звертання', "ім'я", 'учасники', 'діти', 'житло', 'афтепаті', 'посилання'];
+var ANSWER_HEADERS_ = ['token', "ім'я", 'будуть', 'хто прийде', "ім'я супутника", 'кількість дітей', 'трансфер', 'напої',
+  'пісня 1', 'пісня 2', 'пісня 3', 'оновлено'];
+// What earlier versions of the site used; setup() takes these out of the sheets when they hold nothing.
+var OLD_COLUMNS_ = { guests: ['для конверта', 'прохання'], answers: ['вік дітей', 'харчування', 'будиночок', 'побажання'] };
+var OLD_SETTINGS_ = ["Контакт: ім'я", 'Контакт: телефон', 'Збір для ЗСУ'];
 var PHOTO_HEADERS_ = ['час', 'token', "ім'я гостя", 'назва файла', 'id файла', 'w', 'h'];
 var SETTINGS_KEYS_ = {
-  contactName: "Контакт: ім'я",
-  contactPhone: 'Контакт: телефон',
   notifyEmail: 'Email для сповіщень',
   jarUrl: 'Банка monobank',
-  armyUrl: 'Збір для ЗСУ',
   albumOpen: 'Альбом відкривається',
   photoLimitTotal: 'Ліміт фото всього',
   photoLimitGuest: 'Ліміт фото на гостя',
@@ -23,6 +22,9 @@ var DRINKS_ = ['Біле вино', 'Червоне вино', 'Ігристе',
 var TOKEN_RE_ = /^[A-Za-z0-9]{8,}$/;
 var TEXT_LIMIT_ = 300;
 var TZ_ = 'Europe/Kyiv';
+var WEDDING_DAY_ = '2027-06-13';
+// The couple's own trial guest: the album is always open for this name, so it can be tried before the wedding.
+var TEST_GUEST_ = 'Тестовий гість';
 
 function now_() {
   return new Date();
@@ -84,7 +86,6 @@ function isPlusOne_(s) {
 function parseGuestRow_(row, idx) {
   var parts = str_(cell_(row, idx, 'учасники')).split(',').map(str_).filter(function (p) { return p; });
   return {
-    envelopeName: str_(cell_(row, idx, 'для конверта')),
     salutation: str_(cell_(row, idx, 'звертання')),
     name: str_(cell_(row, idx, "ім'я")),
     participants: parts.filter(function (p) { return !isPlusOne_(p); }),
@@ -92,7 +93,6 @@ function parseGuestRow_(row, idx) {
     kids: isYes_(cell_(row, idx, 'діти')),
     stay: isYes_(cell_(row, idx, 'житло')),
     afterparty: isYes_(cell_(row, idx, 'афтепаті')),
-    task: str_(cell_(row, idx, 'прохання')),
   };
 }
 
@@ -138,11 +138,8 @@ function readSettings_() {
     return get(key) === '' || !isFinite(n) || n <= 0 ? fallback : Math.floor(n);
   }
   return {
-    contactName: str_(get('contactName')),
-    contactPhone: str_(get('contactPhone')),
     notifyEmail: str_(get('notifyEmail')),
     jarUrl: str_(get('jarUrl')),
-    armyUrl: str_(get('armyUrl')),
     albumOpen: dateKey_(get('albumOpen')),
     photoLimitTotal: num('photoLimitTotal', 500),
     photoLimitGuest: num('photoLimitGuest', 30),
@@ -150,8 +147,11 @@ function readSettings_() {
   };
 }
 
-/** Text that Sheets would read as a formula or number gets a leading apostrophe, which Sheets stores as plain text. */
+/**
+ * Text that Sheets would read as a formula, a number or a date («7 червня»), or whose own first apostrophe it would drop,
+ * gets a leading apostrophe, which Sheets stores as plain text.
+ */
 function safeCell_(v) {
   var s = v == null ? '' : String(v);
-  return /^[=+\-@]/.test(s) ? "'" + s : s;
+  return /^[=+\-@'\d]/.test(s) ? "'" + s : s;
 }

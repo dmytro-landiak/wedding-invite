@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import { isDate, loadGas, out, type Gas } from './harness';
 
-const GUEST_HEADERS = ['token', 'для конверта', 'звертання', "ім'я", 'учасники', 'діти', 'житло', 'прохання', 'посилання'];
+const GUEST_HEADERS = ['token', 'звертання', "ім'я", 'учасники', 'діти', 'житло', 'афтепаті', 'посилання'];
 const PHOTO_HEADERS = ['час', 'token', "ім'я гостя", 'назва файла', 'id файла', 'w', 'h'];
 const TOKEN = 'k7Qx9pLm';
 const CODE = 'Tables2027';
@@ -11,7 +11,7 @@ const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]).
 let gas: Gas;
 function setup(now: string, settings: [string, unknown][] = []) {
   gas = loadGas({ now: new Date(now) });
-  gas.ss.seed('Гості', [GUEST_HEADERS, [TOKEN, 'Олега та Марії', 'Любі', 'Олег та Марія', 'Олег, Марія', 'ні', 'ні', '']]);
+  gas.ss.seed('Гості', [GUEST_HEADERS, [TOKEN, 'Любі', 'Олег та Марія', 'Олег, Марія', 'ні', 'ні']]);
   gas.ss.seed('Фото', [PHOTO_HEADERS]);
   gas.ss.seed('Налаштування', [['Параметр', 'Значення'], ['Альбом відкривається', '2027-06-13'], ['Код альбому', CODE], ...settings]);
 }
@@ -32,6 +32,19 @@ describe('handlePhoto_', () => {
     expect(upload()).toEqual({ error: 'closed' });
     setup('2027-06-12T21:00:00Z');
     expect(upload()).toEqual({ ok: true, left: 29 });
+  });
+
+  test('the trial guest uses the album before the wedding, nobody else does', () => {
+    setup('2027-01-05T09:00:00Z');
+    gas.ss.sheet('Гості').appendRow(['Trial12345', 'Любий', 'Тестовий гість', 'Тест']);
+    expect(upload({ g: 'Trial12345' })).toEqual({ ok: true, left: 29 });
+    expect(gas.ctx.handleAlbumList_({ g: 'Trial12345' }).photos).toHaveLength(1);
+    expect(out(gas.ctx.doGet({ parameter: { g: 'Trial12345' } })).contact.albumOpen).toBe('2000-01-01');
+    expect(out(gas.ctx.doGet({ parameter: { g: TOKEN } })).contact.albumOpen).toBe('2027-06-13');
+    for (const who of [{ g: TOKEN }, { g: '', album: CODE }]) {
+      expect(upload(who)).toEqual({ error: 'closed' });
+      expect(gas.ctx.handleAlbumList_(who)).toEqual({ error: 'closed' });
+    }
   });
 
   test('no opening date means closed', () => {

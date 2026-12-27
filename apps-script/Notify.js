@@ -11,13 +11,10 @@ function notify_(guest, a, isUpdate) {
   }
   add('Хто прийде', a.who.join(', '));
   add("Ім'я супутника", a.plusOneName);
-  add('Діти', a.kidsCount == null ? '' : a.kidsCount + (a.kidsAges ? ' (' + a.kidsAges + ')' : ''));
+  add('Діти', a.kidsCount == null ? '' : a.kidsCount);
   add('Трансфер', YES_NO_[a.transfer] || '');
   add('Напої', a.drinks.join(', '));
-  add('Харчування', a.food);
   add('Пісні', a.songs.filter(function (s) { return s; }).join('; '));
-  add('Будиночок', COTTAGE_[a.cottage] || '');
-  add('Побажання', a.wishes);
   try {
     MailApp.sendEmail(email, subject, lines.join('\n') || '(без деталей)');
   } catch (err) {

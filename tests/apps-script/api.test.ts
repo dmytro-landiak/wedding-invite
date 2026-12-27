@@ -1,23 +1,21 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import { isDate, loadGas, out, type Gas } from './harness';
 
-const GUEST_HEADERS = ['token', 'для конверта', 'звертання', "ім'я", 'учасники', 'діти', 'житло', 'прохання', 'посилання'];
-const ANSWER_HEADERS = ['token', "ім'я", 'будуть', 'хто прийде', "ім'я супутника", 'кількість дітей', 'вік дітей', 'трансфер',
-  'напої', 'харчування', 'пісня 1', 'пісня 2', 'пісня 3', 'будиночок', 'побажання', 'оновлено'];
-const answer = { attending: 'yes', who: ['Олег', 'Марія'], plusOneName: '', kidsCount: null, kidsAges: '', transfer: 'yes',
-  drinks: ['Ігристе'], food: '', songs: ['Без бою', '', ''], cottage: '', wishes: '' };
+const GUEST_HEADERS = ['token', 'звертання', "ім'я", 'учасники', 'діти', 'житло', 'афтепаті', 'посилання'];
+const ANSWER_HEADERS = ['token', "ім'я", 'будуть', 'хто прийде', "ім'я супутника", 'кількість дітей', 'трансфер',
+  'напої', 'пісня 1', 'пісня 2', 'пісня 3', 'оновлено'];
+const answer = { attending: 'yes', who: ['Олег', 'Марія'], plusOneName: '', kidsCount: null, transfer: 'yes',
+  drinks: ['Ігристе'], songs: ['Без бою', '', ''] };
 
 let gas: Gas;
 beforeEach(() => {
   gas = loadGas({ now: new Date('2027-05-01T10:00:00Z') });
   gas.ss.seed('Гості', [GUEST_HEADERS,
-    ['', 'Порожнього', 'Любий', 'Порожній', 'Порожній', 'ні', 'ні', ''],
-    ['k7Qx9pLm', 'Олега та Марії', 'Любі', 'Олег та Марія', 'Олег, Марія', 'ні', 'ні', 'Скажіть тост'],
-    ['Zz9Yy8Xx', 'Влада', 'Любий', 'Влад', 'Влад, +1', 'ні', 'так', '']]);
+    ['', 'Любий', 'Порожній', 'Порожній', 'ні', 'ні', 'ні'],
+    ['k7Qx9pLm', 'Любі', 'Олег та Марія', 'Олег, Марія', 'ні', 'ні', 'ні'],
+    ['Zz9Yy8Xx', 'Любий', 'Влад', 'Влад, +1', 'ні', 'так', 'так']]);
   gas.ss.seed('Відповіді', [ANSWER_HEADERS]);
-  gas.ss.seed('Налаштування', [['Параметр', 'Значення'], ["Контакт: ім'я", 'Олена'], ['Контакт: телефон', '+380000000001'],
-    ['Банка monobank', 'https://send.monobank.ua/jar/abc'], ['Збір для ЗСУ', 'https://send.monobank.ua/jar/army'],
-    ['Email для сповіщень', 'pair@example.com']]);
+  gas.ss.seed('Налаштування', [['Параметр', 'Значення'], ['Банка monobank', 'https://send.monobank.ua/jar/abc'], ['Email для сповіщень', 'pair@example.com']]);
 });
 
 const get = (g: string) => out(gas.ctx.doGet({ parameter: { g } }));
@@ -25,10 +23,7 @@ const post = (body: unknown) => out(gas.ctx.doPost({ postData: { contents: typeo
 const answerRows = () => gas.ss.sheet('Відповіді').data.slice(1);
 
 describe('GET', () => {
-  test('the afterparty column, added at the end of an older sheet, marks the guest', () => {
-    const guests = gas.ss.sheet('Гості').data;
-    guests[0].push('афтепаті');
-    guests[3][9] = 'так';
+  test('the afterparty column marks the guest', () => {
     expect(get('Zz9Yy8Xx').guest.afterparty).toBe(true);
     expect(get('k7Qx9pLm').guest.afterparty).toBe(false);
   });
@@ -42,11 +37,10 @@ describe('GET', () => {
     const res = gas.ctx.doGet({ parameter: { g: 'k7Qx9pLm' } });
     expect(res.mime).toBe('JSON');
     const body = JSON.parse(res.content);
-    expect(body.guest).toEqual({ envelopeName: 'Олега та Марії', salutation: 'Любі', name: 'Олег та Марія',
-      participants: ['Олег', 'Марія'], plusOne: false, kids: false, stay: false, afterparty: false, task: 'Скажіть тост' });
+    expect(body.guest).toEqual({ salutation: 'Любі', name: 'Олег та Марія',
+      participants: ['Олег', 'Марія'], plusOne: false, kids: false, stay: false, afterparty: false });
     expect(body.answer).toBeNull();
-    expect(body.contact).toEqual({ name: 'Олена', phone: '+380000000001', jarUrl: 'https://send.monobank.ua/jar/abc',
-      armyUrl: 'https://send.monobank.ua/jar/army', albumOpen: '' });
+    expect(body.contact).toEqual({ jarUrl: 'https://send.monobank.ua/jar/abc', albumOpen: '' });
     expect(res.content).not.toContain('Влад');
     expect(res.content).not.toContain('pair@example.com');
   });
@@ -70,9 +64,9 @@ describe('GET from the cache', () => {
 
   test('an edit by hand in the sheet shows on the next request', () => {
     get('k7Qx9pLm');
-    gas.ss.sheet('Гості').data[2][1] = 'Олега й Марії';
+    gas.ss.sheet('Гості').data[2][2] = 'Олег і Марія';
     gas.ctx.onEdit({});
-    expect(get('k7Qx9pLm').guest.envelopeName).toBe('Олега й Марії');
+    expect(get('k7Qx9pLm').guest.name).toBe('Олег і Марія');
   });
 
   test('a saved answer shows on the next request', () => {
@@ -107,7 +101,7 @@ describe('GET from the cache', () => {
 
   test('a long guest list is stored in several calls', () => {
     const rows = gas.ss.sheet('Гості').data;
-    for (let i = 0; i < 250; i++) rows.push([`Tok${String(i).padStart(6, '0')}`, 'Гостя', 'Любий', 'Гість', 'Гість', 'ні', 'ні', '']);
+    for (let i = 0; i < 250; i++) rows.push([`Tok${String(i).padStart(6, '0')}`, 'Любий', 'Гість', 'Гість', 'ні', 'ні']);
     expect(get('Tok000249').guest.name).toBe('Гість');
   });
 });
@@ -119,13 +113,21 @@ describe('POST answer', () => {
     const rows = answerRows();
     expect(rows).toHaveLength(1);
     expect(rows[0].slice(0, 3)).toEqual(['k7Qx9pLm', 'Олег та Марія', 'ні']);
-    expect(isDate(rows[0][15])).toBe(true);
+    expect(isDate(rows[0][11])).toBe(true);
   });
 
   test('two guests get two rows', () => {
     post({ action: 'answer', g: 'k7Qx9pLm', answer });
     post({ action: 'answer', g: 'Zz9Yy8Xx', answer: { ...answer, who: ['Влад'] } });
     expect(answerRows().map((r) => r[0])).toEqual(['k7Qx9pLm', 'Zz9Yy8Xx']);
+  });
+
+  test('the answer goes under its headers, and the couple\'s own column stays', () => {
+    gas.ss.seed('Відповіді', [['token', 'стіл', ...ANSWER_HEADERS.slice(1)], ['k7Qx9pLm', 'стіл 4']]);
+    post({ action: 'answer', g: 'k7Qx9pLm', answer });
+    expect(answerRows()).toHaveLength(1);
+    expect(answerRows()[0].slice(0, 4)).toEqual(['k7Qx9pLm', 'стіл 4', 'Олег та Марія', 'так']);
+    expect(get('k7Qx9pLm').answer).toEqual(answer);
   });
 
   test('unknown token → not_found and writes nothing', () => {
@@ -136,7 +138,7 @@ describe('POST answer', () => {
   test('formula-like song is stored as text', () => {
     post({ action: 'answer', g: 'k7Qx9pLm', answer: { ...answer, songs: ['=HYPERLINK("x")', '-Ой у лузі', ''] } });
     expect(gas.ss.sheet('Відповіді').formulaWrites).toEqual([]);
-    expect(answerRows()[0].slice(10, 12)).toEqual(['=HYPERLINK("x")', '-Ой у лузі']);
+    expect(answerRows()[0].slice(8, 10)).toEqual(['=HYPERLINK("x")', '-Ой у лузі']);
   });
 
   test('invalid JSON, unknown action and missing attending → bad_request', () => {

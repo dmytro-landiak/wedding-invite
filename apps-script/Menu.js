@@ -1,7 +1,7 @@
 // Spreadsheet menu «Запрошення»: first-time setup and per-guest links.
 
 var SITE_URL_ = 'https://dmytro-landiak.github.io/wedding-invite/';
-var PLAYLIST_FORMULA_ = "=IFERROR(UNIQUE(FILTER(FLATTEN('Відповіді'!K2:M),FLATTEN('Відповіді'!K2:M)<>\"\")),\"\")";
+var PLAYLIST_FORMULA_ = "=IFERROR(UNIQUE(FILTER(FLATTEN('Відповіді'!I2:K),FLATTEN('Відповіді'!I2:K)<>\"\")),\"\")";
 var TOKEN_CHARS_ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
 function onOpen() {
@@ -45,12 +45,54 @@ function ensureSettings_(sheet) {
   var have = {};
   var values = sheet.getDataRange().getValues();
   for (var i = 1; i < values.length; i++) have[normHeader_(values[i][0])] = true;
-  var defaults = { photoLimitTotal: 500, photoLimitGuest: 30, albumCode: makeToken_(8) };
+  var defaults = { photoLimitTotal: 500, photoLimitGuest: 30, albumCode: makeToken_(8), albumOpen: WEDDING_DAY_ };
   for (var key in SETTINGS_KEYS_) {
     if (!have[normHeader_(SETTINGS_KEYS_[key])]) {
       sheet.appendRow([SETTINGS_KEYS_[key], key in defaults ? defaults[key] : '']);
     }
   }
+  // Without a day the album would stay closed for ever.
+  for (var j = 1; j < values.length; j++) {
+    if (normHeader_(values[j][0]) === normHeader_(SETTINGS_KEYS_.albumOpen) && !str_(values[j][1])) {
+      sheet.getRange(j + 1, 2).setValue(WEDDING_DAY_);
+    }
+  }
+}
+
+/** Takes out the columns and settings the site no longer uses; those with anything in them stay and are returned. */
+function removeOld_() {
+  var kept = [];
+  ['guests', 'answers'].forEach(function (key) {
+    var sheet = sheet_(SHEETS_[key]);
+    if (!sheet) return;
+    var t = readTable_(sheet);
+    var found = [];
+    OLD_COLUMNS_[key].forEach(function (h) {
+      if (t.idx[h] == null) return;
+      var used = t.rows.some(function (row) { return str_(row[t.idx[h]]) && str_(cell_(row, t.idx, "ім'я")) !== TEST_GUEST_; });
+      if (used) kept.push(SHEETS_[key] + ': ' + h);
+      else found.push(t.idx[h]);
+    });
+    found.sort(function (a, b) { return b - a; }).forEach(function (i) { sheet.deleteColumn(i + 1); });
+  });
+  var settings = sheet_(SHEETS_.settings);
+  var values = settings ? settings.getDataRange().getValues() : [];
+  var old = OLD_SETTINGS_.map(normHeader_);
+  for (var i = values.length - 1; i >= 1; i--) {
+    if (old.indexOf(normHeader_(values[i][0])) < 0) continue;
+    if (str_(values[i][1])) kept.push(SHEETS_.settings + ': ' + values[i][0]);
+    else settings.deleteRow(i + 1);
+  }
+  return kept;
+}
+
+/** The playlist reads the song columns where they stand now. */
+function playlistFormula_() {
+  var sheet = sheet_(SHEETS_.answers);
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(normHeader_);
+  var first = String.fromCharCode(65 + headers.indexOf('пісня 1'));
+  var last = String.fromCharCode(65 + headers.indexOf('пісня 3'));
+  return PLAYLIST_FORMULA_.replace(/I2:K/g, first + '2:' + last);
 }
 
 /** Gives every named guest row without a token a new one, and writes the link of every row with a token. */
@@ -90,18 +132,20 @@ function generateLinks() {
 }
 
 function setup() {
+  var kept = removeOld_();
   var guests = ensureSheet_(SHEETS_.guests, GUEST_HEADERS_);
   ensureSheet_(SHEETS_.answers, ANSWER_HEADERS_);
-  ensureSheet_(SHEETS_.playlist, ['Пісня']).getRange(2, 1).setFormula(PLAYLIST_FORMULA_);
+  ensureSheet_(SHEETS_.playlist, ['Пісня']).getRange(2, 1).setFormula(playlistFormula_());
   ensureSheet_(SHEETS_.photos, PHOTO_HEADERS_);
   ensureSettings_(ensureSheet_(SHEETS_.settings, ['Параметр', 'Значення']));
   if (guests.getLastRow() < 2) {
-    guests.appendRow(['', 'Тестового гостя', 'Любий', 'Тестовий гість', 'Тест, +1', 'так', 'так', '', '', 'так']);
+    guests.appendRow(['', 'Любий', TEST_GUEST_, 'Тест, +1', 'так', 'так', 'так', '']);
   }
   fillLinks_();
   bumpCache_();
   // Creating the album folder and touching Mail makes Google ask for every permission now, not on a guest's request.
   ensurePhotoFolder_();
   MailApp.getRemainingDailyQuota();
-  SpreadsheetApp.getUi().alert('Готово. Таблиця налаштована, посилання тестового гостя в аркуші «Гості».');
+  SpreadsheetApp.getUi().alert('Готово. Таблиця налаштована, посилання тестового гостя в аркуші «Гості».' +
+    (kept.length ? ' Більше не використовується, але має дані, тому лишилось: ' + kept.join('; ') + '.' : ''));
 }

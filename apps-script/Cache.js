@@ -27,7 +27,6 @@ function readGuestReplies_() {
   var guests = sheet_(SHEETS_.guests);
   if (!guests) return {};
   var s = readSettings_();
-  var contact = { name: s.contactName, phone: s.contactPhone, jarUrl: s.jarUrl, armyUrl: s.armyUrl, albumOpen: s.albumOpen };
   var answers = {};
   var answerSheet = sheet_(SHEETS_.answers);
   if (answerSheet) {
@@ -42,7 +41,8 @@ function readGuestReplies_() {
   for (var j = 0; j < g.rows.length; j++) {
     var t = str_(cell_(g.rows[j], g.idx, 'token'));
     if (!TOKEN_RE_.test(t) || t in replies) continue;
-    replies[t] = { guest: parseGuestRow_(g.rows[j], g.idx), answer: answers[t] || null, contact: contact };
+    var guest = parseGuestRow_(g.rows[j], g.idx);
+    replies[t] = { guest: guest, answer: answers[t] || null, contact: { jarUrl: s.jarUrl, albumOpen: albumOpensOn_(s, guest.name) } };
   }
   return replies;
 }

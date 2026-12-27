@@ -70,6 +70,8 @@ export class FakeSheet {
     return new FakeRange(this, 1, 1, Math.max(1, this.getLastRow()), Math.max(1, this.getLastColumn()));
   }
   appendRow(values: any[]) { const r = this.getLastRow() + 1; values.forEach((v, i) => this.put(r, i + 1, v)); return this; }
+  deleteColumn(col: number) { this.data.forEach((l) => l.splice(col - 1, 1)); }
+  deleteRow(row: number) { this.data.splice(row - 1, 1); }
   setFrozenRows(n: number) { this.frozenRows = n; }
 }
 

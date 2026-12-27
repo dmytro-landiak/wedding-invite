@@ -109,7 +109,7 @@ function dress(c: Content): string {
 }
 
 function details(c: Content, d: GuestResponse): string {
-  const jar = webUrl(d.contact.jarUrl) || webUrl(d.contact.armyUrl);
+  const jar = webUrl(d.contact.jarUrl);
   const stay = d.guest.stay ? `<div class="d-item" data-block="stay">
 <span class="d-ico">${ICO_HOUSE}</span>
 <h3>${esc(c.stay.title)}</h3>

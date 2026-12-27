@@ -5,10 +5,10 @@ import { CONTENT } from './src/content.ts';
 
 /** Sample guest for `npm run dev` with VITE_API_URL=/__mock (made-up data, not a real guest). */
 const MOCK_GUEST = {
-  guest: { envelopeName: 'Олега та Марії', salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
-    plusOne: true, kids: true, stay: true, afterparty: true, task: '' },
+  guest: { salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
+    plusOne: true, kids: true, stay: true, afterparty: true },
   answer: null,
-  contact: { name: 'Олена', phone: '+380000000000', jarUrl: 'https://send.monobank.ua/jar/', armyUrl: '', albumOpen: '' },
+  contact: { jarUrl: 'https://send.monobank.ua/jar/', albumOpen: '' },
 };
 
 export default defineConfig({

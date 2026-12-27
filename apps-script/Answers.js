@@ -1,7 +1,6 @@
 // RSVP answers: validation against the guest row and conversion to and from a sheet row.
 
 var YES_NO_ = { yes: 'так', no: 'ні' };
-var COTTAGE_ = { yes: 'так', booked: 'вже забронювали', no: 'ні' };
 
 function clip_(v) {
   return str_(v).slice(0, TEXT_LIMIT_);
@@ -11,16 +10,16 @@ function strList_(v) {
   return Array.isArray(v) ? v.map(str_) : [];
 }
 
-function emptyAnswer_(attending, wishes) {
-  return { attending: attending, who: [], plusOneName: '', kidsCount: null, kidsAges: '', transfer: '', drinks: [], food: '',
-    songs: ['', '', ''], cottage: '', wishes: wishes };
+function emptyAnswer_(attending) {
+  return { attending: attending, who: [], plusOneName: '', kidsCount: null, transfer: '', drinks: [],
+    songs: ['', '', ''] };
 }
 
 /** Returns a clean answer the guest row allows, or null when `attending` is not yes/no. */
 function sanitizeAnswer_(raw, guest) {
   if (!raw || typeof raw !== 'object') return null;
   if (raw.attending !== 'yes' && raw.attending !== 'no') return null;
-  var a = emptyAnswer_(raw.attending, clip_(raw.wishes));
+  var a = emptyAnswer_(raw.attending);
   if (a.attending === 'no') return a;
 
   var allowed = guest.participants.slice();
@@ -32,15 +31,12 @@ function sanitizeAnswer_(raw, guest) {
   if (guest.kids) {
     var n = Number(raw.kidsCount);
     a.kidsCount = raw.kidsCount == null || raw.kidsCount === '' || !isFinite(n) ? null : Math.max(0, Math.min(20, Math.round(n)));
-    a.kidsAges = clip_(raw.kidsAges);
   }
   a.transfer = raw.transfer === 'yes' || raw.transfer === 'no' ? raw.transfer : '';
   var drinks = strList_(raw.drinks);
   a.drinks = DRINKS_.filter(function (d) { return drinks.indexOf(d) >= 0; });
-  a.food = clip_(raw.food);
   var songs = Array.isArray(raw.songs) ? raw.songs : [];
   a.songs = [clip_(songs[0]), clip_(songs[1]), clip_(songs[2])];
-  if (guest.stay && COTTAGE_[raw.cottage]) a.cottage = raw.cottage;
   return a;
 }
 
@@ -53,17 +49,27 @@ function answerToRow_(token, a, guest, now) {
     safeCell_(a.who.join(', ')),
     safeCell_(a.plusOneName),
     a.kidsCount == null ? '' : a.kidsCount,
-    safeCell_(a.kidsAges),
     YES_NO_[a.transfer] || '',
     a.drinks.join(', '),
-    safeCell_(a.food),
     safeCell_(a.songs[0]),
     safeCell_(a.songs[1]),
     safeCell_(a.songs[2]),
-    COTTAGE_[a.cottage] || '',
-    safeCell_(a.wishes),
     now,
   ];
+}
+
+/** Writes the answer under its headers, wherever they stand, and leaves the couple's own columns alone. */
+function writeAnswer_(sheet, rowNumber, row) {
+  var width = Math.max(1, sheet.getLastColumn());
+  var idx = headerIndex_(sheet.getRange(1, 1, 1, width).getValues()[0]);
+  var at = rowNumber || sheet.getLastRow() + 1;
+  ANSWER_HEADERS_.forEach(function (h, i) {
+    if (idx[h] == null) {
+      sheet.getRange(1, width + 1).setValue(h);
+      idx[h] = width++;
+    }
+    sheet.getRange(at, idx[h] + 1).setValue(row[i]);
+  });
 }
 
 function keyOf_(map, value) {
@@ -82,12 +88,8 @@ function rowToAnswer_(row, idx) {
     who: splitList_(cell_(row, idx, 'хто прийде')),
     plusOneName: str_(cell_(row, idx, "ім'я супутника")),
     kidsCount: kids === '' || kids == null || !isFinite(Number(kids)) ? null : Number(kids),
-    kidsAges: str_(cell_(row, idx, 'вік дітей')),
     transfer: keyOf_(YES_NO_, str_(cell_(row, idx, 'трансфер'))),
     drinks: splitList_(cell_(row, idx, 'напої')),
-    food: str_(cell_(row, idx, 'харчування')),
     songs: [str_(cell_(row, idx, 'пісня 1')), str_(cell_(row, idx, 'пісня 2')), str_(cell_(row, idx, 'пісня 3'))],
-    cottage: keyOf_(COTTAGE_, str_(cell_(row, idx, 'будиночок'))),
-    wishes: str_(cell_(row, idx, 'побажання')),
   };
 }

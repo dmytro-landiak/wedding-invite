@@ -5,10 +5,10 @@ import type { Track } from '../src/invite/music';
 import type { GuestResponse } from '../src/types';
 
 const data: GuestResponse = {
-  guest: { envelopeName: 'Олега та Марії', salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
-    plusOne: false, kids: false, stay: false, afterparty: false, task: '' },
+  guest: { salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
+    plusOne: false, kids: false, stay: false, afterparty: false },
   answer: null,
-  contact: { name: 'Олена', phone: '', jarUrl: '', armyUrl: '', albumOpen: '' },
+  contact: { jarUrl: '', albumOpen: '' },
 };
 const reply = (body: unknown) => vi.fn(() => Promise.resolve(new Response(JSON.stringify(body))));
 

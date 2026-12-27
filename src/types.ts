@@ -1,5 +1,4 @@
 export interface Guest {
-  envelopeName: string;
   salutation: string;
   name: string;
   participants: string[];
@@ -8,8 +7,6 @@ export interface Guest {
   stay: boolean;
   /** Invited to the afterparty: the programme ends with «Афтепаті» instead of «Завершення святкування». */
   afterparty: boolean;
-  /** Not shown on the page any more; kept because the sheet still has the column. */
-  task: string;
 }
 
 export interface Answer {
@@ -17,21 +14,13 @@ export interface Answer {
   who: string[];
   plusOneName: string;
   kidsCount: number | null;
-  /** No longer asked; always '' from this page. */
-  kidsAges: string;
   transfer: 'yes' | 'no' | '';
   drinks: string[];
   songs: [string, string, string];
-  /** No longer asked; always '' from this page. */
-  cottage: 'yes' | 'booked' | 'no' | '';
 }
 
 export interface Contact {
-  name: string;
-  phone: string;
   jarUrl: string;
-  /** Used for the jar button when «Банка monobank» is empty. */
-  armyUrl: string;
   /** 'YYYY-MM-DD' in Kyiv time, or '' when not set. */
   albumOpen: string;
 }

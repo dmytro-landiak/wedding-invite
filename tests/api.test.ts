@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { fetchGuest, parseToken, submitAnswer } from '../src/api';
 import type { Answer, GuestResponse } from '../src/types';
 
-const answer: Answer = { attending: 'yes', who: ['Олег'], plusOneName: '', kidsCount: null, kidsAges: '', transfer: 'no',
-  drinks: [], songs: ['', '', ''], cottage: '' };
+const answer: Answer = { attending: 'yes', who: ['Олег'], plusOneName: '', kidsCount: null, transfer: 'no',
+  drinks: [], songs: ['', '', ''] };
 const data: GuestResponse = {
-  guest: { envelopeName: 'Олега', salutation: 'Любий', name: 'Олег', participants: ['Олег'], plusOne: false, kids: false, stay: false, afterparty: false, task: '' },
+  guest: { salutation: 'Любий', name: 'Олег', participants: ['Олег'], plusOne: false, kids: false, stay: false, afterparty: false },
   answer: null,
-  contact: { name: '', phone: '', jarUrl: '', armyUrl: '', albumOpen: '' },
+  contact: { jarUrl: '', albumOpen: '' },
 };
 const ok = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
 let fetchMock: ReturnType<typeof vi.fn>;

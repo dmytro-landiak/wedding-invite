@@ -66,8 +66,8 @@ const value = (f: HTMLFormElement, name: string) => {
 
 export function readForm(form: HTMLFormElement, g: Guest): Answer {
   const attending = value(form, 'attending') as Answer['attending'];
-  const a: Answer = { attending, who: [], plusOneName: '', kidsCount: null, kidsAges: '', transfer: '', drinks: [],
-    songs: ['', '', ''], cottage: '' };
+  const a: Answer = { attending, who: [], plusOneName: '', kidsCount: null, transfer: '', drinks: [],
+    songs: ['', '', ''] };
   if (attending === 'no') return a;
   a.who = isGroup(g) ? values(form, 'who') : [...g.participants];
   if (a.who.includes(PLUS_ONE_LABEL)) a.plusOneName = value(form, 'plusOneName');

@@ -72,12 +72,8 @@ function handleAnswer_(body) {
     var sheet = answersSheet_();
     var saved = findAnswer_(body.g);
     var row = answerToRow_(body.g, answer, found.guest, now_());
-    if (saved) {
-      sheet.getRange(saved.row, 1, 1, row.length).setValues([row]);
-      isUpdate = true;
-    } else {
-      sheet.appendRow(row);
-    }
+    isUpdate = !!saved;
+    writeAnswer_(sheet, saved ? saved.row : 0, row);
     // Writes are buffered: without this another request could read the old row and cache it under the new version.
     SpreadsheetApp.flush();
     bumpCache_();

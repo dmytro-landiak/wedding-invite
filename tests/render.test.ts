@@ -4,10 +4,10 @@ import { albumState, isGroup, renderInvite } from '../src/invite/render';
 import type { GuestResponse } from '../src/types';
 
 const base: GuestResponse = {
-  guest: { envelopeName: 'Олега та Марії', salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
-    plusOne: false, kids: false, stay: false, afterparty: false, task: '' },
+  guest: { salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
+    plusOne: false, kids: false, stay: false, afterparty: false },
   answer: null,
-  contact: { name: 'Олена', phone: '+380000000001', jarUrl: '', armyUrl: '', albumOpen: '' },
+  contact: { jarUrl: '', albumOpen: '' },
 };
 const now = new Date('2027-05-01T12:00:00+03:00');
 
@@ -115,17 +115,16 @@ describe('details', () => {
     expect(stay.textContent).not.toMatch(/\+380|грн/);
   });
 
-  test('the jar button uses the jar link, else the army fundraiser, else is not shown', () => {
+  test('the jar button uses the jar link, else is not shown', () => {
     const jar = (contact: Partial<GuestResponse['contact']>) => render({ contact }).querySelector('[data-block="gifts"] a.jar');
     expect(jar({})).toBeNull();
     expect(jar({ jarUrl: 'https://send.monobank.ua/jar/x' })!.getAttribute('href')).toBe('https://send.monobank.ua/jar/x');
-    expect(jar({ armyUrl: 'https://send.monobank.ua/jar/army' })!.getAttribute('href')).toBe('https://send.monobank.ua/jar/army');
     expect(jar({ jarUrl: 'javascript:alert(1)' })).toBeNull();
     expect(jar({ jarUrl: 'https://send.monobank.ua/jar/x' })!.textContent).toBe('Поповнити банку');
   });
 
   test('no kids block, no personal request, no contact line', () => {
-    const root = render({ guest: { kids: true, task: 'Тост' } });
+    const root = render({ guest: { kids: true } });
     expect(root.querySelector('[data-block="kids"], [data-block="task"]')).toBeNull();
     expect(root.textContent).not.toContain('Тост');
     expect(root.textContent).not.toContain('+380000000001');

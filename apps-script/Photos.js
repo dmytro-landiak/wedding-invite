@@ -37,9 +37,14 @@ function albumAccess_(p, settings) {
   return null;
 }
 
-function albumClosed_(settings) {
-  if (!settings.albumOpen) return true;
-  return Utilities.formatDate(now_(), TZ_, 'yyyy-MM-dd') < settings.albumOpen;
+/** The day the album opens for this guest, or '' when it is not set; for the trial guest it opened long ago. */
+function albumOpensOn_(settings, name) {
+  return name === TEST_GUEST_ ? '2000-01-01' : settings.albumOpen;
+}
+
+function albumClosed_(settings, access) {
+  var opens = albumOpensOn_(settings, access.name);
+  return !opens || Utilities.formatDate(now_(), TZ_, 'yyyy-MM-dd') < opens;
 }
 
 function photosSheet_() {
@@ -60,7 +65,7 @@ function handlePhoto_(body) {
   var settings = readSettings_();
   var access = albumAccess_(body, settings);
   if (!access) return { error: 'not_found' };
-  if (albumClosed_(settings)) return { error: 'closed' };
+  if (albumClosed_(settings, access)) return { error: 'closed' };
 
   var data = String(body.data || '').replace(/^data:[^,]*,/, '');
   if (data.length > Math.ceil((MAX_PHOTO_BYTES_ * 4) / 3) + 4) return { error: 'too_large' };
@@ -101,8 +106,9 @@ function handlePhoto_(body) {
 
 function handleAlbumList_(p) {
   var settings = readSettings_();
-  if (!albumAccess_(p, settings)) return { error: 'not_found' };
-  if (albumClosed_(settings)) return { error: 'closed' };
+  var access = albumAccess_(p, settings);
+  if (!access) return { error: 'not_found' };
+  if (albumClosed_(settings, access)) return { error: 'closed' };
 
   var folder = photoFolder_();
   var sheet = sheet_(SHEETS_.photos);
