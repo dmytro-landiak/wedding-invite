@@ -62,7 +62,7 @@ export async function start({ search, reducedMotion, doc, track = null, reload }
   else mountForm(rsvp, d.guest, CONTENT, d.answer, async (a) => {
     const result = await submitAnswer(token, a);
     if (result === 'ok') {
-      app.querySelector('[data-album-actions]')!.innerHTML = albumActions(d.contact, a.attending, token, new Date());
+      app.querySelector('[data-album-actions]')!.innerHTML = albumActions(a.attending, token);
     }
     return result;
   });

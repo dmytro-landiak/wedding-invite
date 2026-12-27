@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { CONTENT } from '../src/content';
-import { albumState, isGroup, renderInvite } from '../src/invite/render';
+import { isGroup, renderInvite } from '../src/invite/render';
 import type { Answer, GuestResponse } from '../src/types';
 
 const base: GuestResponse = {
@@ -138,35 +138,15 @@ describe('album block', () => {
     expect(render().querySelector('[data-block="album"] .tape')).toBeNull();
   });
 
-  test('soon before the open date', () => {
-    expect(text(render(), '[data-block="album"]')).toContain('Альбом відкриється в день весілля');
-    expect(render({ contact: { albumOpen: '2027-08-21' } }).querySelector('[data-block="album"] a')).toBeNull();
-  });
-
-  test('on the day the album is for those who answered yes', () => {
-    const day = new Date('2027-08-21T08:00:00+03:00');
-    const at = (attending?: 'yes' | 'no') => render({ contact: { albumOpen: '2027-08-21' }, attending }, day);
-    expect(at().querySelector('[data-block="album"] a')).toBeNull();
-    expect(text(at(), '.album-soon')).toBe('Підтвердіть присутність, і альбом відкриється');
-    expect(at('no').querySelector('[data-block="album"] a')).toBeNull();
-    expect(text(at('no'), '.album-soon')).toBe('Альбом доступний гостям свята');
-  });
-
-  test('once answers are closed, a guest without one is sent to the QR code', () => {
-    const root = render({ contact: { albumOpen: '2027-08-21', answersClose: '2027-08-21' } }, new Date('2027-08-21T08:00:00+03:00'));
-    expect(text(root, '.album-soon')).toBe('Відскануйте QR-код на столі, щоб відкрити альбом');
-  });
-
-  test('open on the day links to the album', () => {
-    const root = render({ contact: { albumOpen: '2027-08-21' }, attending: 'yes' }, new Date('2027-08-21T08:00:00+03:00'));
-    const hrefs = [...root.querySelectorAll('[data-block="album"] a')].map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['album/?g=k7Qx9pLm#add', 'album/?g=k7Qx9pLm&show=1']);
-  });
-
-  test('albumState', () => {
-    expect(albumState('', now)).toBe('soon');
-    expect(albumState('2027-05-02', now)).toBe('soon');
-    expect(albumState('2027-05-01', now)).toBe('open');
+  test('the buttons are there only for a guest who answered yes, whatever the day', () => {
+    for (const day of ['2027-05-01', '2027-06-13']) {
+      const at = (attending?: 'yes' | 'no') => render({ contact: { albumOpen: '2027-06-13', answersClose: '2027-06-13' }, attending },
+        new Date(`${day}T12:00:00+03:00`)).querySelector('[data-album-actions]')!;
+      expect([...at('yes').querySelectorAll('a')].map((a) => a.getAttribute('href')))
+        .toEqual(['album/?g=k7Qx9pLm#add', 'album/?g=k7Qx9pLm&show=1']);
+      expect(at('no').innerHTML).toBe('');
+      expect(at().innerHTML).toBe('');
+    }
   });
 });
 

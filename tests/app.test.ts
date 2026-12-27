@@ -129,10 +129,9 @@ test('tapping the envelope starts loading the hero photo', async () => {
   expect(made[0].src).toContain('img/couple/hero.webp');
 });
 
-test('answering yes on the day opens the album on the page, answering no shuts it', async () => {
-  const open = { ...data, contact: { ...data.contact, albumOpen: '2000-01-01' } };
+test('answering yes brings up the album buttons, answering no takes them away', async () => {
   vi.stubGlobal('fetch', vi.fn((_url: string, init?: RequestInit) =>
-    Promise.resolve(new Response(JSON.stringify(init?.method === 'POST' ? { ok: true } : open)))));
+    Promise.resolve(new Response(JSON.stringify(init?.method === 'POST' ? { ok: true } : data)))));
   const done = start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document });
   await loaded();
   tap();

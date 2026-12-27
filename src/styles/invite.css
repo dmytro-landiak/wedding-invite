@@ -175,7 +175,6 @@ p { margin: 0; }
 .album-card { border-color: var(--silver); }
 .album-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
 .album-actions .btn { margin-top: 10px; }
-.album-soon { margin-top: 20px; font-size: 15px; font-weight: 600; color: var(--accent); }
 
 /* Closing: the couple's colour photo with their note; photo on top on phones, beside the note on wide screens. */
 .footer { background: var(--bg); color: var(--ink); }

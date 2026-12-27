@@ -1,14 +1,10 @@
 import { esc } from '../html';
-import type { Answer, Contact, Content, GuestResponse } from '../types';
+import type { Answer, Content, GuestResponse } from '../types';
 import { FLOATING_HEARTS, HEART, ICO_HOUSE, ICO_PIN, ICO_UA, PG_H, PG_PATH, PG_W, SWATCHES } from './art';
 import { heroArt } from './hero';
 import { calendarMonth, countdownParts, countdownText, dateLine, kyivDate, numericDate } from './time';
 
 export { esc };
-
-export function albumState(albumOpen: string, now: Date): 'soon' | 'open' {
-  return albumOpen && kyivDate(now) >= albumOpen ? 'open' : 'soon';
-}
 
 /** Only web links from the sheet become buttons. */
 const webUrl = (url: string) => (/^https?:\/\//i.test(url.trim()) ? url.trim() : '');
@@ -140,25 +136,21 @@ export function answersClosed(from: string | undefined, now: Date): boolean {
   return !!from && kyivDate(now) >= from;
 }
 
-/** The buttons to the album, or why there are none: it opens on the day, for guests who said they are coming. */
-export function albumActions(contact: Contact, attending: Answer['attending'], token: string, now: Date): string {
+/** The buttons to the album, only for guests who said they are coming; before the day the album page itself says when it opens. */
+export function albumActions(attending: Answer['attending'], token: string): string {
+  if (attending !== 'yes') return '';
   const link = `album/?g=${encodeURIComponent(token)}`;
-  const note = attending === 'no' ? 'Альбом доступний гостям свята'
-    : albumState(contact.albumOpen, now) === 'soon' ? 'Альбом відкриється в день весілля'
-    : attending === 'yes' ? ''
-    : answersClosed(contact.answersClose, now) ? 'Відскануйте QR-код на столі, щоб відкрити альбом' : 'Підтвердіть присутність, і альбом відкриється';
-  return note ? `<p class="lbl album-soon">${note}</p>`
-    : `<div class="album-actions"><a class="btn-f" href="${link}#add">Додати фото</a><a class="btn-o" href="${link}&amp;show=1">Дивитися альбом</a></div>`;
+  return `<div class="album-actions"><a class="btn-f" href="${link}#add">Додати фото</a><a class="btn-o" href="${link}&amp;show=1">Дивитися альбом</a></div>`;
 }
 
-function album(c: Content, d: GuestResponse, token: string, now: Date): string {
+function album(c: Content, d: GuestResponse, token: string): string {
   return `<section class="satin album" data-block="album" style="background-position:30% 90%">
 <div class="pol-wrap"><div class="pol-back"></div>
 <div class="polaroid">
 <div class="pol-photo"><img src="${photo('kiss')}" alt="${esc(c.couple.groom)} і ${esc(c.couple.bride)}" loading="lazy" decoding="async"></div>
 <h2 class="script">${esc(c.album.title)}</h2>
 <p>${esc(c.album.text)}</p>
-<div data-album-actions>${albumActions(d.contact, d.answer?.attending ?? '', token, now)}</div>
+<div data-album-actions>${albumActions(d.answer?.attending ?? '', token)}</div>
 </div></div>
 </section>`;
 }
@@ -192,6 +184,6 @@ ${FLOATING_HEARTS}
 export function renderInvite(c: Content, d: GuestResponse, token: string, now: Date): string {
   return `<div class="lv">
 <section class="hero" data-block="hero">${heroArt(c, true)}</section>
-${[greeting(c, d), date(c), program(c, d), venue(c), dress(c), details(c, d), rsvp(c), album(c, d, token, now), countdown(c, now), footer(c)].join('\n')}
+${[greeting(c, d), date(c), program(c, d), venue(c), dress(c), details(c, d), rsvp(c), album(c, d, token), countdown(c, now), footer(c)].join('\n')}
 </div>`;
 }
