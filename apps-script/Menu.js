@@ -1,7 +1,8 @@
 // Spreadsheet menu «Запрошення»: first-time setup and per-guest links.
 
 var SITE_URL_ = 'https://dmytro-landiak.github.io/wedding-invite/';
-var PLAYLIST_FORMULA_ = "=IFERROR(UNIQUE(FILTER(FLATTEN('Відповіді'!I2:K),FLATTEN('Відповіді'!I2:K)<>\"\")),\"\")";
+// Semicolons work in every locale; with commas a sheet in the Ukrainian locale shows #ERROR!.
+var PLAYLIST_FORMULA_ = "=IFERROR(UNIQUE(FILTER(FLATTEN('Відповіді'!I2:K);FLATTEN('Відповіді'!I2:K)<>\"\"));\"\")";
 var TOKEN_CHARS_ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
 function onOpen() {
@@ -95,6 +96,12 @@ function playlistFormula_() {
   return PLAYLIST_FORMULA_.replace(/I2:K/g, first + '2:' + last);
 }
 
+/** Shows the time as well as the date; left alone, Sheets sometimes shows only the date. */
+function formatTimes_(sheet, header) {
+  var col = headerIndex_(sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0])[header];
+  if (col != null) sheet.getRange(2, col + 1, Math.max(1, sheet.getMaxRows() - 1), 1).setNumberFormat(TIME_FORMAT_);
+}
+
 /** Gives every named guest row without a token a new one, and writes the link of every row with a token. */
 function fillLinks_() {
   var sheet = sheet_(SHEETS_.guests);
@@ -134,9 +141,9 @@ function generateLinks() {
 function setup() {
   var kept = removeOld_();
   var guests = ensureSheet_(SHEETS_.guests, GUEST_HEADERS_);
-  ensureSheet_(SHEETS_.answers, ANSWER_HEADERS_);
+  formatTimes_(ensureSheet_(SHEETS_.answers, ANSWER_HEADERS_), 'оновлено');
   ensureSheet_(SHEETS_.playlist, ['Пісня']).getRange(2, 1).setFormula(playlistFormula_());
-  ensureSheet_(SHEETS_.photos, PHOTO_HEADERS_);
+  formatTimes_(ensureSheet_(SHEETS_.photos, PHOTO_HEADERS_), 'час');
   ensureSettings_(ensureSheet_(SHEETS_.settings, ['Параметр', 'Значення']));
   if (guests.getLastRow() < 2) {
     guests.appendRow(['', 'Любий', TEST_GUEST_, 'Тест, +1', 'так', 'так', 'так', '']);

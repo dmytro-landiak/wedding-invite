@@ -22,6 +22,7 @@ var DRINKS_ = ['Біле вино', 'Червоне вино', 'Ігристе',
 var TOKEN_RE_ = /^[A-Za-z0-9]{8,}$/;
 var TEXT_LIMIT_ = 300;
 var TZ_ = 'Europe/Kyiv';
+var TIME_FORMAT_ = 'dd.MM.yyyy HH:mm';
 var WEDDING_DAY_ = '2027-06-13';
 // The couple's own trial guest: the album is always open for this name, so it can be tried before the wedding.
 var TEST_GUEST_ = 'Тестовий гість';

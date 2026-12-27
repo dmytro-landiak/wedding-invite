@@ -85,7 +85,7 @@ test('settings get limits 500/30 and an 8-char album code', () => {
 test('playlist A2 formula equals PLAYLIST_FORMULA_', () => {
   gas.ctx.setup();
   expect(gas.ss.sheet('Плейлист').formulas.get('2,1')).toBe(gas.ctx.PLAYLIST_FORMULA_);
-  expect(gas.ctx.PLAYLIST_FORMULA_).toBe(`=IFERROR(UNIQUE(FILTER(FLATTEN('Відповіді'!I2:K),FLATTEN('Відповіді'!I2:K)<>"")),"")`);
+  expect(gas.ctx.PLAYLIST_FORMULA_).toBe(`=IFERROR(UNIQUE(FILTER(FLATTEN('Відповіді'!I2:K);FLATTEN('Відповіді'!I2:K)<>""));"")`);
 });
 
 test('setup is idempotent', () => {
@@ -126,4 +126,10 @@ test('generateLinks fills only empty tokens of named rows', () => {
 test('onOpen registers both menu items', () => {
   gas.ctx.onOpen();
   expect(gas.ui.menus).toEqual([{ name: 'Запрошення', items: [['Створити посилання', 'generateLinks'], ['Налаштувати', 'setup']] }]);
+});
+
+test('the times of answers and photos are shown with hours and minutes', () => {
+  gas.ctx.setup();
+  expect(gas.ss.sheet('Відповіді').formats.get(12)).toBe('dd.MM.yyyy HH:mm');
+  expect(gas.ss.sheet('Фото').formats.get(1)).toBe('dd.MM.yyyy HH:mm');
 });

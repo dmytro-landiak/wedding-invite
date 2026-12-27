@@ -34,7 +34,7 @@ export class FakeRange {
     return this;
   }
   setFontWeight() { return this; }
-  setNumberFormat() { return this; }
+  setNumberFormat(f: string) { this.sheet.formats.set(this.col, f); return this; }
 }
 
 export class FakeSheet {
@@ -43,6 +43,8 @@ export class FakeSheet {
   reads = 0;
   formulaWrites: string[] = [];
   formulas = new Map<string, string>();
+  /** Number format by column. */
+  formats = new Map<number, string>();
   frozenRows = 0;
   failOnWrite = false;
   constructor(public name: string) {}
@@ -63,6 +65,7 @@ export class FakeSheet {
     return n;
   }
   getLastColumn() { return Math.max(0, ...this.data.map((l) => l.length)); }
+  getMaxRows() { return 1000; }
   getMaxColumns() { return Math.max(26, this.getLastColumn()); }
   getRange(row: number, col: number, nr = 1, nc = 1) { return new FakeRange(this, row, col, nr, nc); }
   getDataRange() {

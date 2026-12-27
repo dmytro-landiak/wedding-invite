@@ -68,7 +68,9 @@ function writeAnswer_(sheet, rowNumber, row) {
       sheet.getRange(1, width + 1).setValue(h);
       idx[h] = width++;
     }
-    sheet.getRange(at, idx[h] + 1).setValue(row[i]);
+    var cell = sheet.getRange(at, idx[h] + 1);
+    if (h === 'оновлено') cell.setNumberFormat(TIME_FORMAT_);
+    cell.setValue(row[i]);
   });
 }
 
