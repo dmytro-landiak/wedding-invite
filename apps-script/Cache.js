@@ -42,7 +42,8 @@ function readGuestReplies_() {
     var t = str_(cell_(g.rows[j], g.idx, 'token'));
     if (!TOKEN_RE_.test(t) || t in replies) continue;
     var guest = parseGuestRow_(g.rows[j], g.idx);
-    replies[t] = { guest: guest, answer: answers[t] || null, contact: { jarUrl: s.jarUrl, albumOpen: albumOpensOn_(s, guest.name) } };
+    replies[t] = { guest: guest, answer: answers[t] || null,
+      contact: { jarUrl: s.jarUrl, albumOpen: albumOpensOn_(s, guest.name), answersClose: answersCloseOn_(guest.name) } };
   }
   return replies;
 }

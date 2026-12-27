@@ -8,7 +8,7 @@ const data: GuestResponse = {
   guest: { salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
     plusOne: false, kids: false, kidsInvited: 0, stay: false, afterparty: false },
   answer: null,
-  contact: { jarUrl: '', albumOpen: '' },
+  contact: { jarUrl: '', albumOpen: '', answersClose: '' },
 };
 const reply = (body: unknown) => vi.fn(() => Promise.resolve(new Response(JSON.stringify(body))));
 
@@ -149,4 +149,27 @@ test('answering yes on the day opens the album on the page, answering no shuts i
   app().querySelector<HTMLButtonElement>('[data-edit]')!.click();
   send('no');
   await vi.waitFor(() => expect(links()).toBe(0));
+});
+
+test('from the closing day the page says answers are collected instead of the questions', async () => {
+  vi.stubGlobal('fetch', reply({ ...data, contact: { ...data.contact, answersClose: '2000-01-01' } }));
+  const done = start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document });
+  await loaded();
+  tap();
+  await done;
+  expect(app().querySelector('#rsvp form')).toBeNull();
+  expect(app().querySelector('#rsvp')!.textContent).toContain('Відповіді вже зібрано. Дякуємо!');
+});
+
+test('a page left open past the closing day says so when the answer is refused', async () => {
+  vi.stubGlobal('fetch', vi.fn((_url: string, init?: RequestInit) =>
+    Promise.resolve(new Response(JSON.stringify(init?.method === 'POST' ? { error: 'answers_closed' } : data)))));
+  const done = start({ search: '?g=k7Qx9pLm', reducedMotion: true, doc: document });
+  await loaded();
+  tap();
+  await done;
+  app().querySelector<HTMLInputElement>('input[name="attending"][value="no"]')!.click();
+  app().querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+  await vi.waitFor(() => expect(app().querySelector('#rsvp')!.textContent).toContain('Відповіді вже зібрано. Дякуємо!'));
+  expect(app().querySelector('#rsvp form')).toBeNull();
 });

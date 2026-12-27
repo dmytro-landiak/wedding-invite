@@ -7,7 +7,7 @@ const answer: Answer = { attending: 'yes', who: ['Олег'], plusOneName: '', k
 const data: GuestResponse = {
   guest: { salutation: 'Любий', name: 'Олег', participants: ['Олег'], plusOne: false, kids: false, kidsInvited: 0, stay: false, afterparty: false },
   answer: null,
-  contact: { jarUrl: '', albumOpen: '' },
+  contact: { jarUrl: '', albumOpen: '', answersClose: '' },
 };
 const ok = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
 let fetchMock: ReturnType<typeof vi.fn>;

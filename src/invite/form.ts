@@ -3,7 +3,7 @@ import { esc } from '../html';
 import type { Answer, Content, Guest } from '../types';
 import { isGroup } from './render';
 
-type SubmitResult = 'ok' | 'not_found' | 'error';
+type SubmitResult = 'ok' | 'not_found' | 'closed' | 'error';
 
 const MSG_ATTENDING = 'Оберіть, будь ласка, «Так» чи «Ні»';
 const MSG_WHO = 'Позначте, хто прийде';
@@ -118,12 +118,17 @@ export function validateAnswer(a: Answer, g: Guest): string | null {
   return null;
 }
 
+/** What stands in place of the questions once answers are final. */
+export function showAnswersClosed(root: HTMLElement): void {
+  root.innerHTML = '<div class="rsvp-thanks"><p>Відповіді вже зібрано. Дякуємо!</p></div>';
+}
+
 export function mountForm(root: HTMLElement, g: Guest, c: Content, initial: Answer | null,
   submit: (a: Answer) => Promise<SubmitResult>): void {
   root.innerHTML = renderForm(g, c) + `
 <div class="rsvp-thanks" hidden>
 <p class="script thanks-title">Дякуємо!</p>
-<p>Вашу відповідь збережено. Змінити її можна будь-коли за цим самим посиланням.</p>
+<p>Вашу відповідь збережено. Змінити її можна до дня весілля за цим самим посиланням.</p>
 <button type="button" class="btn-o" data-edit>Змінити відповідь</button>
 </div>`;
   const form = root.querySelector('form')!;
@@ -184,6 +189,8 @@ export function mountForm(root: HTMLElement, g: Guest, c: Content, initial: Answ
       form.hidden = true;
       thanks.hidden = false;
       thanks.scrollIntoView?.({ block: 'center' });
+    } else if (result === 'closed') {
+      showAnswersClosed(root);
     } else {
       button.before(error);
       showError(MSG_FAILED);

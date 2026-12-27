@@ -101,10 +101,11 @@ export async function fetchGuest(token: string, opts?: RetryOptions): Promise<Gu
   return { status: 'error' };
 }
 
-export async function submitAnswer(token: string, answer: Answer, opts?: RetryOptions): Promise<'ok' | 'not_found' | 'error'> {
+export async function submitAnswer(token: string, answer: Answer, opts?: RetryOptions): Promise<'ok' | 'not_found' | 'closed' | 'error'> {
   const body = await postJson({ action: 'answer', g: token, answer }, opts);
   if (body?.ok === true) return 'ok';
   if (body?.error === 'not_found') return 'not_found';
+  if (body?.error === 'answers_closed') return 'closed';
   return 'error';
 }
 

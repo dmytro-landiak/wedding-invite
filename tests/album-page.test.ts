@@ -33,7 +33,7 @@ test('closed album says when it opens', async () => {
 test('a guest who has not said yes is told why the album is shut, with a way to the invitation', async () => {
   vi.stubGlobal('fetch', reply({ error: 'not_attending' }));
   await startAlbum({ root, search: '?g=k7Qx9pLm', hash: '' });
-  expect(root.querySelector('[data-msg]')!.textContent).toBe('Альбом доступний гостям свята. Якщо ви будете з нами, підтвердьте присутність у запрошенні.');
+  expect(root.querySelector('[data-msg]')!.textContent).toBe('Альбом доступний гостям свята. Якщо ви з нами на святі, відскануйте QR-код на столі.');
   expect(visible('[data-reload]')).toBe(false);
   expect(visible('[data-add]')).toBe(false);
   expect(visible('[data-back]')).toBe(true);

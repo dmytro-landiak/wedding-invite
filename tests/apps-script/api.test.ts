@@ -40,7 +40,7 @@ describe('GET', () => {
     expect(body.guest).toEqual({ salutation: 'Любі', name: 'Олег та Марія',
       participants: ['Олег', 'Марія'], plusOne: false, kids: false, kidsInvited: 0, stay: false, afterparty: false });
     expect(body.answer).toBeNull();
-    expect(body.contact).toEqual({ jarUrl: 'https://send.monobank.ua/jar/abc', albumOpen: '' });
+    expect(body.contact).toEqual({ jarUrl: 'https://send.monobank.ua/jar/abc', albumOpen: '', answersClose: '2027-06-13' });
     expect(res.content).not.toContain('Влад');
     expect(res.content).not.toContain('pair@example.com');
   });
@@ -114,6 +114,19 @@ describe('POST answer', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0].slice(0, 3)).toEqual(['k7Qx9pLm', 'Олег та Марія', 'ні']);
     expect(isDate(rows[0][11])).toBe(true);
+  });
+
+  test('from the wedding day in Kyiv answers are final, except for the trial guest', () => {
+    gas.ss.sheet('Гості').appendRow(['Trial12345', 'Любий', 'Тестовий гість', 'Тест']);
+    const at = (iso: string) => { gas.ctx.now_ = () => new Date(iso); };
+    at('2027-06-12T20:59:59Z');
+    expect(post({ action: 'answer', g: 'k7Qx9pLm', answer: { ...answer, attending: 'no' } })).toEqual({ ok: true });
+    at('2027-06-12T21:00:00Z');
+    expect(post({ action: 'answer', g: 'k7Qx9pLm', answer })).toEqual({ error: 'answers_closed' });
+    expect(answerRows()[0][2]).toBe('ні');
+    expect(post({ action: 'answer', g: 'Trial12345', answer: { ...answer, who: ['Тест'] } })).toEqual({ ok: true });
+    expect(get('k7Qx9pLm').contact.answersClose).toBe('2027-06-13');
+    expect(get('Trial12345').contact.answersClose).toBe('');
   });
 
   test('two guests get two rows', () => {

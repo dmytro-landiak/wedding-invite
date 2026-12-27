@@ -25,6 +25,8 @@ export interface Contact {
   jarUrl: string;
   /** 'YYYY-MM-DD' in Kyiv time, or '' when not set. */
   albumOpen: string;
+  /** 'YYYY-MM-DD' in Kyiv time from which answers are final, or '' for never. */
+  answersClose: string;
 }
 
 export interface GuestResponse {

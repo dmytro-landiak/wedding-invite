@@ -1,5 +1,5 @@
 import { esc } from '../html';
-import type { Answer, Content, GuestResponse } from '../types';
+import type { Answer, Contact, Content, GuestResponse } from '../types';
 import { FLOATING_HEARTS, HEART, ICO_HOUSE, ICO_PIN, ICO_UA, PG_H, PG_PATH, PG_W, SWATCHES } from './art';
 import { heroArt } from './hero';
 import { calendarMonth, countdownParts, countdownText, dateLine, kyivDate, numericDate } from './time';
@@ -136,12 +136,17 @@ function rsvp(c: Content): string {
 </section>`;
 }
 
+export function answersClosed(from: string | undefined, now: Date): boolean {
+  return !!from && kyivDate(now) >= from;
+}
+
 /** The buttons to the album, or why there are none: it opens on the day, for guests who said they are coming. */
-export function albumActions(albumOpen: string, attending: Answer['attending'], token: string, now: Date): string {
+export function albumActions(contact: Contact, attending: Answer['attending'], token: string, now: Date): string {
   const link = `album/?g=${encodeURIComponent(token)}`;
   const note = attending === 'no' ? 'Альбом доступний гостям свята'
-    : albumState(albumOpen, now) === 'soon' ? 'Альбом відкриється в день весілля'
-    : attending !== 'yes' ? 'Підтвердіть присутність, і альбом відкриється' : '';
+    : albumState(contact.albumOpen, now) === 'soon' ? 'Альбом відкриється в день весілля'
+    : attending === 'yes' ? ''
+    : answersClosed(contact.answersClose, now) ? 'Відскануйте QR-код на столі, щоб відкрити альбом' : 'Підтвердіть присутність, і альбом відкриється';
   return note ? `<p class="lbl album-soon">${note}</p>`
     : `<div class="album-actions"><a class="btn-f" href="${link}#add">Додати фото</a><a class="btn-o" href="${link}&amp;show=1">Дивитися альбом</a></div>`;
 }
@@ -153,7 +158,7 @@ function album(c: Content, d: GuestResponse, token: string, now: Date): string {
 <div class="pol-photo"><img src="${photo('kiss')}" alt="${esc(c.couple.groom)} і ${esc(c.couple.bride)}" loading="lazy" decoding="async"></div>
 <h2 class="script">${esc(c.album.title)}</h2>
 <p>${esc(c.album.text)}</p>
-<div data-album-actions>${albumActions(d.contact.albumOpen, d.answer?.attending ?? '', token, now)}</div>
+<div data-album-actions>${albumActions(d.contact, d.answer?.attending ?? '', token, now)}</div>
 </div></div>
 </section>`;
 }

@@ -59,9 +59,16 @@ function findAnswer_(token) {
   return null;
 }
 
+/** The day answers become final: nobody who stayed away can turn a «no» into a «yes» to see the album. '' for the trial guest. */
+function answersCloseOn_(name) {
+  return name === TEST_GUEST_ ? '' : WEDDING_DAY_;
+}
+
 function handleAnswer_(body) {
   var found = findGuest_(body.g);
   if (!found) return { error: 'not_found' };
+  var closes = answersCloseOn_(found.guest.name);
+  if (closes && Utilities.formatDate(now_(), TZ_, 'yyyy-MM-dd') >= closes) return { error: 'answers_closed' };
   var answer = sanitizeAnswer_(body.answer, found.guest);
   if (!answer) return { error: 'bad_request' };
 

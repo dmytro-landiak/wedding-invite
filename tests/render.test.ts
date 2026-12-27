@@ -7,7 +7,7 @@ const base: GuestResponse = {
   guest: { salutation: 'Любі', name: 'Олег та Марія', participants: ['Олег', 'Марія'],
     plusOne: false, kids: false, kidsInvited: 0, stay: false, afterparty: false },
   answer: null,
-  contact: { jarUrl: '', albumOpen: '' },
+  contact: { jarUrl: '', albumOpen: '', answersClose: '' },
 };
 const now = new Date('2027-05-01T12:00:00+03:00');
 
@@ -150,6 +150,11 @@ describe('album block', () => {
     expect(text(at(), '.album-soon')).toBe('Підтвердіть присутність, і альбом відкриється');
     expect(at('no').querySelector('[data-block="album"] a')).toBeNull();
     expect(text(at('no'), '.album-soon')).toBe('Альбом доступний гостям свята');
+  });
+
+  test('once answers are closed, a guest without one is sent to the QR code', () => {
+    const root = render({ contact: { albumOpen: '2027-08-21', answersClose: '2027-08-21' } }, new Date('2027-08-21T08:00:00+03:00'));
+    expect(text(root, '.album-soon')).toBe('Відскануйте QR-код на столі, щоб відкрити альбом');
   });
 
   test('open on the day links to the album', () => {

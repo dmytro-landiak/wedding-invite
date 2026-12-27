@@ -1,11 +1,11 @@
 import { fetchGuest, parseToken, submitAnswer } from './api';
 import { CONTENT } from './content';
 import { mountEnvelope } from './envelope';
-import { mountForm } from './invite/form';
+import { mountForm, showAnswersClosed } from './invite/form';
 import { initHeart } from './invite/heart';
 import { heroPhoto } from './invite/hero';
 import { music, type Track } from './invite/music';
-import { albumActions, renderInvite } from './invite/render';
+import { albumActions, answersClosed, renderInvite } from './invite/render';
 import { startCountdown } from './invite/time';
 
 export interface StartEnv {
@@ -57,10 +57,12 @@ export async function start({ search, reducedMotion, doc, track = null, reload }
 
   const d = res.data;
   app.innerHTML = renderInvite(CONTENT, d, token, new Date());
-  mountForm(app.querySelector<HTMLElement>('#rsvp')!, d.guest, CONTENT, d.answer, async (a) => {
+  const rsvp = app.querySelector<HTMLElement>('#rsvp')!;
+  if (answersClosed(d.contact.answersClose, new Date())) showAnswersClosed(rsvp);
+  else mountForm(rsvp, d.guest, CONTENT, d.answer, async (a) => {
     const result = await submitAnswer(token, a);
     if (result === 'ok') {
-      app.querySelector('[data-album-actions]')!.innerHTML = albumActions(d.contact.albumOpen, a.attending, token, new Date());
+      app.querySelector('[data-album-actions]')!.innerHTML = albumActions(d.contact, a.attending, token, new Date());
     }
     return result;
   });
